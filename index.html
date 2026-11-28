@@ -917,6 +917,26 @@ body.sr-mode .player-btn-del{background:transparent;color:#a3202f;border:1.5px s
 body.sr-mode #playersModal .modal-card>div:last-child{border-top:2px solid #dccfae!important}
 body.sr-mode #playersModal button[onclick="closePlayersModal()"]{background:linear-gradient(135deg,#0f4378,#0a2a4e)!important;color:#fbf1d8!important;border:1px solid #e8b765!important;border-radius:14px!important;padding:10px 22px!important}
 
+
+/* ===== بطاقة المباراة بتصميم النموذج (أزرق/ذهبي مثل شعار الأكابر) ===== */
+.card.mc.mx2{padding:8px 8px 10px!important;background-image:none!important}
+.mx{display:flex;align-items:stretch;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1.5px #e8b765,0 8px 18px rgba(10,42,78,.22);background:#fff}
+.mxl{flex:1;min-width:0;padding:12px 6px 10px;background:linear-gradient(135deg,#fff,#f7f0e0);position:relative;z-index:1}
+.mxl .mt{gap:0}
+.mxl .mt::before{inset-inline:46px;top:30px;border-top:2px dashed #cdbb8f}
+.mxl .crest{width:60px;height:60px}
+.mxl .crest img{width:46px;height:46px}
+.mxl .tn{font-size:12.5px;max-width:92px;min-height:32px;color:#0a2a4e}
+.mxl .sb{align-self:start;margin-top:9px;padding:0 2px}
+.mxl .vsb{width:42px;height:42px;font-size:15px;font-style:italic;background:linear-gradient(180deg,#f3d9a4,#b9773a);color:#0a2a4e;box-shadow:0 4px 10px rgba(185,119,58,.45),inset 0 2px 0 rgba(255,255,255,.5)}
+.mxl .sbp{min-width:0;padding:4px 10px;font-size:21px;border-radius:12px;gap:5px;background:linear-gradient(135deg,#0a2a4e,#0f4378);color:#e8b765;border:1px solid rgba(232,183,101,.5)}
+.mxr{position:relative;z-index:2;flex:0 0 31%;margin-inline-start:-18px;padding:10px 8px 10px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;background:radial-gradient(circle at 80% 0,rgba(232,183,101,.25),transparent 60%),linear-gradient(160deg,#0f4378,#0a2a4e 70%);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 100%,0 100%);padding-inline-end:24px;padding-inline-start:8px}
+.mxr .d1{font-size:11px;font-weight:700;color:#f3d9a4;line-height:1.35}
+.mxr .d2{font-size:11.5px;font-weight:800;color:#fff;opacity:.92}
+.mxr .tm{font-size:24px;font-weight:900;color:#e8b765;line-height:1.1;direction:ltr;letter-spacing:.5px}
+.mxr .tm.na{font-size:13px;color:#cfd6df;font-weight:700}
+.mxr .ln{width:34px;height:2px;margin:3px 0;border-radius:2px;background:linear-gradient(90deg,transparent,#e8b765,transparent)}
+.card.mc.mx2 .meta{margin-top:8px;padding:0 4px}
 </style>
 <script>
 /* الخط المختار من «المظهر» — مصدر واحد لكل البطاقات والطباعة */
@@ -5027,13 +5047,20 @@ function mh(hm,aw,has,v){
  if(has){const sh=+v.sh,sa=+v.sa;mid=`<div class="sbp" dir="ltr"><span class="gl${sa>sh?' w':''}">${esc(v.sa)}</span><i>-</i><span class="gl${sh>sa?' w':''}">${esc(v.sh)}</span></div>`}
  return `<div class="mt">${side(hm)}<div class="sb">${mid}</div>${side(aw)}</div>`
 }
+const mi2=v=>(v&&v.stad?'🏟️ '+esc(v.stad):'')+(v&&v.ref?(v&&v.stad?' · ':'')+'⚖️ '+esc(v.ref):'');
+function mxPanel(v){
+ const dt=v&&v.date,tm=v&&(v.time||(typeof defTime==='function'?defTime(cat,v.date):''));
+ let d1='',d2='';
+ if(dt){try{const D=new Date(dt+'T12:00');d1=D.toLocaleDateString('ar-DZ',{weekday:'long'});d2=D.toLocaleDateString('ar-DZ-u-nu-latn',{day:'numeric',month:'long'})}catch(e){d2=dt}}
+ return `<div class="mxr">${dt?`<div class="d1">${esc(d1)}</div><div class="d2">${esc(d2)}</div>`:'<div class="d1">📅 الموعد</div>'}<div class="ln"></div>${tm?`<div class="tm">${esc(tm)}</div>`:'<div class="tm na">غير محدد</div>'}</div>`
+}
 const mi=v=>'📅 '+(v&&v.date?esc(v.date):'غير محدد')+((v&&(v.time||defTime(cat,v.date)))?' · '+esc(v.time||defTime(cat,v.date)):'')+(v&&v.stad?' · '+esc(v.stad):'')+(v&&v.ref?' · ⚖️ '+esc(v.ref):'');
 function fixtures(){
  const p=pairs(round);let h=favStrip()+chips()+(me&&!isVis()?`<div class="act" style="margin:0 0 10px"><button class="btn alt" id="plBtn" style="flex:1">👥 إدارة اللاعبين</button><button class="btn alt" id="phBtn" style="flex:1">📷 صور اللاعبين</button></div><div class="act" style="margin:0 0 10px"><button class="btn alt" id="stBtn" style="flex:1">🧑‍💼 الطاقم الفني والإداري</button></div>`:'')+rnd()+rvBar();
  p.m.forEach(([hm,aw])=>{
   const k=K(cat,round,hm,aw),v=S[k],has=v&&v.sh!==undefined&&v.sh!=='';
-  h+=`<div class="card mc${isMine(hm)||isMine(aw)?' favm':''}" style="--c1:${tcs(hm)};--c2:${tcs(aw)}">${mh(hm,aw,has,v)}
-  <div class="meta"><span>${mi(v)}</span>${has?stBadge(v):v&&v.pp?'<span class="b wt">⏳ مؤجلة</span>':v&&v.ex?'<span class="b no">معفاة</span>':''}${erBadge(k)}</div>
+  h+=`<div class="card mc mx2${isMine(hm)||isMine(aw)?' favm':''}" style="--c1:${tcs(hm)};--c2:${tcs(aw)}"><div class="mx"><div class="mxl">${mh(hm,aw,has,v)}</div>${mxPanel(v)}</div>
+  <div class="meta"><span>${mi2(v)}</span>${has?stBadge(v):v&&v.pp?'<span class="b wt">⏳ مؤجلة</span>':v&&v.ex?'<span class="b no">معفاة</span>':''}${erBadge(k)}</div>
   ${isSenior()&&matchRefs(k)?refRowHtml(k):''}
   <details class="mc-menu"><summary class="btn sm alt mc-menu-toggle">⚙️ خيارات المباراة ▾</summary><div class="act mc-menu-items"><button class="btn sm alt" data-lu="${round}-${hm}-${aw}">📋 التشكيلة والتبديلات</button>${me?`<button class="btn sm alt" data-lp="${k}">🎽 ملصق التشكيلة</button>`:''}${me&&(me.role==='admin'||hm==me.teamId||aw==me.teamId)?`<button class="btn sm alt" data-ps="${round}-${hm}-${aw}">🖨 ورقة رسمية</button>`:''}${me&&me.role==='admin'?`<button class="btn sm alt" data-rec="${k}">🎥 تصوير مباشر</button>`:''}<button class="btn sm alt" data-tl="${k}">⏱️ أحداث اللقاء</button><button class="btn sm alt" data-mp="${round}-${hm}-${aw}">📣 ملصق المباراة</button>${me?`<button class="btn sm alt" data-mv="${round}-${hm}-${aw}">🎬 فيديو المباراة</button>`:''}${v&&(v.gh||v.ga)?`<button class="btn sm alt" data-gp="${k}">⚽ ملصق / فيديو الهدف</button>`:''}${has?`<button class="btn sm alt" data-sc="r:${k}">📤 بطاقة النتيجة</button>`:''}<button class="btn sm alt" data-fp="${k}">📝 منشور</button>${canEdit(hm,aw,v,k)?`<button class="btn sm" data-e="${k}">✏️ ${has?'تعديل النتيجة':'الموعد / النتيجة'}</button>`:''}${erBtns(hm,aw,v,k)}${canConfirm(hm,aw,v)&&has?`${me.role==='admin'?`<button class="btn sm" data-ok="${k}">✅ اعتماد</button>`:`<button class="btn sm red" data-no="${k}">❌ اعتراض</button>`}`:''}</div></details></div>`});
  return h+`<div class="bye">🛌 مستريحة: ${esc(T[p.bye])}</div>`
