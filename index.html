@@ -4895,12 +4895,12 @@ async function refRoundData(){
   const lg=await ld(window.SENIOR_LOGO_M||window.SENIOR_LOGO);
   return {rsel,ms,bye:p.bye?T[p.bye]:'',byeLg:p.bye?await ld(teamLogo(p.bye)):null,lg,half:rsel<=halfRounds()?'ذهاب':'إياب',dates,fourth:ms.some(m=>m.refs[3])}
 }
-function _rfFit(c,txt,max,size,wt){let s=size;const f=()=>c.font=`${wt} ${s}px Tajawal,Cairo,"Noto Kufi Arabic",sans-serif`;f();while(c.measureText(txt).width>max&&s>11){s-=1;f()}return s}
+function _rfFit(c,txt,max,size,wt){let s=size;const f=()=>c.font=`${wt} ${s}px ${appFontCss()}`;f();while(c.measureText(txt).width>max&&s>11){s-=1;f()}return s}
 function _rfRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function _rfKey(c,x0,x1,y,h,col,alpha){c.save();c.strokeStyle=col;c.globalAlpha=alpha;c.lineWidth=2.4;c.beginPath();for(let x=x0;x<x1;x+=h*2){c.moveTo(x,y+h);c.lineTo(x,y);c.lineTo(x+h*1.4,y);c.lineTo(x+h*1.4,y+h*.7);c.lineTo(x+h*.5,y+h*.7);c.lineTo(x+h*.5,y+h*.35);c.lineTo(x+h*.9,y+h*.35)}c.stroke();c.restore()}
 /* t بالثواني؛ Infinity = صورة ثابتة مكتملة */
 function drawRefRound(cv,D,t){
-  const c=cv.getContext('2d'),W=RFO_W,H=RFO_H,fin=isFinite(t),T=fin?t:99,ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},FF='Tajawal,Cairo,"Noto Kufi Arabic",sans-serif';
+  const c=cv.getContext('2d'),W=RFO_W,H=RFO_H,fin=isFinite(t),T=fin?t:99,ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},FF=appFontCss();
   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.direction='rtl';c.textBaseline='middle';
   /* ورق كريمي + علامة مائية */
   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f7f0df');bg.addColorStop(1,'#eadcbd');c.fillStyle=bg;c.fillRect(0,0,W,H);
@@ -4991,7 +4991,7 @@ async function refRoundVideo(){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('⚠️ متصفحك لا يدعم تسجيل الفيديو — استخدم «الصورة»');return}
   const d=rfoDlg();$('rfoPrev').hidden=true;$('rfoStage').hidden=false;['rfoShare','rfoDl'].forEach(i=>$(i).hidden=true);$('rfoGo').hidden=false;$('rfoGo').disabled=true;
   $('rfoInfo').textContent='⏳ تجهيز الشعارات والأسماء…';d.showModal();
-  try{RFO.D=await refRoundData();try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  try{RFO.D=await refRoundData();try{await Promise.race([preloadAppFont().then(()=>document.fonts.ready),new Promise(r=>setTimeout(r,2500))])}catch(e){}
     drawRefRound($('rfoCv'),RFO.D,Infinity);$('rfoInfo').textContent='اضغط «ابدأ» لإنشاء الفيديو (نحو 7 ثوانٍ) ولا تغلق الشاشة أثناء التسجيل.';$('rfoGo').disabled=false}
   catch(e){$('rfoInfo').textContent='❌ '+(e&&e.message||e)}
 }
@@ -9345,7 +9345,7 @@ const RCV_T={intro:1.8,out:4};
 const rcvDur=D=>Math.min(1.15,16/D.last);
 const rcvTotal=D=>RCV_T.intro+D.last*rcvDur(D)+.6+RCV_T.out;
 function drawRcv(cv,D,t){
-  const c=cv.getContext('2d'),W=RCV_W,H=RCV_H,FF='Tajawal,Cairo,"Noto Kufi Arabic",sans-serif',ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},eio=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+  const c=cv.getContext('2d'),W=RCV_W,H=RCV_H,FF=appFontCss(),ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},eio=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.direction='rtl';c.textBaseline='middle';
   const dr=rcvDur(D),tr=t-RCV_T.intro,x=Math.max(0,Math.min(D.last,tr/dr)),f=Math.min(D.last-1,Math.floor(x)),fr=x-f,p=D.last?eio(Math.min(1,fr/.62)):1,atEnd=x>=D.last;
   const roundShown=Math.min(D.last,atEnd?D.last:Math.floor(x)+(fr>.35?1:0));
@@ -9417,7 +9417,7 @@ function drawRcv(cv,D,t){
     if(D.lg){c.globalAlpha=a*.9;c.save();c.beginPath();c.arc(W/2,H-120,44,0,7);c.clip();c.drawImage(D.lg,W/2-44,H-164,88,88);c.restore()}
     c.restore()}
 }
-function _rcvFit(c,txt,max,size,wt){let s=size;const f=()=>c.font=`${wt} ${s}px Tajawal,Cairo,"Noto Kufi Arabic",sans-serif`;f();while(c.measureText(txt).width>max&&s>12){s-=1;f()}}
+function _rcvFit(c,txt,max,size,wt){let s=size;const f=()=>c.font=`${wt} ${s}px ${appFontCss()}`;f();while(c.measureText(txt).width>max&&s>12){s-=1;f()}}
 function _rcvRR(c,x,y,w,h,r){r=Math.min(r,h/2,w/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function _rcvKey(c,x0,x1,y,h,col,al){c.save();c.strokeStyle=col;c.globalAlpha=al;c.lineWidth=2.4;c.beginPath();for(let x=x0;x<x1;x+=h*2){c.moveTo(x,y+h);c.lineTo(x,y);c.lineTo(x+h*1.4,y);c.lineTo(x+h*1.4,y+h*.7);c.lineTo(x+h*.5,y+h*.7);c.lineTo(x+h*.5,y+h*.35);c.lineTo(x+h*.9,y+h*.35)}c.stroke();c.restore()}
 function rcvDlg(){
@@ -9441,7 +9441,7 @@ async function rcvOpen(){
   const d=rcvDlg();$('rcvPrev').hidden=true;$('rcvStage').hidden=false;['rcvShare','rcvDl'].forEach(i=>$(i).hidden=true);$('rcvGo').hidden=false;$('rcvGo').disabled=true;$('rcvGo').textContent='▶ ابدأ إنشاء الفيديو';
   $('rcvInfo').textContent='⏳ تجهيز الهدّافين والصور…';d.showModal();
   try{const D=await rcvData();if(!D){$('rcvInfo').textContent='ℹ️ لا يوجد هدافون مسجّلون بعد في '+catName();return}
-    RCV.D=D;try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(e){}
+    RCV.D=D;try{await Promise.race([preloadAppFont().then(()=>document.fonts.ready),new Promise(r=>setTimeout(r,2500))])}catch(e){}
     drawRcv($('rcvCv'),D,RCV_T.intro+D.last*rcvDur(D)+.6+1.5);$('rcvInfo').textContent=`جاهز: ${D.fin.length} هدّافين · ${D.last} جولة · مدة الفيديو نحو ${Math.round(rcvTotal(D))} ثانية. لا تغلق الشاشة أثناء التسجيل.`;$('rcvGo').disabled=false}
   catch(e){$('rcvInfo').textContent='❌ '+(e&&e.message||e)}
 }
@@ -9486,7 +9486,7 @@ async function sfData(){
   return {c,cn:catName(),R,tm,tot,ser,rk,st,played,fin,ach,cd,imgs,lg,sc,cs:played.reduce((s,x)=>s+x.cs,0),poss:Math.floor(tm.length/2)*mx}
 }
 function sfBase(c,t,g,title,sub,chip,D){
-  const W=RCV_W,H=RCV_H,FF='Tajawal,Cairo,"Noto Kufi Arabic",sans-serif',ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
+  const W=RCV_W,H=RCV_H,FF=appFontCss(),ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.direction='rtl';c.textBaseline='middle';
   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0f4378');bg.addColorStop(.35,'#0a2a4e');bg.addColorStop(1,'#050f26');c.fillStyle=bg;c.fillRect(0,0,W,H);
   if(D.lg){c.save();c.globalAlpha=.06;c.translate(W/2,H/2+60);c.rotate(g*40);c.drawImage(D.lg,-380,-380,760,760);c.restore()}
@@ -9504,7 +9504,7 @@ function sfBase(c,t,g,title,sub,chip,D){
 const sfLogo=(c,im,cx,cy,r)=>{c.save();c.fillStyle='#fbf3e0';c.beginPath();c.arc(cx,cy,r,0,7);c.fill();if(im){c.beginPath();c.arc(cx,cy,r-3,0,7);c.clip();const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,s=Math.min((r*2-12)/iw,(r*2-12)/ih);c.drawImage(im,cx-iw*s/2,cy-ih*s/2,iw*s,ih*s)}c.restore()};
 /* مقدّمة */
 function sfIntro(c,lt,g,D){
-  const W=RCV_W,H=RCV_H,FF='Tajawal,Cairo,"Noto Kufi Arabic",sans-serif,',ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
+  const W=RCV_W,H=RCV_H,FF=appFontCss(),ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
   sfBase(c,lt,g,'الحصيلة الشاملة',D.cn+' · الموسم 2026-2027','بعد الجولة '+D.R,D);
   const a=ez(lt/.9);c.save();c.globalAlpha=a;const R=170*(.6+.4*a);
   c.translate(W/2,H/2-30);c.save();c.rotate((1-a)*-3);c.fillStyle='#fbf3e0';c.beginPath();c.arc(0,0,R+12,0,7);c.fill();c.beginPath();c.arc(0,0,R,0,7);c.clip();if(D.lg)c.drawImage(D.lg,-R,-R,R*2,R*2);c.restore();
@@ -9513,7 +9513,7 @@ function sfIntro(c,lt,g,D){
 }
 /* الأرقام الكبرى */
 function sfKpi(c,lt,g,D){
-  const W=RCV_W,FF='Tajawal,Cairo,"Noto Kufi Arabic",sans-serif',ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
+  const W=RCV_W,FF=appFontCss(),ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
   sfBase(c,lt,g,'الأرقام الكبرى',D.cn+' · حتى الجولة '+D.R,'',D);
   const tt=D.tot,avg=tt.m?tt.g/tt.m:0,pc=x=>tt.m?Math.round(x*100/tt.m):0;
   const K=[['🏟️','مباريات ملعوبة',tt.m,0,'من '+D.poss],['⚽','أهداف مسجّلة',tt.g,0,''],['📈','معدّل الأهداف/مباراة',avg,2,''],['🧤','شباك نظيفة',D.cs,0,''],['🏠','فوز أصحاب الأرض',pc(tt.hw),0,'%'],['✈️','فوز الضيوف',pc(tt.aw),0,'%']];
@@ -9537,7 +9537,7 @@ function sfKpi(c,lt,g,D){
 const sfRaceDur=D=>Math.min(1.1,12/D.R);
 function sfRaceT(D){return .8+D.R*sfRaceDur(D)+2.2}
 function sfRace(c,lt,g,D){
-  const W=RCV_W,H=RCV_H,FF='Tajawal,Cairo,"Noto Kufi Arabic",sans-serif',ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},eio=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+  const W=RCV_W,H=RCV_H,FF=appFontCss(),ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},eio=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
   const dr=sfRaceDur(D),x=Math.max(0,Math.min(D.R,(lt-.8)/dr)),f=Math.min(D.R-1,Math.floor(x)),fr=x-f,p=eio(Math.min(1,fr/.62)),end=x>=D.R,rs=Math.min(D.R,end?D.R:Math.floor(x)+(fr>.35?1:0));
   sfBase(c,lt,g,'سباق نقاط الفرق',D.cn+' · الترتيب جولة بجولة','بعد الجولة '+rs,D);
   const n=D.tm.length,top=240,rh=Math.min(104,Math.floor((H-top-110)/n)),L=90,R0=W-150,minL=260,maxL=R0-L-90,mxV=Math.max(1,...D.tm.map(id=>D.ser[id][D.R]));
@@ -9555,7 +9555,7 @@ function sfRace(c,lt,g,D){
 }
 /* ترتيب بسيط بأعمدة تنمو */
 function sfRank(c,lt,g,D,sp){
-  const W=RCV_W,H=RCV_H,FF='Tajawal,Cairo,"Noto Kufi Arabic",sans-serif',ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
+  const W=RCV_W,H=RCV_H,FF=appFontCss(),ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
   sfBase(c,lt,g,sp.title,sp.sub,'',D);
   const rows=sp.rows.slice(0,6),top=270,rh=150,L=90,R0=W-170,minL=240,maxL=R0-L-120;
   const mv=Math.max(1,...rows.map(r=>r.bar));
@@ -9573,7 +9573,7 @@ function sfRank(c,lt,g,D,sp){
 }
 /* أرقام قياسية */
 function sfRec(c,lt,g,D,list){
-  const W=RCV_W,H=RCV_H,FF='Tajawal,Cairo,"Noto Kufi Arabic",sans-serif',ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},per=3.2;
+  const W=RCV_W,H=RCV_H,FF=appFontCss(),ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)},per=3.2;
   sfBase(c,lt,g,'أرقام قياسية','أبرز ما سُجّل هذا الموسم','',D);
   const i=Math.min(list.length-1,Math.floor(lt/per)),l=lt-i*per,r=list[i],a=ez(l/.55)*(1-ez((l-(per-.45))/.4)),cx=W/2,cy=H/2+20;
   c.save();c.globalAlpha=a;c.translate(0,(1-ez(l/.55))*50);
@@ -9587,7 +9587,7 @@ function sfRec(c,lt,g,D,list){
 }
 /* الختام */
 function sfOut(c,lt,g,D){
-  const W=RCV_W,H=RCV_H,FF='Tajawal,Cairo,"Noto Kufi Arabic",sans-serif',ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
+  const W=RCV_W,H=RCV_H,FF=appFontCss(),ez=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
   sfBase(c,lt,g,'متصدّر '+D.cn,'بعد الجولة '+D.R,'',D);
   const id=D.fin[0],s=D.st.find(x=>x.id===id),a=ez(lt/.9),cx=W/2,cy=H/2-130,R=160*(.6+.4*a);
   c.save();c.globalAlpha=a;c.shadowColor='#e8b765';c.shadowBlur=60;sfLogo(c,D.imgs[id],cx,cy,R);c.shadowBlur=0;c.strokeStyle='#e8b765';c.lineWidth=7;c.beginPath();c.arc(cx,cy,R+6,0,7);c.stroke();
@@ -9658,7 +9658,7 @@ async function sfvOpen(){
   const d=sfvDlg();$('sfvPrev').hidden=true;$('sfvStage').hidden=false;['sfvShare','sfvDl'].forEach(i=>$(i).hidden=true);$('sfvGo').hidden=false;$('sfvGo').disabled=true;$('sfvGo').textContent='▶ ابدأ إنشاء الفيديو';
   $('sfvInfo').textContent='⏳ تجميع كل الإحصائيات والصور…';d.showModal();
   try{const D=await sfData();if(!D){$('sfvInfo').textContent='ℹ️ لا توجد نتائج معتمدة بعد في '+catName();return}
-    SFV.D=D;SFV.sc=sfScenes(D);try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(e){}
+    SFV.D=D;SFV.sc=sfScenes(D);try{await Promise.race([preloadAppFont().then(()=>document.fonts.ready),new Promise(r=>setTimeout(r,2500))])}catch(e){}
     const tot=SFV.sc.reduce((s,x)=>s+x.dur,0);drawSf($('sfvCv'),D,2.8,SFV.sc);
     $('sfvInfo').textContent=`جاهز: ${SFV.sc.length} مشهداً · مدة الفيديو نحو ${Math.round(tot)} ثانية. لا تغلق الشاشة أثناء التسجيل.`;$('sfvGo').disabled=false}
   catch(e){$('sfvInfo').textContent='❌ '+(e&&e.message||e);console.log(e)}
@@ -9682,7 +9682,7 @@ async function sfvRun(){
 }
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sfv]'))sfvOpen()});
 /* ===== المكتب الإعلامي: منشورات جاهزة بهوية بطولة الأكابر (صور 1080×1350) ===== */
-const MO={W:1080,H:1350,FF:'Tajawal,Cairo,"Noto Kufi Arabic",sans-serif',T:[['res','🏁 نتائج الجولة',1],['fix','🗓️ برنامج الجولة',1],['std','📊 ترتيب الفرق',1],['sco','⚽ ترتيب الهدّافين',0],['rep','📈 حصيلة الموسم',0]],busy:false};
+const MO={W:1080,H:1350,get FF(){return appFontCss()},T:[['res','🏁 نتائج الجولة',1],['fix','🗓️ برنامج الجولة',1],['std','📊 ترتيب الفرق',1],['sco','⚽ ترتيب الهدّافين',0],['rep','📈 حصيلة الموسم',0],['stm','📜 بيان رسمي',0],['news','📰 خبر البطولة',0],['cov','🖼️ غلاف الصفحة',0],['avt','⭕ صورة الصفحة',0]],SZ:{cov:[1640,624],avt:[500,500]},busy:false};
 const moSeason='الموسم ⁦'+'2026-2027'+'⁩';
 function moTxt(c,t,x,cy,maxW,px,col,al,wt){t=String(t==null?'':t);wt=wt||800;c.fillStyle=col;c.textAlign=al||'right';const F=s=>c.font=`${wt} ${s}px ${MO.FF}`;let s=px;F(s);
   if(c.measureText(t).width<=maxW){c.fillText(t,x,cy);return}
@@ -9707,6 +9707,9 @@ function moBase(c,o){
   c.fillStyle=gd;_rcvRR(c,cxl,cy-36,cw,72,16);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;_rcvRR(c,cxl,cy-36,cw,72,16);c.stroke();
   c.fillStyle=cb==='cu'?'#2a1305':cb==='ae'?'#04182e':cb==='cr'?'#0a2a4e':'#fff';c.textAlign='center';c.font=`900 30px ${MO.FF}`;c.fillText(o.chip||'',cxl+cw/2,cy+2);
   _rcvKey(c,64,W-64,240,13,'#e8b765',1);
+  moFoot(c)
+}
+function moFoot(c){const W=MO.W,H=MO.H;
   /* التذييل */
   const fg=c.createLinearGradient(0,H-128,0,H);fg.addColorStop(0,'rgba(5,15,38,0)');fg.addColorStop(.4,'rgba(5,15,38,.92)');fg.addColorStop(1,'rgba(5,15,38,.98)');c.fillStyle=fg;c.fillRect(0,H-128,W,128);
   c.save();c.translate(W-64-7,H-72);c.rotate(Math.PI/4);c.fillStyle='#e8b765';c.fillRect(-7,-7,14,14);c.restore();
@@ -9774,9 +9777,61 @@ async function moRep(c,I){
     moTxt(c,T[s.id]||'',1016-90-24,cy,lw-60,28,i===0?'#2a1305':'#fbf1d8','right',900);c.direction='ltr';c.textAlign='center';c.fillStyle='#e8b765';c.font=`900 44px ${MO.FF}`;c.fillText(String(s.gf),84,cy+1);c.direction='rtl'});
   return true}
 let MOS={t:'res',r:1,cv:null,busy:false};
+function moPara(c,t,xr,y,maxW,lh,px,col,wt,max){c.font=`${wt} ${px}px ${MO.FF}`;c.fillStyle=col;c.textAlign='right';c.direction='rtl';const words=String(t||'').split(/\s+/).filter(Boolean);let line='';const out=[];words.forEach(w=>{const tr=line?line+' '+w:w;if(c.measureText(tr).width>maxW&&line){out.push(line);line=w}else line=tr});if(line)out.push(line);const L=max?out.slice(0,max):out;L.forEach((l,i)=>c.fillText(l,xr,y+i*lh));return y+L.length*lh}
+const moLtr=s=>'⁦'+s+'⁩';
+function moStm(c,I,f){
+  moTxt(c,'التاريخ: '+moLtr(f.date||'[التاريخ]'),1016,288,430,24,'#f1c58f','right',700);moTxt(c,'المرجع: '+moLtr(f.ref||'[رقم المراسلة]'),64,288,430,24,'#f1c58f','left',700);
+  c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=40;c.shadowOffsetY=20;c.fillStyle='#fffdf7';_rcvRR(c,64,330,952,860,30);c.fill();c.restore();c.strokeStyle='#e8b765';c.lineWidth=4;_rcvRR(c,64,330,952,860,30);c.stroke();c.strokeStyle='rgba(232,183,101,.25)';c.lineWidth=8;_rcvRR(c,56,322,968,876,36);c.stroke();
+  const xr=1016-52;c.fillStyle='#8a1c2f';_rcvRR(c,xr-10,376,10,120,5);c.fill();
+  let y=moPara(c,f.title||'[عنوان البيان]',xr-30,410,780,66,52,f.title?'#0a2a4e':'#9aa8bb',900,2);
+  y=Math.max(y,486)+24;const g=c.createLinearGradient(xr,0,xr-860,0);g.addColorStop(0,'#b9773a');g.addColorStop(.6,'#e8b765');g.addColorStop(1,'rgba(232,183,101,0)');c.fillStyle=g;c.fillRect(xr-860,y,860,3);y+=44;
+  y=moPara(c,f.intro||'',xr,y,860,58,32,'#1c3250',600,3)+14;
+  [f.p1,f.p2,f.p3].forEach((p,i)=>{if(!p||!p.trim())return;c.fillStyle='#0a2a4e';_rcvRR(c,xr-52,y-26,52,52,14);c.fill();c.fillStyle='#e8b765';c.textAlign='center';c.direction='ltr';c.font=`900 28px ${MO.FF}`;c.fillText(String(i+1),xr-26,y+1);c.direction='rtl';y=Math.max(moPara(c,p,xr-72,y,780,50,30,'#1c3250',600,4),y+30)+26});
+  moTxt(c,'يُنشر هذا البيان على الصفحة الرسمية',xr,1124,440,24,'#4a5b73','right',700);moTxt(c,'ويُعمَّم على كل الأندية.',xr,1154,440,24,'#4a5b73','right',700);
+  c.textAlign='center';moTxt(c,f.signer||'المكتب الإعلامي',64+48+150,1090,300,26,'#0a2a4e','center',800);moTxt(c,f.signerName||'',64+48+150,1124,300,22,'#4a5b73','center',600);c.fillStyle='#b9773a';c.fillRect(64+48,1148,300,2)}
+function moNews(c,I,f){
+  const W=MO.W;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.direction='rtl';c.textBaseline='middle';
+  const bg=c.createLinearGradient(0,0,0,MO.H);bg.addColorStop(0,'#0f4378');bg.addColorStop(.38,'#0a2a4e');bg.addColorStop(1,'#050f26');c.fillStyle=bg;c.fillRect(0,0,W,MO.H);
+  c.save();c.beginPath();c.rect(0,0,W,780);c.clip();const g0=c.createLinearGradient(0,0,0,780);g0.addColorStop(0,'#16508f');g0.addColorStop(1,'#0a2a4e');c.fillStyle=g0;c.fillRect(0,0,W,780);
+  if(MOS.photo){const im=MOS.photo,s=Math.max(W/im.width,780/im.height);c.drawImage(im,(W-im.width*s)/2,(780-im.height*s)/2,im.width*s,im.height*s)}else if(I.__lg){c.globalAlpha=.12;c.drawImage(I.__lg,W/2-280,390-280,560,560);c.globalAlpha=1}
+  const gf=c.createLinearGradient(0,400,0,780);gf.addColorStop(0,'rgba(5,15,38,0)');gf.addColorStop(1,'#050f26');c.fillStyle=gf;c.fillRect(0,400,W,380);
+  const gt=c.createLinearGradient(0,0,0,220);gt.addColorStop(0,'rgba(5,15,38,.55)');gt.addColorStop(1,'rgba(5,15,38,0)');c.fillStyle=gt;c.fillRect(0,0,W,220);c.restore();
+  if(I.__lg){const cx=W-64-66,cy=48+66;c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=22;c.fillStyle='#fffdf7';c.beginPath();c.arc(cx,cy,66,0,7);c.fill();c.restore();c.save();c.beginPath();c.arc(cx,cy,61,0,7);c.clip();c.drawImage(I.__lg,cx-61,cy-61,122,122);c.restore();c.strokeStyle='#e8b765';c.lineWidth=5;c.beginPath();c.arc(cx,cy,63,0,7);c.stroke()}
+  const cw=240;c.fillStyle='#2a8fd0';_rcvRR(c,64,48+66-34,cw,68,16);c.fill();c.fillStyle='#04182e';c.textAlign='center';c.font=`900 32px ${MO.FF}`;c.fillText('أخبار البطولة',64+cw/2,48+68);
+  c.save();c.translate(1016-6,604);c.rotate(Math.PI/4);c.fillStyle='#e8b765';c.fillRect(-6,-6,12,12);c.restore();moTxt(c,(f.date?moLtr(f.date)+' · ':'')+'بطولة الأكابر',1016-26,604,800,24,'#e8b765','right',700);
+  let y=moPara(c,f.title||'[عنوان الخبر]',1016,672,952,84,66,f.title?'#fbf1d8':'#7f93ad',900,3);
+  c.fillStyle='#e8b765';c.fillRect(1016-200,y-24,200,4);
+  moPara(c,f.body||'',1016,y+30,952,56,31,'rgba(251,241,216,.94)',500,y>900?3:4);
+  moFoot(c)}
+function moCov(c,I){
+  const W=1640,H=624;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.direction='rtl';c.textBaseline='middle';
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0f4378');bg.addColorStop(.38,'#0a2a4e');bg.addColorStop(1,'#050f26');c.fillStyle=bg;c.fillRect(0,0,W,H);const gl=c.createRadialGradient(W*.85,0,0,W*.85,0,900);gl.addColorStop(0,'rgba(22,80,143,.9)');gl.addColorStop(1,'rgba(22,80,143,0)');c.fillStyle=gl;c.fillRect(0,0,W,H);
+  if(I.__lg){c.save();c.globalAlpha=.07;c.drawImage(I.__lg,-60,-120,820,820);c.restore()}
+  _rcvKey(c,0,W,40,14,'#e8b765',.85);_rcvKey(c,0,W,570,14,'#e8b765',.85);
+  const cx=W-110-170,cy=H/2;if(I.__lg){c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=50;c.shadowOffsetY=20;c.fillStyle='#fffdf7';c.beginPath();c.arc(cx,cy,170,0,7);c.fill();c.restore();c.save();c.beginPath();c.arc(cx,cy,160,0,7);c.clip();c.drawImage(I.__lg,cx-160,cy-160,320,320);c.restore();c.strokeStyle='#e8b765';c.lineWidth=10;c.beginPath();c.arc(cx,cy,165,0,7);c.stroke();c.strokeStyle='rgba(232,183,101,.25)';c.lineWidth=10;c.beginPath();c.arc(cx,cy,182,0,7);c.stroke()}
+  const xr=cx-170-56;moTxt(c,'رابطة كرة القدم لولاية تيبازة',xr,cy-110,640,34,'#e8b765','right',700);moTxt(c,'بطولة الأكابر',xr,cy-20,720,112,'#fbf1d8','right',900);
+  c.save();c.translate(xr-8,cy+84);c.rotate(Math.PI/4);c.fillStyle='#e8b765';c.fillRect(-8,-8,16,16);c.restore();moTxt(c,'المكتب الإعلامي',xr-34,cy+84,600,44,'#f1c58f','right',800);
+  [['نتائج','cu'],['ترتيب','ae'],['برامج','cr']].forEach(([t,k],i)=>{const y=cy-110+i*84,g=c.createLinearGradient(90,0,420,0);if(k==='cu'){g.addColorStop(0,'#b9773a');g.addColorStop(1,'#e8b765')}else if(k==='ae'){g.addColorStop(0,'#2a8fd0');g.addColorStop(1,'#2a8fd0')}else{g.addColorStop(0,'#fbf1d8');g.addColorStop(1,'#fbf1d8')}c.fillStyle=g;_rcvRR(c,90,y-33,330,66,16);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;_rcvRR(c,90,y-33,330,66,16);c.stroke();c.fillStyle=k==='cu'?'#2a1305':k==='ae'?'#04182e':'#0a2a4e';c.textAlign='center';c.font=`900 30px ${MO.FF}`;c.fillText(t,255,y+2)});
+  moTxt(c,moSeason,255,cy+168,330,24,'#f1c58f','center',700)}
+function moAvt(c,I){
+  const W=500,H=500;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.direction='rtl';c.textBaseline='middle';
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0f4378');bg.addColorStop(.4,'#0a2a4e');bg.addColorStop(1,'#050f26');c.fillStyle=bg;c.fillRect(0,0,W,H);
+  const cx=250,cy=235;if(I.__lg){c.save();c.fillStyle='#fffdf7';c.beginPath();c.arc(cx,cy,190,0,7);c.fill();c.beginPath();c.arc(cx,cy,180,0,7);c.clip();c.drawImage(I.__lg,cx-180,cy-180,360,360);c.restore();c.strokeStyle='#e8b765';c.lineWidth=10;c.beginPath();c.arc(cx,cy,185,0,7);c.stroke();c.strokeStyle='rgba(232,183,101,.25)';c.lineWidth=10;c.beginPath();c.arc(cx,cy,203,0,7);c.stroke()}
+  moTxt(c,'المكتب الإعلامي',250,478,440,24,'#f1c58f','center',900)}
+const MOF={stm:[['num','رقم البيان','i'],['date','التاريخ','i'],['ref','المرجع (رقم المراسلة)','i'],['title','عنوان البيان','i'],['intro','المقدمة','t'],['p1','البند الأول','i'],['p2','البند الثاني','i'],['p3','البند الثالث','i'],['signerName','الاسم والصفة (للتوقيع)','i']],news:[['title','عنوان الخبر','i'],['date','التاريخ','i'],['body','نص الخبر','t']]};
+function moToday(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
+MOS.f={stm:{date:moToday(),intro:'تُعلم رابطة كرة القدم لولاية تيبازة جميع الأندية والمتابعين بما يلي:'},news:{date:moToday()}};MOS.photo=null;
+function moForm(){
+  const box=$('moForm'),def=MOF[MOS.t];if(!def){box.innerHTML='';box.style.display='none';return}
+  const f=MOS.f[MOS.t];box.style.display='';const st='width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1.5px solid #e8b765;font:inherit;margin:3px 0;background:#fff;color:#10294a';
+  box.innerHTML=def.map(x=>x[2]==='t'?`<textarea data-mf="${x[0]}" rows="3" placeholder="${x[1]}" style="${st}"></textarea>`:`<input data-mf="${x[0]}" placeholder="${x[1]}" style="${st}">`).join('')+(MOS.t==='news'?`<label style="display:block;font-size:13px;font-weight:700;margin:6px 0 2px">📷 صورة الخبر (اختياري)</label><input type="file" id="moPh" accept="image/*" style="font-size:12px;width:100%">`:'');
+  box.querySelectorAll('[data-mf]').forEach(el=>{el.value=f[el.dataset.mf]||''});
+  const ph=$('moPh');if(ph)ph.onchange=()=>{const fl=ph.files&&ph.files[0];if(!fl){MOS.photo=null;moDraw();return}const u=URL.createObjectURL(fl),im=new Image();im.onload=()=>{MOS.photo=im;moDraw()};im.src=u}}
+
 async function moDraw(){
   if(MOS.busy){MOS.again=true;return}MOS.busy=true;const cv=MOS.cv,c=cv.getContext('2d'),info=$('moInfo');info.textContent='⏳ جاري إنشاء الصورة…';$('moSave').disabled=true;
-  try{try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  try{try{await Promise.race([preloadAppFont().then(()=>document.fonts.ready),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+    try{await preloadAppFont()}catch(e){}const ty0=MOS.t,sz=MO.SZ[ty0]||[MO.W,MO.H];if(cv.width!==sz[0]||cv.height!==sz[1]){cv.width=sz[0];cv.height=sz[1]}
     const I=await moImgs(),r=MOS.r,ty=MOS.t,sn=moSeason+' · '+catName();let ok=true;
     const base={lg:I.__lg,kick:(isSenior()?'بطولة الأكابر':catName())+' · '+moSeason};
     if(ty==='res'){moBase(c,Object.assign({},base,{title:'نتائج الجولة',chip:'الجولة '+r,chipBg:'cu'}));moMatches(c,I,r,false)}
@@ -9785,7 +9840,11 @@ async function moDraw(){
       c.fillStyle='rgba(232,183,101,.16)';_rcvRR(c,64,262,952,54,14);c.fill();c.strokeStyle='rgba(232,183,101,.5)';c.lineWidth=2;_rcvRR(c,64,262,952,54,14);c.stroke();c.textAlign='center';c.fillStyle='#f1c58f';c.font=`800 26px ${MO.FF}`;c.fillText(dd,540,290)}
     else if(ty==='std'){moBase(c,Object.assign({},base,{title:'ترتيب الفرق',chip:'بعد الجولة '+r,chipBg:'ae'}));moStd(c,I,r)}
     else if(ty==='sco'){moBase(c,Object.assign({},base,{title:'ترتيب الهدّافين',chip:'الهدّافون',chipBg:'cu'}));ok=await moSco(c,I)}
-    else{moBase(c,Object.assign({},base,{title:'حصيلة الموسم',chip:'إحصائيات',chipBg:'ae'}));ok=await moRep(c,I)}
+    else if(ty==='rep'){moBase(c,Object.assign({},base,{title:'حصيلة الموسم',chip:'إحصائيات',chipBg:'ae'}));ok=await moRep(c,I)}
+    else if(ty==='stm'){const f=MOS.f.stm;moBase(c,Object.assign({},base,{kick:'رابطة كرة القدم لولاية تيبازة · بطولة الأكابر',title:'بيان رسمي',chip:f.num?'رقم '+f.num:'رسمي',chipBg:'bu'}));moStm(c,I,f)}
+    else if(ty==='news'){moNews(c,I,MOS.f.news)}
+    else if(ty==='cov'){moCov(c,I)}
+    else{moAvt(c,I)}
     info.textContent=ok===false?'ℹ️ لا توجد بيانات كافية لهذا المنشور بعد.':'✅ جاهز — اضغط «حفظ / مشاركة» ثم انشره على الصفحة.';$('moSave').disabled=ok===false
   }catch(e){info.textContent='❌ '+(e&&e.message||e);console.log(e)}
   MOS.busy=false;if(MOS.again){MOS.again=false;moDraw()}}
@@ -9794,11 +9853,13 @@ function moDlg(){
   d=document.createElement('dialog');d.id='moDlg';d.style.cssText='width:min(96vw,460px);border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:16px';
   d.innerHTML=`<h3 style="margin:0 0 10px;color:#0a2a4e">🪪 المكتب الإعلامي — منشور بهوية الأكابر</h3>
   <div style="display:flex;gap:8px;margin-bottom:10px"><select id="moT" style="flex:1.4;padding:9px;border-radius:10px;border:1.5px solid #e8b765;font:inherit">${MO.T.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select><select id="moR" style="flex:1;padding:9px;border-radius:10px;border:1.5px solid #e8b765;font:inherit"></select></div>
+  <div id="moForm" style="margin-bottom:10px;display:none"></div>
   <div style="border-radius:12px;overflow:hidden;background:#0a2a4e;line-height:0"><canvas id="moCv" width="${MO.W}" height="${MO.H}" style="width:100%;max-height:62vh;object-fit:contain;display:block"></canvas></div>
   <div id="moInfo" style="margin:10px 0;font-size:13px;min-height:20px;color:#8a5a2c;font-weight:700"></div>
   <div style="display:flex;gap:8px"><button class="btn" id="moSave" style="flex:2">💾 حفظ / مشاركة الصورة</button><button class="btn alt" id="moX" style="flex:1">إغلاق</button></div>`;
   document.body.appendChild(d);MOS.cv=$('moCv');
-  const sync=()=>{const ty=MO.T.find(x=>x[0]===$('moT').value);$('moR').style.display=ty[2]?'':'none'};
+  const sync=()=>{const ty=MO.T.find(x=>x[0]===$('moT').value);$('moR').style.display=ty[2]?'':'none';moForm()};
+  let tm=0;d.addEventListener('input',e=>{const el=e.target.closest('[data-mf]');if(!el)return;MOS.f[MOS.t][el.dataset.mf]=el.value;clearTimeout(tm);tm=setTimeout(moDraw,350)});
   $('moT').onchange=()=>{MOS.t=$('moT').value;if(MOS.t==='fix'&&MOS.r<=lastRound())MOS.r=Math.min(maxRounds(),lastRound()+1);if(MOS.t!=='fix'&&MOS.r>lastRound())MOS.r=Math.max(1,lastRound());$('moR').value=MOS.r;sync();moDraw()};
   $('moR').onchange=()=>{MOS.r=+$('moR').value;moDraw()};
   $('moSave').onclick=async()=>{try{await OLD.saveImg(MOS.cv,'esm-'+MOS.t+(MO.T.find(x=>x[0]===MOS.t)[2]?'-r'+MOS.r:'')+'.png')}catch(e){toast('⚠️ تعذّر حفظ الصورة')}};
@@ -9806,7 +9867,7 @@ function moDlg(){
   return d}
 function moOpen(){
   const d=moDlg(),mx=maxRounds();$('moR').innerHTML=Array.from({length:mx},(_,i)=>`<option value="${i+1}">الجولة ${i+1}</option>`).join('');
-  MOS.t=$('moT').value||'res';MOS.r=Math.max(1,Math.min(mx,lastRound()||1));$('moR').value=MOS.r;$('moR').style.display=MO.T.find(x=>x[0]===MOS.t)[2]?'':'none';
+  MOS.t=$('moT').value||'res';MOS.r=Math.max(1,Math.min(mx,lastRound()||1));$('moR').value=MOS.r;$('moR').style.display=MO.T.find(x=>x[0]===MOS.t)[2]?'':'none';moForm();
   d.showModal();moDraw()}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-mo]'))moOpen()});
 
