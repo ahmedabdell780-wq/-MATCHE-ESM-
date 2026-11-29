@@ -9578,7 +9578,7 @@ function sfRec(c,lt,g,D,list){
   c.save();c.globalAlpha=a;c.translate(0,(1-ez(l/.55))*50);
   const gr=c.createLinearGradient(80,cy-330,W-80,cy+330);gr.addColorStop(0,'#16508f');gr.addColorStop(1,'#0a2a4e');c.fillStyle=gr;_rcvRR(c,80,cy-330,W-160,660,40);c.fill();c.strokeStyle='#e8b765';c.lineWidth=3;_rcvRR(c,80,cy-330,W-160,660,40);c.stroke();_rcvKey(c,110,W-110,cy-300,12,'#e8b765',.5);
   c.textAlign='center';c.font='86px sans-serif';c.fillText(r.icon,cx,cy-210);c.fillStyle='#e8b765';_rcvFit(c,r.title,W-260,44,900);c.fillText(r.title,cx,cy-120);
-  if(r.ta){sfLogo(c,r.ta,W-250,cy+10,74);sfLogo(c,r.tb,250,cy+10,74);c.fillStyle='#fbf1d8';c.font=`900 100px ${FF}`;c.direction='ltr';c.fillText(r.big,cx,cy+10);c.direction='rtl';
+  if(r.ta){sfLogo(c,r.ta,W-250,cy+10,74);sfLogo(c,r.tb,250,cy+10,74);c.fillStyle='#fbf1d8';c.font=`900 110px ${FF}`;c.direction='ltr';c.textAlign='center';c.fillText(String(r.sh),cx+95,cy+10);c.fillText(String(r.sa),cx-95,cy+10);c.fillText('-',cx,cy+6);c.direction='rtl';
     c.fillStyle='#fff';_rcvFit(c,r.na,300,28,900);c.fillText(r.na,W-250,cy+120);_rcvFit(c,r.nb,300,28,900);c.fillText(r.nb,250,cy+120)}
   else{if(r.img){sfLogo(c,r.img,cx,cy+10,84)}c.fillStyle='#fbf1d8';_rcvFit(c,r.big,W-260,r.img?58:84,900);c.fillText(r.big,cx,cy+(r.img?150:20))}
   c.fillStyle='#ffffffc8';_rcvFit(c,r.l1||'',W-260,30,700);c.fillText(r.l1||'',cx,cy+205);c.fillStyle='#f1c58f';_rcvFit(c,r.l2||'',W-260,28,800);c.fillText(r.l2||'',cx,cy+255);
@@ -9614,8 +9614,8 @@ function sfScenes(D){
     rk('فارق الأهداف','الأفضل بين المسجّل والمستقبَل','📊',P.slice().sort((a,b)=>(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf).filter(s=>s.gf-s.ga>0),s=>s.gf-s.ga,s=>'+'+(s.gf-s.ga),s=>`${s.gf} مسجّل · ${s.ga} مستقبَل`)
   }
   const recs=[],tt=D.tot;
-  if(tt.win)recs.push({icon:'💥',title:'أكبر فوز في الموسم',ta:D.imgs[tt.win.h],tb:D.imgs[tt.win.a],na:T[tt.win.h],nb:T[tt.win.a],big:tt.win.x+' - '+tt.win.y,l1:'الجولة '+tt.win.r,l2:'فارق '+Math.abs(tt.win.x-tt.win.y)+' أهداف'});
-  if(tt.hi)recs.push({icon:'🎆',title:'أعلى مباراة تسجيلاً',ta:D.imgs[tt.hi.h],tb:D.imgs[tt.hi.a],na:T[tt.hi.h],nb:T[tt.hi.a],big:tt.hi.x+' - '+tt.hi.y,l1:'الجولة '+tt.hi.r,l2:(tt.hi.x+tt.hi.y)+' أهداف في مباراة'});
+  if(tt.win)recs.push({icon:'💥',title:'أكبر فوز في الموسم',ta:D.imgs[tt.win.h],tb:D.imgs[tt.win.a],na:T[tt.win.h],nb:T[tt.win.a],sh:tt.win.x,sa:tt.win.y,l1:'الجولة '+tt.win.r,l2:'فارق '+Math.abs(tt.win.x-tt.win.y)+' أهداف'});
+  if(tt.hi)recs.push({icon:'🎆',title:'أعلى مباراة تسجيلاً',ta:D.imgs[tt.hi.h],tb:D.imgs[tt.hi.a],na:T[tt.hi.h],nb:T[tt.hi.a],sh:tt.hi.x,sa:tt.hi.y,l1:'الجولة '+tt.hi.r,l2:(tt.hi.x+tt.hi.y)+' أهداف في مباراة'});
   const fg=D.ach.fastestGoal;if(fg)recs.push({icon:'⚡',title:'أسرع هدف في الموسم',img:D.imgs[fg.teamId],big:fg.player,l1:(T[fg.teamId]||'')+' · الجولة '+fg.round,l2:'الدقيقة '+fg.min});
   const tr=D.ach.topRoundScorer;if(tr)recs.push({icon:'🏅',title:'أكثر هدّاف في جولة',img:D.imgs[tr.teamId],big:tr.player,l1:(T[tr.teamId]||'')+' · الجولة '+tr.round,l2:tr.goals+' أهداف في مباراة واحدة'});
   const bd=D.ach.bestDef;if(bd)recs.push({icon:'🧱',title:'أصلب دفاع',img:D.imgs[bd.teamId],big:bd.teamName,l1:bd.ga+' أهداف مستقبَلة في '+bd.p+' مباريات',l2:bd.cs+' شباك نظيفة'});
