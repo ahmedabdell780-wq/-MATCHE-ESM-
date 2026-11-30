@@ -961,6 +961,16 @@ body.vw [data-mo],body.se [data-mo]{display:none!important}
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
+<style id="logoFix">
+/* شعارات كاملة وواضحة: لا اقتصاص ولا تمدّد */
+.tm-crest-ring{box-sizing:border-box!important;width:84px!important;height:84px!important;padding:7px!important;overflow:visible!important}
+.tm-crest-ring .tm-logo,.tm-logo{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center;filter:none!important;image-rendering:auto}
+#playersModalTeamLogo{width:44px!important;height:44px!important;box-sizing:border-box;padding:4px;overflow:visible!important}
+#playersModalTeamLogo img,#playersModalTeamLogo svg{width:100%!important;height:100%!important;object-fit:contain!important;border-radius:0!important}
+.mrow .lg{box-sizing:border-box;padding:3px;object-fit:contain!important}
+.crest img{object-fit:contain!important}
+.lg,.lgimg,.glogo img,.ipbar img,.sn-banner img,.tm-m-team img,.tm-club-chip img,.tlm-team img{object-fit:contain!important;image-rendering:auto}
+</style>
 </head>
 <body>
 <header><div class="hbrand"><span class="hlogo"><i class="hring"></i><img id="leagueLogoImg" src="league-logo.png" alt="شعار رابطة تيبازة"></span><div class="htxt"><h1>مباريات رابطة تيبازة</h1><div class="hsub"><small id="leagueSubTxt">الفئات الشبانية 2026/2027 · وسط غرب</small><span id="who"></span></div></div><div class="hctl"><button class="btn" id="out" hidden>خروج</button><div class="hmenu"><button class="btn" id="menuBtn" type="button" aria-label="القائمة" aria-haspopup="true" aria-expanded="false" aria-controls="hpanel">☰<span class="mbadge" id="menuBadge" hidden></span></button><div class="hpanel" id="hpanel" role="menu" hidden><button class="btn" id="msgBtn" role="menuitem" hidden><span class="mi">💬</span><span>الرسائل</span><span class="mbadge" id="msgBadge" hidden></span></button><button class="btn" id="ccBtn" role="menuitem" hidden><span class="mi">🤝</span><span>مراسلة الأندية</span><span class="mbadge" id="ccBadge" hidden></span></button><button class="btn" id="ctBtn" role="menuitem" hidden><span class="mi">✉️</span><span>تواصل معنا</span></button><button class="btn" id="gear" role="menuitem"><span class="mi">🎨</span><span>المظهر</span></button></div></div></div></div></header>
