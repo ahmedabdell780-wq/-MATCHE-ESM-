@@ -3556,7 +3556,7 @@ const isAssist=()=>!!(me&&me.role==='admin'&&me.adminLevel==='assist');
 /* صلاحيات المشرف المساعد يحدّدها المشرف العام لكل مساعد (asstPerms): approve · teamPerms · suspend · editReq */
 const aperm=k=>isSuper()||(isAssist()&&!!(me.asstPerms&&me.asstPerms[k]));
 const asRec=()=>isAssist()&&!aperm('approve');
-const rdoc=(n,p)=>{const v=$('rk')&&$('rk').value==='visitor';return{name:n,phone:p,teamId:v?0:+$('rt').value,role:'manager',kind:v?'visitor':'club',status:'pending',perm:v?'view_only':'full',date:new Date().toISOString().slice(0,10)}};
+const rdoc=(n,p)=>{const v=$('rk')&&$('rk').value==='visitor';return{name:n,phone:p,teamId:v?0:+$('rt').value,role:'manager',kind:v?'visitor':'club',lgm:(window.leagueMode==='youth'?'youth':'senior'),status:'pending',perm:v?'view_only':'full',date:new Date().toISOString().slice(0,10)}};
 const mails=v=>{const b=mail(v);return /^\d{9}@esm\.local$/.test(b)?[b,...[2,3,4,5].map(n=>b.replace('@',`.${n}@`))]:(b?[b]:[])};
 let PUBRO={},ME={},MES={},meReady=false,RO={},RS={},LU={},LSS={},auth,db,me=null,S={},U=[],cat='U15',round=1,tab='m',subs=[],reg=false,cur=null,MSG=[],MSGn=0,MSGopen=null,ACT={},ACTT=0,ER={};
 let toastT=0;
@@ -9810,7 +9810,7 @@ function moMatches(c,I,r,fix){
     const lr=Math.min(34,rh*.34),nc=fix?'#0a2a4e':'#fbf1d8';
     moTxt(c,T[h]||'',990,cy,270,30,nc,'right',900);moTxt(c,T[a]||'',90,cy,230,30,nc,'left',900);
     moLogo(c,I[h],665,cy,lr,fix?'#b9773a':'#e8b765');moLogo(c,I[a],371,cy,lr,fix?'#b9773a':'#e8b765');
-    if(fix){c.textAlign='center';const tm=v.time||'';c.fillStyle='#b9773a';c.direction='ltr';c.font=`900 ${Math.round(rh*.4)}px ${MO.FF}`;if(v.ex||v.pp){c.direction='rtl';c.fillStyle='#8a1c2f';c.font=`900 32px ${MO.FF}`;c.fillText(v.ex?'معفاة':'مؤجلة',518,cy)}else{c.fillText(tm||'--:--',518,cy-(v.stad||v.date?10:0));c.direction='rtl';c.fillStyle='#0f4378';c.font=`700 ${Math.round(rh*.17)}px ${MO.FF}`;const sub=[moDate(v),v.stad].filter(Boolean).join(' · ');if(sub){c.save();_rcvFit(c,sub,180,Math.round(rh*.17),700);c.fillText(sub,518,cy+rh*.28);c.restore()}}c.direction='rtl'}
+    if(fix){c.textAlign='center';const tm=v.time||'';c.fillStyle='#b9773a';c.direction='ltr';c.font=`900 ${Math.round(rh*.34)}px ${MO.FF}`;if(v.ex||v.pp){c.direction='rtl';c.fillStyle='#8a1c2f';c.font=`900 32px ${MO.FF}`;c.fillText(v.ex?'معفاة':'مؤجلة',518,cy)}else{const d1=moDate(v),d2=v.stad||'',hasSub=d1||d2;c.fillText(tm||'--:--',518,cy-(hasSub?rh*.23:0));c.direction='rtl';c.fillStyle='#0f4378';const fs2=Math.max(18,Math.round(rh*.19));[[d1,hasSub&&d2?.14:.2],[d2,.34]].filter(x=>x[0]).forEach(([s,k],ix)=>{c.save();const yy=cy+rh*(d1&&d2?(ix?.31:.09):.22);_rcvFit(c,s,215,fs2,800);c.fillText(s,518,yy);c.restore()})}c.direction='rtl'}
     else{const g=c.createLinearGradient(423,0,613,0);g.addColorStop(0,'#b9773a');g.addColorStop(1,'#e8b765');c.fillStyle=ok?g:'rgba(255,255,255,.12)';_rcvRR(c,423,cy-rh*.35,190,rh*.7,18);c.fill();c.textAlign='center';
       if(ok){c.fillStyle='#2a1305';c.direction='ltr';c.font=`900 ${Math.round(rh*.48)}px ${MO.FF}`;c.fillText(String(+v.sh),518+50,cy+2);c.fillText(String(+v.sa),518-50,cy+2);c.font=`900 ${Math.round(rh*.32)}px ${MO.FF}`;c.globalAlpha=.7;c.fillText('-',518,cy);c.globalAlpha=1;c.direction='rtl'}
       else{c.fillStyle='#f1c58f';c.font=`800 ${Math.round(rh*.26)}px ${MO.FF}`;c.fillText(v.ex?'معفاة':v.pp?'مؤجلة':'لم تُلعب',518,cy+1)}}
@@ -10128,12 +10128,18 @@ const msgPend=()=>me&&me.role==='admin'?U.filter(u=>u.status==='pending').length
 /* ---- رسائل فردية لكل مسؤول نادٍ: مفتاح المحادثة = رقم الفريق|uid المسؤول (فارغ = النادي ككل) ---- */
 const mkKey=(t,c)=>(+t)+'|'+(c||'');
 const mkSplit=k=>{const i=String(k).indexOf('|');return{tid:+String(k).slice(0,i),cuid:String(k).slice(i+1)}};
-const msgMgrs=tid=>U.filter(u=>u.role==='manager'&&u.kind!=='visitor'&&u.status==='approved'&&+u.teamId===+tid).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
+const msgCur=()=>isSenior()?'senior':'youth';
+const msgUL=u=>u.lgm==='senior'||u.lgm==='youth'?u.lgm:(u.league==='senior'?'senior':msgCur());
+const msgMgrs=(tid,l)=>{l=l||msgCur();return U.filter(u=>u.role==='manager'&&u.kind!=='visitor'&&u.status==='approved'&&+u.teamId===+tid&&(msgUL(u)===l)).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'))}
+/* رقم الفريق يتكرّر بين الأكابر والشبان: نحدّد الرابطة من حساب المسؤول (أو وسم الرسالة) */
+const msgLgOf=(key,m)=>{const cu=mkSplit(key).cuid,u=cu&&U.find(x=>x.id===cu);if(u)return msgUL(u);if(m&&m.lg)return m.lg;return msgCur()};
+const msgTn=(tid,l)=>((l==='senior'?window.T_SENIOR:window.T_YOUTH)||{})[tid]||'';
+const msgLogo=(tid,l)=>{const s=l===msgCur()?LG:((l==='senior'?window.LG_SENIOR:window.LG_YOUTH)||{});return s[tid]||''};
 const msgMine=m=>!!me&&(me.role==='admin'||!m.clubUid||m.clubUid===me.uid);
 function msgKey(m){
  if(me&&me.role!=='admin')return mkKey(m.teamId,me.uid);
  if(m.clubUid)return mkKey(m.teamId,m.clubUid);
- const L=msgMgrs(m.teamId);return mkKey(m.teamId,L.length===1?L[0].id:'');
+ const L=msgMgrs(m.teamId,m.lg);return mkKey(m.teamId,L.length===1?L[0].id:'');
 }
 function msgName(k){
  const{tid,cuid}=mkSplit(k);if(!cuid)return 'النادي ككل (كل المسؤولين)';
@@ -10191,7 +10197,7 @@ function msgIncoming(L){
  const k=msgKey(m),viewing=$('msgDlg').open&&MSGopen===k&&!document.hidden;
  if(viewing){msgMarkRead(k);return}
  playNotifSound();
- const who=me.role==='admin'?(m.fromName||'رئيس النادي')+' — '+(T[m.teamId]||''):'المشرف العام';
+ const who=me.role==='admin'?(m.fromName||'رئيس النادي')+' — '+(msgTn(m.teamId,msgLgOf(msgKey(m),m))||T[m.teamId]||''):'المشرف العام';
  const title='💬 رسالة جديدة من '+who+(L.length>1?' ('+L.length+')':'');
  const body=String(m.text||(m.img?'📷 صورة':''));const pv=body.length>90?body.slice(0,90)+'…':body;
  msgBanner(title,pv,k);
@@ -10235,27 +10241,26 @@ function msgRender(){
   $('msgTitle').textContent='💬 رسائل رؤساء النوادي';
   $('msgSub').textContent=MSGn?MSGn+' رسالة غير مقروءة':'لا توجد رسائل جديدة';
   const rows={},add=(key)=>{if(!rows[key])rows[key]={key,tid:mkSplit(key).tid,L:[]}};
-  Object.keys(T).forEach(t=>{
-   const ms=msgMgrs(t);
-   if(ms.length!==1)add(mkKey(t,''));
+  ['senior','youth'].forEach(l=>{const cur=l===msgCur();Object.keys((l==='senior'?window.T_SENIOR:window.T_YOUTH)||{}).forEach(t=>{
+   const ms=msgMgrs(t,l);
+   if(cur&&ms.length!==1)add(mkKey(t,''));
    ms.forEach(u=>add(mkKey(t,u.id)));
-   if(ms.length===1)add(mkKey(t,ms[0].id));
-  });
+  })});
   MSG.forEach(m=>{const key=msgKey(m);add(key);rows[key].L.push(m)});
-  const list=Object.values(rows).filter(r=>T[r.tid]).map(r=>{
-   const last=r.L[r.L.length-1],un=r.L.filter(m=>m.to==='admin'&&!m.read).length,nm=msgName(r.key),whole=!mkSplit(r.key).cuid;
+  const list=Object.values(rows).filter(r=>msgTn(r.tid,msgLgOf(r.key,r.L[r.L.length-1]))).map(r=>{
+   const last=r.L[r.L.length-1],un=r.L.filter(m=>m.to==='admin'&&!m.read).length,nm=msgName(r.key),whole=!mkSplit(r.key).cuid,lgs=msgLgOf(r.key,last);
    /* الصف العام للنادي: يُخفى إن لم يكن للنادي أكثر من مسؤول ولا توجد فيه رسائل */
-   return{id:r.tid,key:r.key,last,un,nm,whole}
-  }).filter(r=>!(r.whole&&!r.last&&msgMgrs(r.id).length<2&&msgMgrs(r.id).length>0))
+   return{id:r.tid,key:r.key,last,un,nm,whole,lgs}
+  }).filter(r=>!(r.whole&&!r.last&&msgMgrs(r.id,r.lgs).length<2&&msgMgrs(r.id,r.lgs).length>0))
    .sort((a,b)=>(b.last?b.last.t||0:0)-(a.last?a.last.t||0:0)||a.id-b.id||(a.whole?-1:0)-(b.whole?-1:0)||a.nm.localeCompare(b.nm,'ar'));
   B.innerHTML=list.map(r=>{
    const pv=r.last?(r.last.from==='admin'?'أنت: ':'')+String(r.last.text||(r.last.img?'📷 صورة':'')).replace(/\s+/g,' '):(r.whole?'رسالة موجّهة لكل مسؤولي النادي':'ابدأ محادثة مع '+r.nm);
-   return `<button class="mrow${r.un?' un':''}" data-mt="${esc(r.key)}">${lg(r.id)}<span class="mi"><b>${r.whole?'👥 ':'👤 '}${esc(r.nm)}</b><span style="color:var(--gold);font-weight:700">${esc(T[r.id])}</span><span>${esc(pv)}</span></span><span class="mm">${r.last?esc(msgTime(r.last.t)):''}${r.un?`<span class="mu">${r.un}</span>`:''}</span></button>`}).join('');
+   return `<button class="mrow${r.un?' un':''}" data-mt="${esc(r.key)}"><img class="lg" src="${msgLogo(r.id,r.lgs)}" alt=""><span class="mi"><b>${r.whole?'👥 ':'👤 '}${esc(r.nm)}</b><span style="color:var(--gold);font-weight:700">${esc(msgTn(r.id,r.lgs))}${r.lgs==='senior'?' · الأكابر':' · الشبان'}</span><span>${esc(pv)}</span></span><span class="mm">${(!r.whole)?`<span class="mlg" data-mlg="${esc(mkSplit(r.key).cuid)}" data-l="${r.lgs}" role="button" title="اضغط لتغيير رابطة هذا المسؤول" style="display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;margin-bottom:3px;border-radius:10px;border:1px solid var(--gold);color:var(--gold);cursor:pointer">🔁 ${r.lgs==='senior'?'أكابر':'شبان'}</span><br>`:''}${r.last?esc(msgTime(r.last.t)):''}${r.un?`<span class="mu">${r.un}</span>`:''}</span></button>`}).join('');
   B.scrollTop=0;return;
  }
- const{tid,cuid}=mkSplit(k);
- $('msgTitle').textContent=adm?(cuid?'👤 ':'👥 ')+msgName(k)+' · '+(T[tid]||''):'👑 المشرف العام';
- $('msgSub').textContent=adm?(cuid?'محادثة خاصة مع هذا المسؤول فقط':'رسالة تصل لكل مسؤولي '+(T[tid]||'النادي')):'مراسلة مباشرة مع المشرف';
+ const{tid,cuid}=mkSplit(k),tl=msgLgOf(k),tnm=msgTn(tid,tl)||T[tid]||'';
+ $('msgTitle').textContent=adm?(cuid?'👤 ':'👥 ')+msgName(k)+' · '+tnm:'👑 المشرف العام';
+ $('msgSub').textContent=adm?(cuid?'محادثة خاصة مع هذا المسؤول فقط':'رسالة تصل لكل مسؤولي '+tnm):'مراسلة مباشرة مع المشرف';
  const side=msgSide(),L=MSG.filter(m=>msgMine(m)&&(adm?msgKey(m)===k:m.teamId===tid));
  if(!L.length){B.innerHTML=`<div class="mempty">✉️<br>لا توجد رسائل بعد.<br>${adm?(cuid?'اكتب أول رسالة لـ '+esc(msgName(k))+'.':'اكتب أول رسالة لكل مسؤولي هذا النادي.'):'اكتب رسالتك وسيصل المشرف إشعار فوري.'}</div>`;return}
  const near=B.scrollHeight-B.scrollTop-B.clientHeight<90;
@@ -10273,10 +10278,10 @@ function msgSend(){
  const t=$('msgTxt').value.trim(),im=ATT.msg;if((!t&&!im)||MSGopen==null||!msgOk())return;
  if(t.length>1000)return say('msgErr','⚠️ الرسالة طويلة (1000 حرف كحد أقصى)');
  const adm=me.role==='admin',{tid,cuid:kc}=mkSplit(MSGopen),cuid=adm?kc:me.uid;say('msgErr','');
- const p=db.collection('messages').add(Object.assign(im?{img:im}:{},{clubUid:cuid||''},{teamId:tid,from:adm?'admin':'club',to:adm?'club':'admin',fromUid:me.uid,fromName:adm?'المشرف العام':(me.name||''),text:t,t:Date.now(),read:false}));
+ const p=db.collection('messages').add(Object.assign(im?{img:im}:{},{clubUid:cuid||''},{teamId:tid,lg:msgLgOf(MSGopen),from:adm?'admin':'club',to:adm?'club':'admin',fromUid:me.uid,fromName:adm?'المشرف العام':(me.name||''),text:t,t:Date.now(),read:false}));
  $('msgTxt').value='';msgGrow();ATT.msg=null;attPrev('msg','msgPrev');
  p.then(()=>{
-  pushNotify(Object.assign({kind:'message',to:adm?'club':'admin',teams:[tid],title:adm?'💬 رسالة من المشرف العام':'💬 رسالة من '+(me.name||'رئيس النادي')+' — '+(T[tid]||''),body:!t?'📷 صورة':t.length>120?t.slice(0,120)+'…':t,url:'./index.html#msg'},adm&&cuid?{uid:cuid}:{}));
+  pushNotify(Object.assign({kind:'message',to:adm?'club':'admin',teams:[tid],title:adm?'💬 رسالة من المشرف العام':'💬 رسالة من '+(me.name||'رئيس النادي')+' — '+(msgTn(tid,msgLgOf(MSGopen))||T[tid]||''),body:!t?'📷 صورة':t.length>120?t.slice(0,120)+'…':t,url:'./index.html#msg'},adm&&cuid?{uid:cuid}:{}));
  }).catch(()=>{say('msgErr','⚠️ تعذّر إرسال الرسالة. تحقق من الاتصال أو من صلاحيات قاعدة البيانات.')});
 }
 function msgGrow(){const e=$('msgTxt');e.style.height='auto';e.style.height=Math.min(e.scrollHeight,110)+'px'}
@@ -10287,7 +10292,7 @@ $('msgBack').onclick=()=>{MSGopen=null;$('msgBody').dataset.k='';msgRender()};
 $('msgSend').onclick=msgSend;
 $('msgTxt').addEventListener('input',msgGrow);
 $('msgTxt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();msgSend()}});
-$('msgBody').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b){$('msgBody').dataset.k='';msgOpen(b.dataset.mt)}});
+$('msgBody').addEventListener('click',e=>{const g=e.target.closest('[data-mlg]');if(g){e.stopPropagation();const id=g.dataset.mlg,nl=g.dataset.l==='senior'?'youth':'senior',u=U.find(x=>x.id===id);if(u)u.lgm=nl;try{db.collection('users').doc(id).update({lgm:nl}).catch(()=>toast('⚠️ تعذّر حفظ الرابطة'))}catch(x){}msgRender();return}const b=e.target.closest('[data-mt]');if(b){$('msgBody').dataset.k='';msgOpen(b.dataset.mt)}});
 $('msgBanner').addEventListener('click',e=>{if(e.target.closest('#mbX')){$('msgBanner').classList.remove('on');return}msgOpen($('msgBanner').dataset.t)});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open-edits'&&me)openEditsTab();if(d.type==='open-cc'&&ccOk())ccOpen(null);if(d.type==='open-message'&&msgOk())msgOpen(me.role==='admin'?(d.key||(d.teamId==null?null:+d.teamId)):null)});
 

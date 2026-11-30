@@ -75,7 +75,7 @@ service cloud.firestore {
         && request.resource.data.role == 'manager'
         && request.resource.data.status == 'pending'
         && request.resource.data.teamId is int
-        && request.resource.data.keys().hasOnly(['name','phone','teamId','role','kind','status','perm','date']);
+        && request.resource.data.keys().hasOnly(['name','phone','teamId','role','kind','status','perm','date','lgm']);
       // المشرف العام: كل شيء. المشرف المساعد: يعدّل/يجمّد الحسابات العادية فقط:
       // لا يلمس حساب مشرف، ولا يجعل أحداً مشرفاً، ولا يغيّر adminLevel، ولا يحذف نهائياً.
       // وصلاحياته على الحسابات يحدّدها المشرف العام لكل مساعد (asstPerms، ولا يكتبها المساعد):
@@ -211,7 +211,7 @@ service cloud.firestore {
         || (signedIn() && isFullMember(resource.data.teamId)
             && resource.data.clubUid in ['', request.auth.uid]);
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['teamId','from','to','fromUid','fromName','text','img','t','read','clubUid'])
+        && request.resource.data.keys().hasOnly(['teamId','from','to','fromUid','fromName','text','img','t','read','clubUid','lg'])
         && request.resource.data.clubUid is string
         && request.resource.data.clubUid.size() <= 128
         && request.resource.data.fromUid == request.auth.uid
