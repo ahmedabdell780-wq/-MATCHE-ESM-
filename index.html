@@ -9801,16 +9801,24 @@ const moGet=(r,h,a)=>S[K(cat,r,h,a)]||{};
 const moOk=v=>v&&v.status==='confirmed'&&v.sh!==''&&v.sh!=null&&!isNaN(+v.sh);
 const moDate=v=>{const d=v&&v.date;if(!d)return'';const q=String(d).split('-');return q.length===3?q[2]+'/'+q[1]+'/'+q[0]:String(d)};
 function moMatches(c,I,r,fix){
-  const W=MO.W,pr=pairs(r),ms=pr.m,n=Math.max(1,ms.length),top=fix?340:276,bot=1186,gap=fix?10:12,rh=Math.min(112,Math.floor((bot-top-(n-1)*gap)/n));
-  ms.forEach(([h,a],i)=>{const y=top+i*(rh+gap),cy=y+rh/2,v=moGet(r,h,a),ok=moOk(v);
+  const W=MO.W,pr=pairs(r);let ms=pr.m;const n=Math.max(1,ms.length),top=fix?270:276,bot=1186,gap=fix?10:12;
+  const dl=d=>{if(!d)return'التاريخ يُعلن لاحقًا';try{return new Date(d+'T12:00').toLocaleDateString('ar-DZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return moDate({date:d})}};
+  let POS=[],rh,HH=0;
+  if(fix){ms=ms.map(x=>({x,v:moGet(r,x[0],x[1])})).sort((p,q)=>(p.v.date||'9')<(q.v.date||'9')?-1:(p.v.date||'9')>(q.v.date||'9')?1:String(p.v.time||'99').localeCompare(String(q.v.time||'99'))).map(o=>o.x);
+    const ds=[];ms.forEach(x=>{const d=moGet(r,x[0],x[1]).date||'';if(!ds.length||ds[ds.length-1]!==d)ds.push(d)});HH=44;
+    rh=Math.min(112,Math.floor((bot-top-ds.length*(HH+8)-(n-1)*gap)/n));let y=top,last=null;
+    ms.forEach(x=>{const d=moGet(r,x[0],x[1]).date||'';if(d!==last){if(last!==null)y+=8;POS.push({hd:d,y});y+=HH+8;last=d}POS.push({m:x,y});y+=rh+gap})}
+  else{rh=Math.min(112,Math.floor((bot-top-(n-1)*gap)/n));ms.forEach((x,i)=>POS.push({m:x,y:top+i*(rh+gap)}))}
+  POS.filter(p=>p.hd!==undefined).forEach(p=>{c.save();c.fillStyle='rgba(232,183,101,.16)';_rcvRR(c,64,p.y,952,HH,14);c.fill();c.strokeStyle='rgba(232,183,101,.5)';c.lineWidth=2;_rcvRR(c,64,p.y,952,HH,14);c.stroke();c.textAlign='center';c.fillStyle='#f1c58f';c.font=`800 26px ${MO.FF}`;c.fillText(dl(p.hd),540,p.y+HH/2+1);c.restore()});
+  POS.filter(p=>p.m).forEach(({m:[h,a],y})=>{const cy=y+rh/2,v=moGet(r,h,a),ok=moOk(v);
     c.save();
     if(fix){c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=18;c.shadowOffsetY=6;c.fillStyle='#fffdf7';_rcvRR(c,64,y,952,rh,26);c.fill();c.shadowBlur=0;c.strokeStyle='#e8b765';c.lineWidth=3;_rcvRR(c,64,y,952,rh,26);c.stroke()}
     else{const g=c.createLinearGradient(64,y,1016,y+rh);g.addColorStop(0,'#16508f');g.addColorStop(1,'#0a2a4e');c.fillStyle=g;_rcvRR(c,64,y,952,rh,26);c.fill();c.strokeStyle='rgba(232,183,101,.45)';c.lineWidth=2;_rcvRR(c,64,y,952,rh,26);c.stroke()}
     c.restore();
     const lr=Math.min(34,rh*.34),nc=fix?'#0a2a4e':'#fbf1d8';
-    moTxt(c,T[h]||'',990,cy,270,30,nc,'right',900);moTxt(c,T[a]||'',90,cy,230,30,nc,'left',900);
+    moTxt(c,T[h]||'',850,cy,270,30,nc,'center',900);moTxt(c,T[a]||'',210,cy,235,30,nc,'center',900);
     moLogo(c,I[h],665,cy,lr,fix?'#b9773a':'#e8b765');moLogo(c,I[a],371,cy,lr,fix?'#b9773a':'#e8b765');
-    if(fix){c.textAlign='center';const tm=v.time||'';c.fillStyle='#b9773a';c.direction='ltr';c.font=`900 ${Math.round(rh*.34)}px ${MO.FF}`;if(v.ex||v.pp){c.direction='rtl';c.fillStyle='#8a1c2f';c.font=`900 32px ${MO.FF}`;c.fillText(v.ex?'معفاة':'مؤجلة',518,cy)}else{const d1=moDate(v),d2=v.stad||'',hasSub=d1||d2;c.fillText(tm||'--:--',518,cy-(hasSub?rh*.23:0));c.direction='rtl';c.fillStyle='#0f4378';const fs2=Math.max(18,Math.round(rh*.19));[[d1,hasSub&&d2?.14:.2],[d2,.34]].filter(x=>x[0]).forEach(([s,k],ix)=>{c.save();const yy=cy+rh*(d1&&d2?(ix?.31:.09):.22);_rcvFit(c,s,215,fs2,800);c.fillText(s,518,yy);c.restore()})}c.direction='rtl'}
+    if(fix){c.textAlign='center';const tm=v.time||'';c.fillStyle='#b9773a';c.direction='ltr';c.font=`900 ${Math.round(rh*.42)}px ${MO.FF}`;if(v.ex||v.pp){c.direction='rtl';c.fillStyle='#8a1c2f';c.font=`900 32px ${MO.FF}`;c.fillText(v.ex?'معفاة':'مؤجلة',518,cy)}else{const d1='',d2=v.stad||'',hasSub=d1||d2;c.fillText(tm||'--:--',518,cy-(hasSub?rh*.14:0));c.direction='rtl';c.fillStyle='#0f4378';const fs2=Math.max(18,Math.round(rh*.19));[[d1,hasSub&&d2?.14:.2],[d2,.34]].filter(x=>x[0]).forEach(([s,k],ix)=>{c.save();const yy=cy+rh*(.3);_rcvFit(c,s,215,fs2,800);c.fillText(s,518,yy);c.restore()})}c.direction='rtl'}
     else{const g=c.createLinearGradient(423,0,613,0);g.addColorStop(0,'#b9773a');g.addColorStop(1,'#e8b765');c.fillStyle=ok?g:'rgba(255,255,255,.12)';_rcvRR(c,423,cy-rh*.35,190,rh*.7,18);c.fill();c.textAlign='center';
       if(ok){c.fillStyle='#2a1305';c.direction='ltr';c.font=`900 ${Math.round(rh*.48)}px ${MO.FF}`;c.fillText(String(+v.sh),518+50,cy+2);c.fillText(String(+v.sa),518-50,cy+2);c.font=`900 ${Math.round(rh*.32)}px ${MO.FF}`;c.globalAlpha=.7;c.fillText('-',518,cy);c.globalAlpha=1;c.direction='rtl'}
       else{c.fillStyle='#f1c58f';c.font=`800 ${Math.round(rh*.26)}px ${MO.FF}`;c.fillText(v.ex?'معفاة':v.pp?'مؤجلة':'لم تُلعب',518,cy+1)}}
@@ -9987,9 +9995,7 @@ async function moDraw(){
     const I=await moImgs(),r=MOS.r,ty=MOS.t,sn=moSeason+' · '+catName();let ok=true;
     const base={lg:I.__lg,kick:(isSenior()?'بطولة الأكابر':catName())+' · '+moSeason};
     if(ty==='res'){moBase(c,Object.assign({},base,{title:'نتائج الجولة',chip:'الجولة '+r,chipBg:'cu'}));moMatches(c,I,r,false)}
-    else if(ty==='fix'){moBase(c,Object.assign({},base,{title:'برنامج الجولة',chip:'الجولة '+r,chipBg:'cr'}));moMatches(c,I,r,true);
-      const f=pairs(r).m.map(([h,a])=>moGet(r,h,a).date).filter(Boolean).sort()[0];const dd=f?(()=>{try{return new Date(f+'T12:00').toLocaleDateString('ar-DZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return moDate({date:f})}})():'التاريخ يُعلن لاحقًا';
-      c.fillStyle='rgba(232,183,101,.16)';_rcvRR(c,64,262,952,54,14);c.fill();c.strokeStyle='rgba(232,183,101,.5)';c.lineWidth=2;_rcvRR(c,64,262,952,54,14);c.stroke();c.textAlign='center';c.fillStyle='#f1c58f';c.font=`800 26px ${MO.FF}`;c.fillText(dd,540,290)}
+    else if(ty==='fix'){moBase(c,Object.assign({},base,{title:'برنامج الجولة',chip:'الجولة '+r,chipBg:'cr'}));moMatches(c,I,r,true)}
     else if(ty==='std'){moBase(c,Object.assign({},base,{title:'ترتيب الفرق',chip:'بعد الجولة '+r,chipBg:'ae'}));moStd(c,I,r)}
     else if(ty==='sco'){moBase(c,Object.assign({},base,{title:'ترتيب الهدّافين',chip:'الهدّافون',chipBg:'cu'}));ok=await moSco(c,I)}
     else if(ty==='rep'){moBase(c,Object.assign({},base,{title:'حصيلة الموسم',chip:'إحصائيات',chipBg:'ae'}));ok=await moRep(c,I)}
