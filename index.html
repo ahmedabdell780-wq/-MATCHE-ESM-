@@ -4854,7 +4854,7 @@ async function downloadRefVideo(refId){
   try{
     const base=await drawRefCard(refId),W=cv.width,ctx=cv.getContext('2d');
     ctx.drawImage(base,0,0);
-    const mt=vMime(false),st=cv.captureStream(30),rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:10000000},mt?{mimeType:mt}:{})),ch=[];
+    const mt=vMime(false),st=cv.captureStream(30),rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:VBR()},mt?{mimeType:mt}:{})),ch=[];
     rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
     const done=new Promise(res=>rec.onstop=res);
     rec.start(500);g('rvInfo').textContent='🔴 جاري التسجيل (5 ثوانٍ)…';
@@ -5055,7 +5055,7 @@ async function refRoundVideo(){
 async function rfoRun(){
   if(RFO.run||!RFO.D)return;RFO.run=true;const D=RFO.D,cv=$('rfoCv'),go=$('rfoGo');go.disabled=true;$('rfoPrev').hidden=true;$('rfoStage').hidden=false;
   try{
-    const mt=vMime(false),st=cv.captureStream(30),rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:10000000},mt?{mimeType:mt}:{})),ch=[];
+    const mt=vMime(false),st=cv.captureStream(30),rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:VBR()},mt?{mimeType:mt}:{})),ch=[];
     rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
     const total=.7+(D.ms.length+1)*.3+.5+2.6;drawRefRound(cv,D,0);rec.start(500);$('rfoInfo').textContent='🔴 جاري التسجيل… لا تغلق الشاشة';
     const t0=performance.now();
@@ -7089,7 +7089,7 @@ async function rcCam(useScreenShare = false){
  rcSize();
 }
 /* معدل البت: البث المباشر أقل قليلاً من التسجيل المحلي حفاظاً على استقرار الرفع */
-const rcBits=live=>RC.q>=1080?(live?4500000:8000000):RC.q>=720?(live?3500000:5000000):(live?1200000:1800000);
+const rcBits=live=>RC.q>=1080?(live?6000000:16000000):RC.q>=720?(live?3500000:5000000):(live?1200000:1800000);
 function rcSize(){
  /* FIX6: never resize canvas while live-streaming (would send black frames) */
  if(RC.live&&RC.live.on) return;
@@ -8178,7 +8178,9 @@ function vFrame(x,A,t){if(A.sr)return vFrameSR(x,A,t);
  // التذييل
  {const p=vpr(t,.5,1.2);x.save();x.globalAlpha=o(p);x.translate(0,30*(1-o(p)));x.drawImage(A.fl,0,0);x.restore()}
 }
-function vMime(aud){const L=aud?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+/* جودة الفيديو: معدّل بتّات مرتفع (يعيد فيسبوك ضغطه، فكلما كان الأصل أنقى بقي أوضح بعد الضغط) */
+const VBR=()=>{try{const v=+localStorage.getItem('esm_vbr');if(v>=4e6&&v<=40e6)return v}catch(e){}return 20000000};
+function vMime(aud){const L=aud?['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.4D0028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.4D0028','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
  return L.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||''}
 function vSfx(ac,dst,b){
  const noise=(t0,d,f0,f1,vol)=>{const buf=ac.createBuffer(1,Math.ceil(ac.sampleRate*d),ac.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+d);const g=ac.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(vol,t0+d*.4);g.gain.linearRampToValueAtTime(.0001,t0+d);s.connect(f);f.connect(g);g.connect(dst);s.start(t0);s.stop(t0+d)};
@@ -8246,7 +8248,7 @@ async function vStart(){
   let ac=null,dst=null;if($('vSnd').checked){try{ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();dst=ac.createMediaStreamDestination()}catch(e){ac=null;dst=null}}
   vFrame(x,A,0);
   const stream=cv.captureStream(30);if(dst)dst.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
-  const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:10000000},mime?{mimeType:mime}:{})),ch=[];
+  const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:VBR()},mime?{mimeType:mime}:{})),ch=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
   if(ac)vSfx(ac,dst,ac.currentTime+.08);
   rec.start(500);$('vInfo').textContent='🔴 جاري التسجيل… لا تغلق الشاشة';
@@ -8456,7 +8458,7 @@ async function avStart(){
   let ac=null,dst=null;if($('avSnd').checked){try{ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();dst=ac.createMediaStreamDestination()}catch(e){ac=null;dst=null}}
   avFrame(x,A,0);
   const stream=cv.captureStream(30);if(dst)dst.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
-  const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:10000000},mime?{mimeType:mime}:{})),ch=[];
+  const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:VBR()},mime?{mimeType:mime}:{})),ch=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
   if(ac)avSfx(ac,dst,ac.currentTime+.08,A);
   rec.start(500);$('avInfo').textContent='🔴 جاري التسجيل… لا تغلق الشاشة';
@@ -8736,7 +8738,7 @@ async function svStart(){if(SV.run||!SV.A)return;SV.run=true;$('svGo').disabled=
   let ac=null,dst=null;if($('svSnd').checked){try{ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();dst=ac.createMediaStreamDestination()}catch(e){ac=null;dst=null}}
   try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}
   svFrame(x,A,0);svFrame(x,A,0);const stream=cv.captureStream(30);if(dst)dst.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
-  const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:k===1?12000000:6000000},mime?{mimeType:mime}:{})),ch=[];
+  const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:k===1?VBR():Math.round(VBR()*.6)},mime?{mimeType:mime}:{})),ch=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
   if(ac)svSfx(ac,dst,ac.currentTime+.08,A);
   rec.start(1000);$('svInfo').textContent='🔴 جاري التسجيل… لا تغلق الشاشة ولا تغادر التطبيق';const T0=performance.now();let last=-1,bad=0;
@@ -9023,7 +9025,7 @@ async function mkStart(){
  try{
   const A=MK.A||await mkAssets(),cv=$('mkc');cv.width=A.W;cv.height=A.H;const x=cv.getContext('2d');mkFrame(x,A,0);
   const stream=cv.captureStream(30);if(dst)dst.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
-  const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:10000000},mime?{mimeType:mime}:{})),ch=[];
+  const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:VBR()},mime?{mimeType:mime}:{})),ch=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
   if(ac)mkSfx(ac,dst,ac.currentTime+.08,A);
   rec.start(500);$('mkInfo').textContent='🔴 جاري التسجيل… لا تغلق الشاشة';const T0=performance.now();
@@ -9167,7 +9169,7 @@ async function gvStart(){
   const A=await gvAssets(),cv=$('gvc');cv.width=A.W;cv.height=A.H;const x=cv.getContext('2d');
   gvFrame(x,A,0);
   const stream=cv.captureStream(30);if(dst)dst.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
-  const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:10000000},mime?{mimeType:mime}:{})),ch=[];
+  const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:VBR()},mime?{mimeType:mime}:{})),ch=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
   if(ac)gvSfx(ac,dst,ac.currentTime+.08);
   rec.start(500);$('gvInfo').textContent='🔴 جاري التسجيل… لا تغلق الشاشة';
@@ -9384,7 +9386,7 @@ async function rvStart(){
  try{
   const A=await rvAssets(),cv=$('rvc');cv.width=Math.round(A.W*RVK);cv.height=Math.round(A.H*RVK);const x=cv.getContext('2d'),D=(A.total||rvTiming(A.rows.length).total);
   rvFrame(x,A,0);
-  const stream=cv.captureStream(30),mime=vMime(false),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:10000000},mime?{mimeType:mime}:{})),ch=[];
+  const stream=cv.captureStream(30),mime=vMime(false),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:VBR()},mime?{mimeType:mime}:{})),ch=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
   rec.start(500);$('rvInfo').textContent='🔴 جاري التسجيل… لا تغلق الشاشة';
   const T0=performance.now();
@@ -9525,7 +9527,7 @@ async function rcvOpen(){
 async function rcvRun(){
   if(RCV.run||!RCV.D)return;RCV.run=true;const D=RCV.D,cv=$('rcvCv'),go=$('rcvGo');go.disabled=true;$('rcvPrev').hidden=true;$('rcvStage').hidden=false;
   try{
-    const mt=vMime(false),st=cv.captureStream(30),rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:10000000},mt?{mimeType:mt}:{})),ch=[];
+    const mt=vMime(false),st=cv.captureStream(30),rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:VBR()},mt?{mimeType:mt}:{})),ch=[];
     rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
     const total=rcvTotal(D);drawRcv(cv,D,0);rec.start(500);$('rcvInfo').textContent='🔴 جاري التسجيل… لا تغلق الشاشة';
     const t0=performance.now();
@@ -9721,7 +9723,7 @@ function sfvDlg(){
   <div id="sfvStage" style="border-radius:12px;overflow:hidden;background:#0a2a4e;line-height:0"><canvas id="sfvCv" width="${RCV_W}" height="${RCV_H}" style="width:100%;max-height:58vh;object-fit:contain;display:block"></canvas></div>
   <video id="sfvPrev" controls playsinline muted hidden style="width:100%;max-height:58vh;border-radius:12px;background:#000"></video>
   <div id="sfvInfo" style="margin:10px 0;font-size:13px;min-height:20px;color:#8a5a2c;font-weight:700"></div>
-  <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:8px">الجودة: <select id="sfvQ" style="flex:1;padding:7px;border-radius:10px;border:1.5px solid #e8b765;font:inherit"><option value="8000000">عالية للفيسبوك (≈75 م.ب)</option><option value="4500000">عادية (≈40 م.ب)</option></select></label>
+  <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:8px">الجودة: <select id="sfvQ" style="flex:1;padding:7px;border-radius:10px;border:1.5px solid #e8b765;font:inherit"><option value="20000000">فائقة للفيسبوك (الأوضح)</option><option value="12000000">عالية</option><option value="6000000">عادية (أخف)</option></select></label>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="sfvGo" style="flex:1 1 100%">▶ ابدأ إنشاء الفيديو</button><button class="btn" id="sfvShare" hidden style="flex:1">📤 مشاركة / حفظ</button><button class="btn alt" id="sfvDl" hidden style="flex:1">⬇ تنزيل</button><button class="btn alt" id="sfvX" style="flex:1 1 100%">إغلاق</button></div>`;
   document.body.appendChild(d);
   d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -9744,7 +9746,7 @@ async function sfvOpen(){
 async function sfvRun(){
   if(SFV.run||!SFV.D)return;SFV.run=true;const D=SFV.D,sc=SFV.sc,cv=$('sfvCv'),go=$('sfvGo');go.disabled=true;$('sfvPrev').hidden=true;$('sfvStage').hidden=false;
   try{
-    const mt=vMime(false),st=cv.captureStream(30),rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:(+($('sfvQ')||{}).value||8000000)},mt?{mimeType:mt}:{})),ch=[];
+    const mt=vMime(false),st=cv.captureStream(30),rec=new MediaRecorder(st,Object.assign({videoBitsPerSecond:(+($('sfvQ')||{}).value||VBR())},mt?{mimeType:mt}:{})),ch=[];
     rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
     const total=sc.reduce((s,x)=>s+x.dur,0);drawSf(cv,D,0,sc);rec.start(1000);
     const t0=performance.now();
@@ -9779,11 +9781,18 @@ function moBase(c,o){
   if(o.lg){c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=26;c.shadowOffsetY=8;c.fillStyle='#fffdf7';c.beginPath();c.arc(cx,cy,75,0,7);c.fill();c.restore();c.save();c.beginPath();c.arc(cx,cy,69,0,7);c.clip();c.drawImage(o.lg,cx-69,cy-69,138,138);c.restore();c.strokeStyle='#e8b765';c.lineWidth=6;c.beginPath();c.arc(cx,cy,72,0,7);c.stroke();c.strokeStyle='rgba(232,183,101,.25)';c.lineWidth=6;c.beginPath();c.arc(cx,cy,81,0,7);c.stroke()}
   c.textAlign='right';moTxt(c,o.kick,cx-98,cy-36,560,28,'#e8b765','right',700);
   moTxt(c,o.title,cx-98,cy+18,600,74,'#fbf1d8','right',900);
-  const cb=o.chipBg||'cu',cw=Math.max(170,(o.chip||'').length*20+56),cxl=64;
-  const gd=c.createLinearGradient(cxl,0,cxl+cw,0);
-  if(cb==='cu'){gd.addColorStop(0,'#b9773a');gd.addColorStop(1,'#e8b765')}else if(cb==='ae'){gd.addColorStop(0,'#2a8fd0');gd.addColorStop(1,'#2a8fd0')}else if(cb==='cr'){gd.addColorStop(0,'#fbf1d8');gd.addColorStop(1,'#fbf1d8')}else{gd.addColorStop(0,'#8a1c2f');gd.addColorStop(1,'#8a1c2f')}
-  c.fillStyle=gd;_rcvRR(c,cxl,cy-36,cw,72,16);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;_rcvRR(c,cxl,cy-36,cw,72,16);c.stroke();
-  c.fillStyle=cb==='cu'?'#2a1305':cb==='ae'?'#04182e':cb==='cr'?'#0a2a4e':'#fff';c.textAlign='center';c.font=`900 30px ${MO.FF}`;c.fillText(o.chip||'',cxl+cw/2,cy+2);
+  const cb=o.chipBg||'cu',cxl=64,mm=/^(.*?)\s*(\d+)\s*$/.exec(o.chip||'');
+  const pal=cb==='cu'?{a:'#b9773a',b:'#e8b765',t:'#2a1305',l:'#4a2508',ring:'rgba(255,246,220,.75)'}:cb==='ae'?{a:'#1d6fa8',b:'#2a8fd0',t:'#04182e',l:'#06263f',ring:'rgba(190,235,255,.7)'}:cb==='cr'?{a:'#fff6e0',b:'#f6e4bb',t:'#0a2a4e',l:'#8a5a2c',ring:'#e8b765'}:{a:'#6e1424',b:'#8a1c2f',t:'#fff',l:'#f1c58f',ring:'rgba(241,197,143,.7)'};
+  if(mm&&mm[1]){const w=Math.max(176,Math.min(230,mm[1].length*16+60)),hh=122,y0=cy-hh/2,gd=c.createLinearGradient(cxl,y0,cxl+w,y0+hh);gd.addColorStop(0,pal.a);gd.addColorStop(1,pal.b);
+    c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=22;c.shadowOffsetY=8;c.fillStyle=gd;_rcvRR(c,cxl,y0,w,hh,26);c.fill();c.restore();
+    c.strokeStyle=pal.ring;c.lineWidth=2.5;_rcvRR(c,cxl+7,y0+7,w-14,hh-14,20);c.stroke();
+    const sh=c.createLinearGradient(0,y0,0,y0+hh*.5);sh.addColorStop(0,'rgba(255,255,255,.28)');sh.addColorStop(1,'rgba(255,255,255,0)');c.save();_rcvRR(c,cxl,y0,w,hh,26);c.clip();c.fillStyle=sh;c.fillRect(cxl,y0,w,hh*.5);c.restore();
+    const mx=cxl+w/2;moTxt(c,mm[1].trim(),mx,y0+30,w-30,25,pal.l,'center',900);
+    c.fillStyle=pal.l;c.globalAlpha=.55;c.fillRect(mx-26,y0+49,52,3);c.globalAlpha=1;
+    c.fillStyle=pal.t;c.textAlign='center';c.direction='ltr';c.font=`900 ${mm[2].length>2?52:66}px ${MO.FF}`;c.fillText(mm[2],mx,y0+86);c.direction='rtl'}
+  else{const cw=Math.max(170,(o.chip||'').length*20+56),gd=c.createLinearGradient(cxl,0,cxl+cw,0);gd.addColorStop(0,pal.a);gd.addColorStop(1,pal.b);
+    c.fillStyle=gd;_rcvRR(c,cxl,cy-36,cw,72,16);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;_rcvRR(c,cxl,cy-36,cw,72,16);c.stroke();
+    c.fillStyle=pal.t;c.textAlign='center';c.font=`900 30px ${MO.FF}`;c.fillText(o.chip||'',cxl+cw/2,cy+2)}
   _rcvKey(c,64,W-64,240,13,'#e8b765',1);
   moFoot(c)
 }
@@ -11000,7 +11009,7 @@ async function start(){
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return toast('⚠️ هذا المتصفح لا يدعم التصوير. استعمل Safari أو Chrome حديثاً');
  TV.run=true;$$('tvGo').disabled=true;
  try{const A=TV.A,cv=$$('tvc'),x=cv.getContext('2d'),D=TV.D;frame(x,A,0);
-  const stream=cv.captureStream(30),mime=vMime(false),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:10000000},mime?{mimeType:mime}:{})),ch=[];
+  const stream=cv.captureStream(30),mime=vMime(false),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:VBR()},mime?{mimeType:mime}:{})),ch=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);rec.start();$$('tvInfo').textContent='🔴 جاري التسجيل… لا تغلق الشاشة';
   const T0=performance.now();await new Promise(res=>{const tick=()=>{const t=(performance.now()-T0)/1000;frame(x,A,Math.min(t,D));$$('tvBar').style.width=Math.min(100,t/D*100)+'%';if(t<D+.3)requestAnimationFrame(tick);else res()};requestAnimationFrame(tick)});
   rec.stop();await done;const type=(rec.mimeType||mime||'video/webm').split(';')[0];TV.blob=new Blob(ch,{type});if(TV.url)URL.revokeObjectURL(TV.url);TV.url=URL.createObjectURL(TV.blob);
@@ -11283,7 +11292,7 @@ async function start(){
   const cv=$$('pvc'),stream=cv.captureStream(30);
   if(mic){ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();const src=ac.createMediaStreamSource(mic),g=ac.createGain(),dst=ac.createMediaStreamDestination();g.gain.value=1.25;src.connect(g);g.connect(dst);P.an=ac.createAnalyser();P.an.fftSize=512;g.connect(P.an);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}else P.an=null;
   try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}
-  const mime=vMime(!!mic);chunks=[];rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:10000000},mime?{mimeType:mime}:{}));
+  const mime=vMime(!!mic);chunks=[];rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:VBR()},mime?{mimeType:mime}:{}));
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};P.done=new Promise(r=>rec.onstop=r);
   $$('pvSet').hidden=true;$$('pvGo').hidden=true;$$('pvX').hidden=true;$$('pvCtl').hidden=false;
   P.i=0;P.prevI=-1;P.s0=now();P.cd=3;for(let k=3;k>=1;k--){P.cd=k;await sleep(850)}P.cd=0;
