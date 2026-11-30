@@ -3205,12 +3205,13 @@ async function generateAdminPosterCanvas(u, cCat, opt) {
 
   // علامة مائية ناعمة
   c.save();
-  fnt(c, 100, 900);
-  c.textAlign = 'center';
-  c.fillStyle = 'rgba(21,104,52,0.025)';
-  for (let yy = 150; yy < H; yy += 240) {
-    for (let xx = 150; xx < W; xx += 350) {
-      c.fillText('ESM 2026', xx, yy);
+  c.translate(W / 2, H / 2); c.rotate(-0.3);
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'ltr';
+  for (let r = -9; r <= 9; r++) {
+    for (let k = -5; k <= 5; k++) {
+      const xx = k * 410 + (r % 2 ? 205 : 0), yy = r * 176;
+      fnt(c, 96, 900); c.fillStyle = 'rgba(10,42,78,0.04)'; c.fillText('L.F.W.T', xx, yy);
+      fnt(c, 34, 800); c.fillStyle = 'rgba(185,119,58,0.08)'; c.fillText('TIPAZA', xx, yy + 64);
     }
   }
   c.restore();
@@ -8264,7 +8265,7 @@ async function avAssets(fmt,c,u){
  /* ---- الخلفية ---- */
  const bg=avCv(W,H),b=bg.getContext('2d');b.direction='rtl';b.fillStyle='#f4f6f8';b.fillRect(0,0,W,H);
  b.save();b.shadowColor='rgba(0,0,0,.09)';b.shadowBlur=24;b.shadowOffsetY=8;rr(b,24,24,W-48,H-48,34);b.fillStyle='#fff';b.fill();b.restore();
- b.save();b.font=F(900,90);b.textAlign='center';b.fillStyle='rgba(10,42,78,.035)';for(let yy=200;yy<H;yy+=260)for(let xx=180;xx<W;xx+=380)b.fillText('ESM 2026',xx,yy);b.restore();
+ b.save();rr(b,24,24,W-48,H-48,34);b.clip();b.translate(W/2,H/2);b.rotate(-.3);b.textAlign='center';b.textBaseline='middle';b.direction='ltr';for(let r=-9;r<=9;r++){const yy=r*176;for(let k=-5;k<=5;k++){const xx=k*410+(r%2?205:0);b.font=F(900,96);b.fillStyle='rgba(10,42,78,.07)';b.fillText('L.F.W.T',xx,yy);b.font=F(800,34);b.fillStyle='rgba(185,119,58,.13)';b.fillText('TIPAZA',xx,yy+64);b.fillStyle='rgba(232,183,101,.16)';b.fillRect(xx-9,yy+104,18,18)}}b.restore();
  /* ---- الرأس الأخضر ---- */
  const s=(heroH-60)/280,hx=44,hy=44,hw=W-88,hh=heroH-60,r0=Math.round(62*s),lcx=hx+hw-r0-Math.round(30*s),lcy=hy+hh/2;
  const tL=hx+176,tcx=(tL+(lcx-r0-26))/2,tw=(lcx-r0-26)-tL;
