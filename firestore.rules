@@ -334,6 +334,25 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ===== توقّع نتائج الأكابر (يكتبها أي زائر باسم مستعار، ويحذف منها المشرف) =====
+    // المعرّف: <الجولة>_<معرّف الزائر>. وقت الحفظ يُقارَن بوقت الخادم، وتُحتسب النقاط فقط للتوقّع المحفوظ قبل انطلاق المباراة.
+    match /predictions/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['r','vid','nm','p','t'])
+        && request.resource.data.r is int
+        && request.resource.data.vid is string
+        && request.resource.data.vid.size() >= 6 && request.resource.data.vid.size() <= 40
+        && id == string(request.resource.data.r) + '_' + request.resource.data.vid
+        && request.resource.data.nm is string
+        && request.resource.data.nm.size() >= 2 && request.resource.data.nm.size() <= 20
+        && request.resource.data.p is map
+        && request.resource.data.p.size() <= 8
+        && request.resource.data.t is int
+        && request.resource.data.t <= request.time.toMillis() + 120000
+        && request.resource.data.t >= request.time.toMillis() - 120000;
+      allow delete: if isAdmin();
+    }
+
     // ===== الإشعارات (Notifications) — إن وُجدت =====
     match /notifications/{id} {
       allow read: if signedIn();
