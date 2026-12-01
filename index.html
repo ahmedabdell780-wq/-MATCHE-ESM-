@@ -9166,7 +9166,10 @@ async function mkPreview(){const tok=++MK.tok;$('mkInfo').textContent='⏳ تج�
 function mkSfx(ac,dst,b,A){if(A.kind==='potr')return gvSfx(ac,dst,b);
  if(A.kind==='res'){const bp=(tm,f,v,d)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,b+tm);g.gain.linearRampToValueAtTime(v,b+tm+.012);g.gain.exponentialRampToValueAtTime(.001,b+tm+(d||.3));o.connect(g);g.connect(dst||ac.destination);o.start(b+tm);o.stop(b+tm+(d||.3)+.05)};
   A.ms.forEach((m,i)=>{const s=RES_T0+i*RES_LT;bp(s+.05,420,.16,.25);if(m.done){for(let j=0;j<Math.min(6,(+m.sh)+(+m.sa));j++)bp(s+.8+j*.11,600+j*70,.13,.12);bp(s+1.55,m.sh===m.sa?660:880,.22,.4)}});
-  const e=RES_T0+A.ms.length*RES_LT+.2;[784,988,1175,1568].forEach((f,i)=>bp(e+i*.1,f,.2,.5));return}
+  /* نبضات خفيفة أثناء الملخص + نغمة الختام قرب نهاية الفيديو، وطبقة هادئة متصلة حتى آخر إطار (حتى لا يقطع المتصفح المسار الصوتي مبكراً) */
+  const s0=RES_T0+A.ms.length*RES_LT;A.ms.forEach((m,i)=>bp(s0+.7+i*.13,700+i*35,.09,.12));
+  [784,988,1175,1568].forEach((f,i)=>bp(A.D-2.1+i*.1,f,.2,.5));
+  const pad=ac.createOscillator(),pg=ac.createGain();pad.type='sine';pad.frequency.value=90;pg.gain.value=.004;pad.connect(pg);pg.connect(dst||ac.destination);pad.start(b);pad.stop(b+A.D+1.5);return}
  const blip=(tm,f,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,b+tm);g.gain.linearRampToValueAtTime(v,b+tm+.01);g.gain.exponentialRampToValueAtTime(.001,b+tm+.3);o.connect(g);g.connect(dst);o.start(b+tm);o.stop(b+tm+.34)};
  const nbuf=ac.createBuffer(1,Math.ceil(ac.sampleRate*.7),ac.sampleRate),nd=nbuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
  const w=ac.createBufferSource();w.buffer=nbuf;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.setValueAtTime(300,b+.05);hp.frequency.exponentialRampToValueAtTime(5000,b+.6);const wg=ac.createGain();wg.gain.setValueAtTime(0,b+.05);wg.gain.linearRampToValueAtTime(.25,b+.3);wg.gain.linearRampToValueAtTime(0,b+.7);w.connect(hp);hp.connect(wg);wg.connect(dst);w.start(b+.05);
@@ -9183,7 +9186,7 @@ async function mkStart(){
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
   if(ac)mkSfx(ac,dst,ac.currentTime+.08,A);
   rec.start(500);$('mkInfo').textContent='🔴 جاري التسجيل… لا تغلق الشاشة';const T0=performance.now();
-  await new Promise(res=>{const tick=()=>{const t=(performance.now()-T0)/1000;mkFrame(x,A,Math.min(t,A.D));$('mkBar').style.width=Math.min(100,t/A.D*100)+'%';if(t<A.D+.3)requestAnimationFrame(tick);else res()};requestAnimationFrame(tick)});
+  await new Promise(res=>{const tick=()=>{const t=(performance.now()-T0)/1000;try{mkFrame(x,A,Math.min(t,A.D))}catch(e){console.log('mkFrame',e)}$('mkBar').style.width=Math.min(100,t/A.D*100)+'%';if(t<A.D+.3)requestAnimationFrame(tick);else res()};requestAnimationFrame(tick)});
   rec.stop();await done;try{ac&&ac.close()}catch(e){}
   const type=(rec.mimeType||mime||'video/webm').split(';')[0];MK.blob=new Blob(ch,{type});if(MK.url)URL.revokeObjectURL(MK.url);MK.url=URL.createObjectURL(MK.blob);
   const pv=$('mkPrev');pv.src=MK.url;pv.hidden=false;try{pv.load()}catch(e){};$('mkStage').hidden=true;['mkShare','mkDl'].forEach(i=>$(i).hidden=false);$('mkGo').hidden=true;
