@@ -5170,7 +5170,7 @@ function mh(hm,aw,has,v){
  if(has){const sh=+v.sh,sa=+v.sa;mid=`<div class="sbp" dir="ltr"><span class="gl${sa>sh?' w':''}">${esc(v.sa)}</span><i>-</i><span class="gl${sh>sa?' w':''}">${esc(v.sh)}</span></div>`}
  return `<div class="mt">${side(hm)}<div class="sb">${mid}</div>${side(aw)}</div>`
 }
-const mi2=v=>(v&&v.stad?'🏟️ '+esc(v.stad):'')+(v&&v.ref?(v&&v.stad?' · ':'')+'⚖️ '+esc(v.ref):'');
+const mi2=v=>(v&&v.stad?'🏟️ '+esc(v.stad):'')+(v&&v.hc?(v.stad?' · ':'')+'<b style="color:#e23b3b">🔒 دون جمهور</b>':'')+(v&&v.ref?(v&&v.stad?' · ':'')+'⚖️ '+esc(v.ref):'');
 function mxPanel(v){
  const dt=v&&v.date,tm=v&&(v.time||(typeof defTime==='function'?defTime(cat,v.date):''));
  let d1='',d2='';
@@ -5235,7 +5235,7 @@ function standings(){
  if(!up)up=lastRound();const rows=tbl(cat,up),n=rows.length;
  const rc=i=>i==0?'g1':i==1?'g2':i==2?'g3':i>=n-3?'lo':'';
  return chips()+`<div class="rnd"><select id="us">${Array.from({length:isSenior()?30:22},(_,i)=>`<option value="${i+1}" ${i+1===up?'selected':''}>بعد الجولة ${i+1}</option>`).join('')}</select></div>
- ${me?'<button class="btn alt" data-shot="s" style="width:100%;margin-bottom:10px">📷 حفظ الترتيب كصورة</button><button class="btn alt" data-mo="1" style="width:100%;margin-bottom:10px">🪪 منشور بهوية '+(isSenior()?'الأكابر':'الفئة')+'</button>'+(me.role==='admin'?'<button class="btn alt" data-pen="1" style="width:100%;margin-bottom:10px">⚖️ عقوبات النقاط (خصم نقاط)</button>':''):''}<div class="act" style="margin:0 0 10px;flex-wrap:wrap"><button class="btn alt sm" data-sc="t">📤 بطاقة الترتيب</button><button class="btn alt sm" data-mk="table">🎞️ فيديو الترتيب</button><button class="btn alt sm" data-pt="1">📝 منشور الترتيب</button></div>
+ ${me?'<button class="btn alt" data-shot="s" style="width:100%;margin-bottom:10px">📷 حفظ الترتيب كصورة</button><button class="btn alt" data-mo="1" style="width:100%;margin-bottom:10px">🪪 منشور بهوية '+(isSenior()?'الأكابر':'فئة الشبان')+'</button>'+(me.role==='admin'?'<button class="btn alt" data-pen="1" style="width:100%;margin-bottom:10px">⚖️ عقوبات النقاط (خصم نقاط)</button>':''):''}<div class="act" style="margin:0 0 10px;flex-wrap:wrap"><button class="btn alt sm" data-sc="t">📤 بطاقة الترتيب</button><button class="btn alt sm" data-mk="table">🎞️ فيديو الترتيب</button><button class="btn alt sm" data-pt="1">📝 منشور الترتيب</button></div>
  <div class="tophd"><div class="yr">2026<br>2027</div><div class="ttl"><b>الترتيب</b><span>${isSenior()?SRT2:cat+' · مجموعة وسط غرب'}</span></div><img class="lgimg" src="${isSenior()?window.SENIOR_LOGO_M:LEAGUE}" alt=""></div>
  <div class="subl">بعد نهاية الجولة ${String(up).padStart(2,'0')}</div>
  <div class="thd"><span>#</span><span>الفريق</span><span>لعب</span><span>فاز</span><span>تعادل</span><span>خسر</span><span>نقاط</span></div>
@@ -9080,7 +9080,7 @@ function mkSusp(x,A,t){const{W,dy,rows}=A,R=MK.r;mkHead(x,A,t,'الموقوفو�
   const im=A.ims[o.t];if(im)x.drawImage(im,W-175-32,cy+6,32,32);tx(x,T[o.t]||'',W-175-40,cy+23,F(700,24),'rgba(255,255,255,.7)','right',330);
   const lab=r.s?(red?'🟥 طرد':'🟨 تراكم إنذارات'):'⚠️ إنذار يفصله';rr(x,70,cy-30,250,60,30);x.fillStyle=r.s?'#ef4444':'#d99a00';x.fill();tx(x,lab,195,cy+2,F(800,26),'#fff','center',230);x.restore()});
  mkFoot(x,A,t,A.D-2.4);mkShine(x,A,t)}
-function mkFrame(x,A,t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.direction='rtl';x.clearRect(0,0,A.W,A.H);
+function mkFrame(x,A,t){const _k=x.canvas.width/A.W;x.setTransform(_k,0,0,_k,0,0);x.globalAlpha=1;x.direction='rtl';x.clearRect(0,0,A.W,A.H);
  if(A.kind==='potr'){mkPotr(x,A,t);return}
  x.drawImage(A.bg,0,0);({table:isSenior()?mkTableSR:mkTable,scorers:mkScorersF,xi:mkXi,susp:mkSusp})[A.kind](x,A,t)}
 /* ---------- الواجهة والتسجيل ---------- */
@@ -9111,7 +9111,7 @@ async function mkStart(){
  if(MK.run)return;MK.run=true;$('mkGo').disabled=true;$('mkInfo').textContent='⏳ تجهيز العناصر…';
  let ac=null,dst=null;if($('mkSnd').checked){try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();dst=ac.createMediaStreamDestination()}catch(e){ac=null;dst=null}}
  try{
-  const A=MK.A||await mkAssets(),cv=$('mkc');cv.width=A.W;cv.height=A.H;const x=cv.getContext('2d');mkFrame(x,A,0);
+  const A=MK.A||await mkAssets(),cv=$('mkc'),VK=1.2;cv.width=Math.round(A.W*VK/2)*2;cv.height=Math.round(A.H*VK/2)*2;const x=cv.getContext('2d');mkFrame(x,A,0);
   const stream=cv.captureStream(30);if(dst)dst.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
   const mime=vMime(!!dst),rec=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:VBR()},mime?{mimeType:mime}:{})),ch=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
@@ -9126,7 +9126,7 @@ async function mkStart(){
  MK.run=false}
 const mkName=ext=>`${{table:'ترتيب',scorers:'هدافون',potr:'لاعب-الجولة',xi:'تشكيلة-الجولة',susp:'الموقوفون'}[MK.kind]}-${MK.c}-${MK.r}.${ext}`;
 const mkFile=()=>new File([MK.blob],mkName(MK.blob.type.includes('mp4')?'mp4':'webm'),{type:MK.blob.type});
-async function mkPng(){try{const A=MK.A||await mkAssets(),[cv,q]=mkCv(A.W,A.H);mkFrame(q,A,A.D-.2);await OLD.saveImg(cv,mkName('png'))}catch(e){toast('⚠️ تعذّر إنشاء الصورة')}}
+async function mkPng(){try{const A=MK.A||await mkAssets(),[cv,q]=mkCv(A.W*2,A.H*2);mkFrame(q,A,A.D-.2);await OLD.saveImg(cv,mkName('png'))}catch(e){toast('⚠️ تعذّر إنشاء الصورة')}}
 $('mk').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||MK.run&&b.id!=='mkX')return;
  const re=()=>{mkReset();mkSync();mkPreview()};
  if(b.dataset.mc){MK.c=b.dataset.mc;MK.pick='';if(MK.kind==='xi')mkLoadXi();re()}
@@ -9888,7 +9888,7 @@ function moFoot(c){const W=MO.W,H=MO.H;
   /* التذييل */
   const fg=c.createLinearGradient(0,H-128,0,H);fg.addColorStop(0,'rgba(5,15,38,0)');fg.addColorStop(.4,'rgba(5,15,38,.92)');fg.addColorStop(1,'rgba(5,15,38,.98)');c.fillStyle=fg;c.fillRect(0,H-128,W,128);
   c.save();c.translate(W-64-7,H-72);c.rotate(Math.PI/4);c.fillStyle='#e8b765';c.fillRect(-7,-7,14,14);c.restore();
-  moTxt(c,'المكتب الإعلامي · '+(isSenior()?'بطولة الأكابر':'فئة '+catName()),W-64-34,H-82,700,26,'#fbf1d8','right',800);moTxt(c,'رابطة كرة القدم لولاية تيبازة',W-64-34,H-52,700,20,'#f1c58f','right',600);
+  moTxt(c,'المكتب الإعلامي · '+(isSenior()?'بطولة الأكابر':'فئة الشبان'),W-64-34,H-82,700,26,'#fbf1d8','right',800);moTxt(c,'رابطة كرة القدم لولاية تيبازة',W-64-34,H-52,700,20,'#f1c58f','right',600);
   moKey(c,0,W,H-12,10,'#b9773a',.9)
 }
 const moLogo=(c,im,cx,cy,r,ring)=>{c.save();c.fillStyle='#fffdf7';c.beginPath();c.arc(cx,cy,r,0,7);c.fill();if(im){c.imageSmoothingQuality='high';const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,s=Math.min((r*2-8)/iw,(r*2-8)/ih,(r*2-10)/Math.hypot(iw,ih)*1.12);c.drawImage(im,cx-iw*s/2,cy-ih*s/2,iw*s,ih*s)}c.restore();c.strokeStyle=ring||'#e8b765';c.lineWidth=3;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke()};
@@ -10184,6 +10184,7 @@ const MO_TH={
  U15:{k:'#03180b',d:'#06301a',m:'#0c4a25',l:'#156834',tint:'#a8e6bd',tint2:'#d6f3e0',dim:'#8fb8a0',lt2:'#2e9d57'},
  U17:{k:'#05122b',d:'#0a2a63',m:'#12408a',l:'#1f5fbf',tint:'#b3d2fb',tint2:'#dbe9fd',dim:'#8fa9cf',lt2:'#3b8df0'},
  U20:{k:'#120730',d:'#2c1163',m:'#4a1d96',l:'#6d28d9',tint:'#d3bffa',tint2:'#e9defd',dim:'#a597c9',lt2:'#9b5cf0'}};
+window.catName=function(){return isSenior()?'بطولة الأكابر':cat};
 function moThemeFor(){if(isSenior())return null;const p=MO_TH[cat]||MO_TH.U15,H=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)].join(',');
   const pairs=[['#050f26',p.k],['#04182e',p.k],['#0a2a4e',p.d],['#06263f',p.d],['#0f4378',p.m],['#1d6fa8',p.l],['#16508f',p.l],['#2a8fd0',p.lt2],['#8fdcf5',p.tint],['#cfe3f5',p.tint2],['#8fa6c2',p.dim],
     ['#e8b765','#f08a1c'],['#f1c58f','#ffc27a'],['#b9773a','#c76a00'],['#fbf1d8','#ffffff'],['#fffdf7','#ffffff'],['#2a1305','#2b1500'],['#4a2508','#4a2200']];
@@ -10806,7 +10807,7 @@ async function scTable(){
  /* بطاقة الترتيب — على طراز ملصقات الرابطات الجهوية: خلفية فاتحة، شريط عنوان أخضر، جدول بخانات بيضاء */
  if(!up)up=lastRound();
  const rows=tbl(cat,up),n=rows.length,W=1080,R=1000,rp=66,rbh=56,y0=468,rowsEnd0=y0+n*rp,PN=penNotes(cat,up),nh=PN.length?PN.length*46+22:0,rowsEnd=rowsEnd0+nh,H=rowsEnd+300;
- const[cv,c]=canvas0(W,H);
+ const[cv,c]=canvas0(W,H);cv.width=W*2;cv.height=H*2;c.direction='rtl';c.scale(2,2);
  /* لون خاص بكل فئة: U15 أخضر · U17 أزرق · U20 بنفسجي */
  const CCOL={U15:{bar:'#156834',bar2:'#2e9d57',bg:'#f4f6f4',st:'#e2e8e2',ln:'#cfd8cf'},U17:{bar:'#1f5fbf',bar2:'#3b8df0',bg:'#f2f6fb',st:'#dde7f3',ln:'#c9d6e6'},U20:{bar:'#6d28d9',bar2:'#9b5cf0',bg:'#f6f3fb',st:'#e7def5',ln:'#d6cce8'}};
  const CP=isSenior()?{bar:'#0a2a4e',bar2:'#0f4378',bg:'#f6eedc',st:'#ecdfc4',ln:'#dccfae'}:(CCOL[cat]||{bar:scPal().bar,bar2:scPal().bar2,bg:'#f4f6f4',st:'#e2e8e2',ln:'#cfd8cf'});
@@ -10879,12 +10880,20 @@ async function scScorers(){
  scFoot(c,W,H,'الأهداف المسجّلة في النتائج المعتمدة');
  return{cv,name:'هدافون-'+cat+'.png',text:'🥅 هدّافو الرابطة '+cat+'\n'+location.origin}
 }
+function scPreview(b,f,name,text){
+ let d=$('scPv');if(!d){d=document.createElement('dialog');d.id='scPv';d.style.cssText='width:min(96vw,440px);max-height:94vh;overflow:auto;border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;padding:12px;text-align:center';document.body.appendChild(d)}
+ if(d._u)URL.revokeObjectURL(d._u);const u=d._u=URL.createObjectURL(b);
+ d.innerHTML=`<img src="${u}" alt="" style="width:100%;border-radius:12px;display:block;-webkit-touch-callout:default"><p style="font-size:12.5px;color:#6a5a3a;margin:8px 0">✅ الصورة جاهزة — اضغط «مشاركة»، أو اضغط مطوّلاً على الصورة واختر «حفظ».</p><div style="display:flex;gap:8px"><button class="btn" id="scPvS" style="flex:1">📤 مشاركة</button><button class="btn alt" id="scPvD" style="flex:1;color:#10294a">⬇️ تنزيل</button><button class="btn alt" id="scPvX" style="flex:0 0 auto;color:#10294a">✖</button></div>`;
+ $('scPvS').onclick=async()=>{try{if(navigator.share){await navigator.share(navigator.canShare&&navigator.canShare({files:[f]})?{files:[f],text:text||'',title:name}:{text:(text||name),title:name})}else toast('⚠️ المشاركة غير مدعومة — اضغط مطوّلاً على الصورة للحفظ')}catch(e){}};
+ $('scPvD').onclick=()=>{const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove()};
+ $('scPvX').onclick=()=>d.close();
+ if(!d.open)d.showModal()
+}
 async function shareCanvas(cv,name,text){
  const b=await new Promise(r=>cv.toBlob(r,'image/png'));if(!b)return toast('⚠️ تعذّر إنشاء الصورة');
  const f=new File([b],name,{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:text||'',title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
- const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
- toast('📥 حُفظت الصورة في هاتفك، شاركها على فيسبوك أو واتساب من معرض الصور')
+ scPreview(b,f,name,text)
 }
 let scBusy=false;
 async function shareCard(spec){
