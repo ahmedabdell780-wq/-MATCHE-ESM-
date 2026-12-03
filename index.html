@@ -226,7 +226,7 @@ input,select.f{width:100%;padding:11px;border:1.5px solid var(--ln);border-radiu
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outline-offset:1px}
 .err{color:var(--er);font-size:13px;margin-top:8px;min-height:18px}.err.ok{color:var(--g);font-weight:700}.lk{background:none;border:0;color:var(--g);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 0}.hint{font-size:12.5px;color:var(--mu);margin:8px 0 0;text-align:center}.sec{border-top:1px dashed var(--line,#cbd5e1);margin-top:10px;padding-top:6px}
 .ck{display:inline-flex;align-items:center;gap:6px;margin:6px 8px;color:var(--tx)}.ck input{width:auto}dialog{max-height:90vh;overflow:auto;border:0;border-radius:16px;padding:16px;width:min(92vw,380px);background:var(--card);color:var(--tx)}dialog::backdrop{background:#0008}
-.sc2{display:flex;gap:10px;align-items:center;justify-content:center}.sc2 input{text-align:center;font-size:22px;font-weight:900;width:80px}.sc2c{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:96px;max-width:44%}.sc2t{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12.5px;font-weight:800;line-height:1.25}.sc2t img{width:44px;height:44px;object-fit:contain;border-radius:50%;background:#fff;padding:3px}
+.sc2{display:flex;gap:10px;align-items:center;justify-content:center}.sc2 input{text-align:center;font-size:22px;font-weight:900;width:80px}
 #toast{position:fixed;bottom:calc(88px + var(--sb));inset-inline:16px;margin:auto;max-width:360px;background:#17211be6;color:#fff;padding:10px 14px;border-radius:12px;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:20}
 #toast.on{opacity:1}
 .u{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -1044,8 +1044,8 @@ body.vw [data-mo],body.se [data-mo]{display:none!important}
 <div id="schedBox" class="sec"><label>تاريخ المباراة</label><input id="sd" type="date"><label>التوقيت</label><input id="stm" type="time"><div class="act" style="margin:4px 0 0;justify-content:space-between;align-items:center"><small class="hint" id="tmHint" style="text-align:right;flex:1;margin:0"></small><button type="button" class="btn sm alt" id="tmDef">↺ الافتراضي</button></div>
 <label>الملعب</label><select id="sstSel" class="f"></select><input id="sst" placeholder="اكتب اسم الملعب" hidden><label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:800;font-size:14px;color:#8a1c2f"><input type="checkbox" id="shc" style="width:20px;height:20px"> 🔒 تُلعب دون جمهور (عقوبة)</label>
 <label>⚖️ حكم المباراة</label><select id="srfSel" class="f"></select><input id="srf" placeholder="اكتب اسم الحكم" autocomplete="off" hidden></div>
-<div id="resBox" class="sec"><div class="sc2"><div class="sc2c"><div class="sc2t" id="sc2h"></div><input id="sh" type="number" min="0" inputmode="numeric" aria-label="نتيجة الفريق صاحب الأرض"></div><b>-</b><div class="sc2c"><div class="sc2t" id="sc2a"></div><input id="sa" type="number" min="0" inputmode="numeric" aria-label="نتيجة الفريق الضيف"></div></div><small class="hint" style="display:block;text-align:center;margin:4px 0 0">أدخل نتيجة كل فريق تحت شعاره تماماً (صاحب الأرض على اليمين)</small>
-<label>هدافو <span id="nh"></span> (مثال: الاسم 28' ، الاسم ×2 49')</label><input id="gh"><div class="gp" id="gph"></div><label>هدافو <span id="na2"></span></label><input id="ga"><div class="gp" id="gpa"></div><button type="button" class="btn alt sm" id="btnSwapG" style="margin:6px 0">🔁 تبديل مكان الهدافين بين الفريقين</button><small class="hint" style="display:block;margin:2px 0 6px">💡 اختر اللاعب والدقيقة ثم اضغط ➕ — وإن نسيتَ الضغط يُضاف تلقائياً عند «حفظ».</small><div style="margin:8px 0;display:flex"><button type="button" class="btn alt sm" id="btnGoalNotify" style="flex:1;background:rgba(34,197,94,0.18);border:1.5px solid #22c55e;color:#22c55e;font-weight:800;padding:7px 10px">📢 إرسال إشعار هدف الآن (مباشر)</button></div>
+<div id="resBox" class="sec"><div class="sc2"><input id="sh" type="number" min="0" inputmode="numeric"><b>-</b><input id="sa" type="number" min="0" inputmode="numeric"></div>
+<label>هدافو <span id="nh"></span> (مثال: الاسم 28' ، الاسم ×2 49')</label><input id="gh"><div class="gp" id="gph"></div><label>هدافو <span id="na2"></span></label><input id="ga"><div class="gp" id="gpa"></div><small class="hint" style="display:block;margin:2px 0 6px">💡 اختر اللاعب والدقيقة ثم اضغط ➕ — وإن نسيتَ الضغط يُضاف تلقائياً عند «حفظ».</small><div style="margin:8px 0;display:flex"><button type="button" class="btn alt sm" id="btnGoalNotify" style="flex:1;background:rgba(34,197,94,0.18);border:1.5px solid #22c55e;color:#22c55e;font-weight:800;padding:7px 10px">📢 إرسال إشعار هدف الآن (مباشر)</button></div>
 <div id="cardsBox"><label>🟨 إنذارات <span id="cn1"></span> (الاسم الدقيقة)</label><input id="cyh"><div class="gp" id="pkYh"></div>
 <label>🟥 طرد <span id="cn2"></span></label><input id="crh"><div class="gp" id="pkRh"></div>
 <label>🟨 إنذارات <span id="cn3"></span></label><input id="cya"><div class="gp" id="pkYa"></div>
@@ -5231,10 +5231,134 @@ function tbl(c,up){
  return Object.values(t).sort((a,b)=>b.pts-a.pts||(b.f-b.a)-(a.f-a.a)||b.f-a.f||a.id-b.id)
 }
 let up=0;
+/* ===== 🧭 مجموعة وسط شرق (الشبان) — ترتيب يدوي قابل للتعديل + شعارات يرفعها المشرف ===== */
+let GRP='W';
+const EAST_NOTE='ناقص مباراة (-1)';
+const EAST_DEF={
+ U20:{rnd:6,date:'2026/11/23',rows:[
+  {n:'نجمة القليعة',p:5,w:4,d:0,l:1,f:22,a:7,pts:12},{n:'غالي سيدي راشد',p:5,w:4,d:0,l:1,f:15,a:5,pts:12},
+  {n:'شباب رياضي الشعيبة',p:4,w:4,d:0,l:0,f:14,a:4,pts:12,note:EAST_NOTE},{n:'وداد رائد الحطاطبة',p:5,w:4,d:0,l:1,f:14,a:6,pts:12},
+  {n:'نادي الرياضي الدواودة',p:5,w:3,d:1,l:1,f:15,a:6,pts:10},{n:'رائد القليعة',p:3,w:2,d:0,l:1,f:3,a:2,pts:6,note:EAST_NOTE},
+  {n:'مشعل سيدي أعمر',p:6,w:1,d:1,l:4,f:4,a:10,pts:4},{n:'شباب رياضي بوهارون',p:5,w:0,d:1,l:4,f:4,a:10,pts:1},
+  {n:'اتحاد الرياضي الناظور',p:5,w:0,d:1,l:4,f:2,a:11,pts:1},{n:'نجمة حالولة الساحلية الحطاطبة',p:5,w:0,d:0,l:5,f:10,a:20,pts:0}]},
+ U17:{rnd:6,date:'2026/11/23',rows:[
+  {n:'نادي الرياضي الدواودة',p:6,w:6,d:0,l:0,f:24,a:3,pts:18},{n:'غالي سيدي راشد',p:6,w:4,d:0,l:2,f:17,a:6,pts:12},
+  {n:'نجمة القليعة',p:6,w:3,d:1,l:2,f:13,a:8,pts:10},{n:'وداد رائد الحطاطبة',p:5,w:3,d:1,l:1,f:10,a:5,pts:10},
+  {n:'شباب رياضي الشعيبة',p:5,w:3,d:0,l:2,f:16,a:8,pts:9,note:EAST_NOTE},{n:'رائد القليعة',p:4,w:2,d:1,l:1,f:8,a:4,pts:7,note:EAST_NOTE},
+  {n:'شباب رياضي بوهارون',p:6,w:2,d:1,l:2,f:11,a:11,pts:7},{n:'نجمة حالولة الساحلية الحطاطبة',p:5,w:2,d:0,l:3,f:7,a:14,pts:6},
+  {n:'اتحاد الرياضي الناظور',p:5,w:1,d:2,l:2,f:9,a:7,pts:5},{n:'آفاق خميستي',p:4,w:0,d:0,l:4,f:2,a:18,pts:0},
+  {n:'مشعل سيدي أعمر',p:6,w:0,d:0,l:6,f:1,a:31,pts:0}]},
+ U15:{rnd:6,date:'2026/11/23',rows:[
+  {n:'غالي سيدي راشد',p:6,w:6,d:0,l:0,f:24,a:10,pts:18},{n:'نجمة حالولة الساحلية الحطاطبة',p:6,w:5,d:1,l:0,f:17,a:4,pts:16},
+  {n:'شباب أمن تيبازة',p:6,w:4,d:0,l:2,f:19,a:7,pts:14},{n:'شباب رياضي الشعيبة',p:5,w:4,d:0,l:1,f:7,a:3,pts:12,note:EAST_NOTE},
+  {n:'نجمة القليعة',p:6,w:3,d:1,l:2,f:20,a:9,pts:10},{n:'نادي الرياضي الدواودة',p:6,w:3,d:0,l:3,f:16,a:9,pts:9},
+  {n:'رائد القليعة',p:5,w:2,d:1,l:2,f:14,a:11,pts:7,note:EAST_NOTE},{n:'شباب رياضي بوهارون',p:6,w:2,d:1,l:3,f:14,a:18,pts:7},
+  {n:'اتحاد الرياضي الناظور',p:6,w:1,d:2,l:3,f:5,a:9,pts:5},{n:'مشعل سيدي أعمر',p:6,w:1,d:0,l:5,f:13,a:24,pts:3},
+  {n:'نجمة حالولة الساحلية الحطاطبة (2)',p:6,w:0,d:0,l:6,f:8,a:19,pts:0},{n:'آفاق خميستي',p:6,w:0,d:0,l:6,f:1,a:25,pts:0}]}};
+EAST_DEF.U15.rows[10].n='نجمة حالولة الساحلية الحطاطبة';
+const eastData=c=>(PUB.east&&PUB.east[c])||EAST_DEF[c]||{rows:[]};
+const eastKey=n=>nrm(String(n||''));
+const eastLogo=n=>((PUB.eastLogos||{})[eastKey(n)])||'';
+function eastRows(c){const rows=(eastData(c).rows||[]).map((r,i)=>({...r,i,p:+r.p||0,w:+r.w||0,d:+r.d||0,l:+r.l||0,f:+r.f||0,a:+r.a||0,pts:+r.pts||0}));rows.forEach(r=>r.diff=r.f-r.a);return rows.sort((x,y)=>y.pts-x.pts||y.diff-x.diff||y.f-x.f||x.i-y.i)}
+const eastSgn=n=>'\u200E'+(n>0?'+'+n:String(n));
+const eastIni=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('');
+const eastLg=(n,sz)=>{const u=eastLogo(n);return u?`<img src="${u}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;border-radius:50%;background:#fff;flex:none">`:`<span style="width:${sz}px;height:${sz}px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:rgba(127,127,127,.18);border:1.5px solid var(--ln);color:var(--mu);font-size:${Math.round(sz*.4)}px;font-weight:800">${esc(eastIni(n))}</span>`};
+(function(){const s=document.createElement('style');s.textContent='.ea{display:grid;font-size:12px;grid-template-columns:18px minmax(0,1fr) repeat(6,21px) 26px 28px;gap:1px;align-items:center;padding:7px 6px;border-bottom:1px solid var(--ln);font-size:12.5px;text-align:center}.ea.h{font-weight:800;color:var(--gold);font-size:9.5px;border-bottom:2px solid var(--ln)}.ea .nmE{display:flex;align-items:center;gap:6px;text-align:right;min-width:0}.ea .nmE b{font-size:13px;line-height:1.25}.ea .nmE small{display:block;color:#e08a1e;font-size:10.5px;font-weight:700}.ea .pt{font-weight:900;color:var(--gold);font-size:14px}.ea.top1{background:rgba(232,183,101,.14)}';document.head.appendChild(s)})();
+function grpChips(){return `<div class="chips" style="margin:-4px 0 10px">${[['W','وسط غرب'],['E','وسط شرق']].map(([g,l])=>`<button class="chip" data-grp="${g}" aria-pressed="${GRP===g}">🧭 ${l}</button>`).join('')}</div>`}
+function eastView(){if(EV==='m')return chips()+grpChips()+evTabs()+eastFxBody();return eastTblView()}
+function eastTblView(){
+ const d=eastData(cat),rows=eastRows(cat),n=rows.length,adm=me&&me.role==='admin';
+ return chips()+grpChips()+evTabs()+`${adm?'<button class="btn alt" data-eedit="1" style="width:100%;margin-bottom:8px">✏️ تعديل ترتيب وسط شرق والشعارات</button>':''}${rows.length?'<button class="btn alt" data-eimg="1" style="width:100%;margin-bottom:10px">📤 بطاقة الترتيب (وسط شرق)</button>':''}
+ <div class="tophd"><div class="yr">2026<br>2027</div><div class="ttl"><b>الترتيب</b><span>${esc(cat)} · مجموعة وسط شرق</span></div><img class="lgimg" src="${LEAGUE_YOUTH||LEAGUE}" alt=""></div>
+ <div class="subl">${d.rnd?'بعد نهاية الجولة '+String(d.rnd).padStart(2,'0'):''}${d.date?' · '+esc(d.date):''}</div>
+ ${rows.length?`<div class="ea h"><span>#</span><span style="text-align:right">الفريق</span><span>لعب</span><span>فاز</span><span>تعادل</span><span>خسر</span><span>له</span><span>عليه</span><span>±</span><span>نقاط</span></div>
+ ${rows.map((r,i)=>`<div class="ea${i===0?' top1':''}"><span style="color:var(--mu);font-weight:800">${i+1}</span><span class="nmE">${eastLg(r.n,28)}<span><b>${esc(r.n)}</b>${r.note?`<small>${esc(r.note)}</small>`:''}</span></span><span>${r.p}</span><span>${r.w}</span><span>${r.d}</span><span>${r.l}</span><span>${r.f}</span><span>${r.a}</span><span>${eastSgn(r.diff)}</span><span class="pt">${r.pts}</span></div>`).join('')}`:'<div class="card" style="text-align:center;padding:18px;color:var(--mu)">لا توجد بيانات لهذه الفئة بعد</div>'}
+ <div class="foot">الرابطة الولائية لكرة القدم تيبازة · ESM<small>esmesselmoune.onrender.com</small></div>
+ <p style="font-size:12px;color:var(--mu);text-align:center">ترتيب مجموعة وسط شرق يُدخله المشرف من جداول الرابطة، ولا يختلط بمجموعة وسط غرب</p>`}
+function eastSpec(){const rows=eastRows(cat),d=eastData(cat),nt=rows.filter(r=>r.note).map(r=>r.n+' '+r.note).join(' · ');
+ return{ic:'🏆',title:'ترتيب '+cat+' · وسط شرق',sub:(d.rnd?'بعد الجولة '+d.rnd:'')+(d.date?' · '+d.date:''),cols:['#','الفريق','لعب','فاز','تعادل','خسر','له','عليه','±','نقاط'],rows:rows.map((r,i)=>[i+1,{img:eastLogo(r.n),txt:r.n,ini:eastIni(r.n)},r.p,r.w,r.d,r.l,r.f,r.a,eastSgn(r.diff),r.pts]),note:nt}}
+/* رفع شعار فريق (للمشرف) */
+function eastPick(name,done){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{
+  const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+  const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const S0=160,c=document.createElement('canvas');c.width=c.height=S0;const x=c.getContext('2d');const k=Math.min(S0/im.width,S0/im.height);x.drawImage(im,(S0-im.width*k)/2,(S0-im.height*k)/2,im.width*k,im.height*k);
+  let out=c.toDataURL('image/png');if(out.length>60000)out=c.toDataURL('image/webp',.85);
+  await db.collection('public').doc('eastLogos').set({[eastKey(name)]:out},{merge:true});PUB.eastLogos=Object.assign({},PUB.eastLogos,{[eastKey(name)]:out});toast('✅ حُفظ الشعار');done&&done();draw()}catch(e){toast('⛔ تعذّر حفظ الشعار')}};inp.click()}
+async function eastLogoDel(name,done){try{await db.collection('public').doc('eastLogos').set({[eastKey(name)]:''},{merge:true});PUB.eastLogos=Object.assign({},PUB.eastLogos,{[eastKey(name)]:''});toast('تمت إعادة الشعار الافتراضي');done&&done();draw()}catch(e){toast('⛔ تعذّر الحذف')}}
+/* نافذة التعديل */
+let EDT=null;
+function eastDlg(){let d=$('eastDlg');if(d)return d;d=document.createElement('dialog');d.id='eastDlg';d.style.cssText='width:min(98vw,520px);max-height:92vh;overflow:auto;border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:14px';document.body.appendChild(d);
+ d.addEventListener('input',e=>{const t=e.target,i=t.dataset.ei,k=t.dataset.ek;if(i===undefined||!EDT)return;const r=EDT.rows[+i];if(k==='n'||k==='note')r[k]=t.value;else{r[k]=t.value===''?'':+t.value;if(k==='w'||k==='d'){r.pts=3*(+r.w||0)+(+r.d||0);const pe=d.querySelector(`[data-ei="${i}"][data-ek="pts"]`);if(pe)pe.value=r.pts}}if(['w','d','l'].includes(k)){r.p=(+r.w||0)+(+r.d||0)+(+r.l||0);const pe=d.querySelector(`[data-ei="${i}"][data-ek="p"]`);if(pe)pe.value=r.p}});
+ d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='eX')d.close();
+  else if(b.id==='eAdd'){EDT.rows.push({n:'',p:0,w:0,d:0,l:0,f:0,a:0,pts:0});eastEdit(true)}
+  else if(b.dataset.edel!==undefined){EDT.rows.splice(+b.dataset.edel,1);eastEdit(true)}
+  else if(b.dataset.elg!==undefined){const n=EDT.rows[+b.dataset.elg].n;if(!n.trim())return toast('اكتب اسم الفريق أولاً');eastPick(n,()=>eastEdit(true))}
+  else if(b.dataset.eld!==undefined){const n=EDT.rows[+b.dataset.eld].n;eastLogoDel(n,()=>eastEdit(true))}
+  else if(b.id==='eSave'){const rows=EDT.rows.filter(r=>String(r.n).trim()).map(r=>({n:String(r.n).trim(),p:+r.p||0,w:+r.w||0,d:+r.d||0,l:+r.l||0,f:+r.f||0,a:+r.a||0,pts:+r.pts||0,note:String(r.note||'').trim()}));
+   const o={rows,rnd:+$('eRnd').value||0,date:$('eDate').value.trim()};
+   try{await db.collection('public').doc('east').set({[cat]:o},{merge:true});PUB.east=Object.assign({},PUB.east,{[cat]:o});toast('✅ حُفظ ترتيب وسط شرق');d.close();draw()}catch(er){toast('⛔ تعذّر الحفظ — تحقق من قواعد Firebase')}}});return d}
+function eastEdit(keep){const d=eastDlg();if(!keep||!EDT){const s=eastData(cat);EDT={rows:JSON.parse(JSON.stringify(s.rows||[])),rnd:s.rnd||'',date:s.date||''}}
+ const inp=(i,k,w,t)=>`<input data-ei="${i}" data-ek="${k}" ${t==='t'?'':'type="number" inputmode="numeric"'} value="${esc(String(EDT.rows[i][k]??''))}" style="width:${String(w).includes('%')?w:w+'px'};box-sizing:border-box;padding:6px 3px;border-radius:8px;border:1.5px solid #e8d9b0;font:inherit;text-align:center;background:#fff;color:#10294a">`;
+ d.innerHTML=`<h3 style="margin:0 0 6px;color:#0a2a4e">✏️ ترتيب وسط شرق · ${esc(cat)}</h3><p style="font-size:12px;color:#6a5a3a;margin:0 0 8px">عدّل الأرقام كما في جدول الرابطة. تُحسب «لعب» و«النقاط» تلقائياً عند تغيير فاز/تعادل/خسر ويمكنك تعديلها يدوياً (للعقوبات مثلاً).</p>
+ <div style="display:flex;gap:8px;margin-bottom:8px"><label style="flex:1;font-size:12px;font-weight:800">بعد الجولة<input id="eRnd" type="number" value="${esc(String(EDT.rnd||''))}" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a"></label><label style="flex:2;font-size:12px;font-weight:800">تاريخ الترتيب<input id="eDate" value="${esc(EDT.date||'')}" placeholder="2026/11/23" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a"></label></div>
+ ${EDT.rows.map((r,i)=>`<div style="border:1.5px solid #e8d9b0;border-radius:12px;padding:8px;margin:6px 0"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span style="flex:none">${eastLg(r.n,34)}</span>${inp(i,'n',150,'t').replace('width:150px','flex:1;min-width:0')}<button class="btn sm" data-elg="${i}" style="padding:4px 8px">🖼️</button>${eastLogo(r.n)?`<button class="btn alt sm" data-eld="${i}" style="padding:4px 8px;color:#10294a">↺</button>`:''}<button class="btn sm" data-edel="${i}" style="background:#8a1c2f;padding:4px 8px">🗑️</button></div>
+ <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:10.5px;color:#6a5a3a;text-align:center"><span>لعب</span><span>فاز</span><span>تعادل</span><span>خسر</span><span>له</span><span>عليه</span><span>نقاط</span>${['p','w','d','l','f','a','pts'].map(k=>inp(i,k,'100%')).join('')}</div>
+ <input data-ei="${i}" data-ek="note" value="${esc(r.note||'')}" placeholder="ملاحظة (مثال: ناقص مباراة (-1))" style="width:100%;box-sizing:border-box;margin-top:6px;padding:6px;border-radius:8px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a"></div>`).join('')}
+ <button class="btn alt" id="eAdd" style="width:100%;margin:6px 0;color:#10294a">➕ إضافة فريق</button><div style="display:flex;gap:8px"><button class="btn" id="eSave" style="flex:2">💾 حفظ</button><button class="btn alt" id="eX" style="flex:1;color:#10294a">إغلاق</button></div>`;
+ if(!d.open)d.showModal()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-grp],[data-eedit],[data-eimg]');if(!t)return;
+ if(t.dataset.grp){GRP=t.dataset.grp;draw()}
+ else if(t.dataset.eedit){EDT=null;eastEdit()}
+ else if(t.dataset.eimg){pstImage('east',eastSpec()).catch(er=>{console.log(er);toast('⚠️ تعذّر إنشاء الصورة')})}});
+
+/* ===== 📅 رزنامة مجموعة وسط شرق (12 فريقاً · 22 جولة) ===== */
+let EV='t',EXR=0;
+const EAST_TEAMS={1:'شباب رياضي بوهارون',2:'نجمة حالولة الساحلية الحطاطبة',3:'شباب رياضي الشعيبة',4:'آفاق خميستي',5:'نجمة القليعة',6:'اتحاد الرياضي الناظور',7:'نادي الرياضي الدواودة',8:'وداد رائد الحطاطبة',9:'غالي سيدي راشد',10:'رائد القليعة',11:'مشعل سيدي أعمر',12:'شباب أمن تيبازة'};
+const EAST_R=[[[12,1],[7,6],[5,8],[9,4],[3,10],[11,2]],[[1,11],[2,9],[8,3],[4,7],[6,5],[10,12]],[[1,10],[9,11],[7,2],[3,6],[5,4],[12,8]],[[9,1],[8,10],[11,7],[2,5],[4,3],[6,12]],[[1,8],[7,9],[10,6],[5,11],[3,2],[12,4]],[[7,1],[6,8],[9,5],[4,10],[11,3],[2,12]],[[1,6],[8,4],[5,7],[3,9],[10,2],[12,11]],[[5,1],[4,6],[7,3],[2,8],[11,10],[9,12]],[[1,4],[3,5],[6,2],[8,11],[10,9],[12,7]],[[3,1],[2,4],[11,6],[7,10],[9,8],[5,12]],[[1,2],[4,11],[10,5],[6,9],[8,7],[12,3]]];
+const eastPairs=r=>EAST_R[(r-1)%11].map(p=>r>11?[p[1],p[0]]:[p[0],p[1]]);
+const eastFxKey=(r,h,a)=>'r'+r+'_'+h+'_'+a;
+const eastFxAll=()=>(PUB.eastFx&&PUB.eastFx[cat])||{};
+const eastHas=v=>v&&v.sh!==undefined&&v.sh!==''&&v.sh!==null;
+function eastInCat(id){const k=eastKey(EAST_TEAMS[id]);return (eastData(cat).rows||[]).some(r=>eastKey(r.n)===k)}
+function eastCurRound(){const F=eastFxAll();for(let r=1;r<=22;r++){if(eastPairs(r).some(([h,a])=>eastInCat(h)&&eastInCat(a)&&!eastHas(F[eastFxKey(r,h,a)])))return r}return 22}
+function evTabs(){return `<div class="chips" style="margin:-4px 0 10px">${[['t','📊 الترتيب'],['m','📅 المباريات والنتائج']].map(([g,l])=>`<button class="chip" data-ev="${g}" aria-pressed="${EV===g}">${l}</button>`).join('')}</div>`}
+const eastCrest=n=>{const u=eastLogo(n);return `<div class="crest" style="--tc:31,90,52">${u?`<img src="${u}" alt="">`:`<span style="font-weight:900;font-size:22px;color:var(--mu)">${esc(eastIni(n))}</span>`}</div>`};
+function eastMh(h,a,v){const side=id=>`<div class="side">${eastCrest(EAST_TEAMS[id])}<div class="tn">${esc(EAST_TEAMS[id])}</div></div>`;
+ let mid='<div class="vsb">VS</div>';if(eastHas(v)){const sh=+v.sh,sa=+v.sa;mid=`<div class="sbp" dir="ltr"><span class="gl${sa>sh?' w':''}">${esc(v.sa)}</span><i>-</i><span class="gl${sh>sa?' w':''}">${esc(v.sh)}</span></div>`}
+ return `<div class="mt">${side(h)}<div class="sb">${mid}</div>${side(a)}</div>`}
+function eastFxBody(){
+ if(!EXR)EXR=eastCurRound();const adm=me&&me.role==='admin',F=eastFxAll(),H=11;
+ let h=`<div class="rnd"><button class="btn sm" data-exr="${EXR+1}" ${EXR>=22?'disabled':''}>›</button><select id="exrs">${Array.from({length:22},(_,i)=>`<option value="${i+1}" ${i+1===EXR?'selected':''}>الجولة ${i+1}${i>=H?' (إياب)':' (ذهاب)'}</option>`).join('')}</select><button class="btn sm" data-exr="${EXR-1}" ${EXR<=1?'disabled':''}>‹</button></div>`;
+ const rest=[];
+ eastPairs(EXR).forEach(([hm,aw])=>{
+  if(!eastInCat(hm)||!eastInCat(aw)){const t=[hm,aw].filter(i=>!eastInCat(i)).length===2?null:null;if(eastInCat(hm))rest.push(EAST_TEAMS[hm]);if(eastInCat(aw))rest.push(EAST_TEAMS[aw]);return}
+  const k=eastFxKey(EXR,hm,aw),v=F[k]||{},has=eastHas(v);
+  h+=`<div class="card mc mx2" style="--c1:31,90,52;--c2:31,90,52"><div class="mx"><div class="mxl">${eastMh(hm,aw,v)}</div>${mxPanel(v)}</div>
+  <div class="meta"><span>${mi2(v)}</span>${has?'<span class="b ok">✅ نتيجة</span>':''}</div>
+  ${adm?`<div class="act mc-menu-items" style="margin-top:6px"><button class="btn sm" data-exe="${k}|${hm}|${aw}">✏️ ${has?'تعديل النتيجة':'الموعد / النتيجة'}</button></div>`:''}</div>`});
+ if(rest.length)h+=`<div class="bye">🛌 مستريحة: ${rest.map(esc).join(' · ')}</div>`;
+ return h+`<p style="font-size:12px;color:var(--mu);text-align:center">مباريات مجموعة وسط شرق تُسجَّل من المشرف ولا تؤثر تلقائياً على الترتيب اليدوي</p>`}
+function eastFxDlg(){let d=$('eastFxDlg');if(d)return d;d=document.createElement('dialog');d.id='eastFxDlg';d.style.cssText='width:min(96vw,440px);border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:16px';document.body.appendChild(d);
+ d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='xX')d.close();
+  else if(b.id==='xS'||b.id==='xC'){const k=d.dataset.k,clr=b.id==='xC';const g=i=>$('#'+i).value.trim();
+   const o=clr?{sh:'',sa:'',date:'',time:'',stad:''}:{sh:g('xH'),sa:g('xA'),date:g('xD'),time:g('xT'),stad:g('xSt')};
+   if(!clr&&(o.sh===''!==(o.sa===''))){return toast('أدخل نتيجة الفريقين معاً')}
+   try{await db.collection('public').doc('eastFx').set({[cat]:{[k]:o}},{merge:true});PUB.eastFx=Object.assign({},PUB.eastFx,{[cat]:Object.assign({},eastFxAll(),{[k]:o})});toast('✅ تم الحفظ');d.close();draw()}catch(er){toast('⛔ تعذّر الحفظ')}}});return d}
+function eastFxEdit(s){const [k,h,a]=s.split('|'),v=eastFxAll()[k]||{},d=eastFxDlg();d.dataset.k=k;
+ const f=(id,l,val,t,ph)=>`<label style="font-size:12.5px;font-weight:800;display:block;margin-top:8px">${l}<input id="${id}" ${t||''} value="${esc(val||'')}" placeholder="${ph||''}" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a;margin-top:3px"></label>`;
+ d.innerHTML=`<h3 style="margin:0 0 4px;color:#0a2a4e">✏️ ${esc(EAST_TEAMS[h])} × ${esc(EAST_TEAMS[a])}</h3><div style="display:flex;gap:8px">${f('xH','أهداف '+EAST_TEAMS[h],v.sh,'type="number" min="0" inputmode="numeric"')}${f('xA','أهداف '+EAST_TEAMS[a],v.sa,'type="number" min="0" inputmode="numeric"')}</div><div style="display:flex;gap:8px">${f('xD','التاريخ',v.date,'type="date"')}${f('xT','الساعة',v.time,'type="time"')}</div>${f('xSt','الملعب',v.stad,'','اختياري')}
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="xS" style="flex:2">💾 حفظ</button><button class="btn alt" id="xC" style="flex:1;color:#8a1c2f">مسح</button><button class="btn alt" id="xX" style="flex:1;color:#10294a">إغلاق</button></div>`;d.showModal()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ev],[data-exr],[data-exe]');if(!t)return;
+ if(t.dataset.ev){EV=t.dataset.ev;draw()}else if(t.dataset.exr){EXR=Math.max(1,Math.min(22,+t.dataset.exr));draw()}else if(t.dataset.exe)eastFxEdit(t.dataset.exe)});
+document.addEventListener('change',e=>{if(e.target.id==='exrs'){EXR=+e.target.value;draw()}});
+
 function standings(){
+ if(!isSenior()&&GRP==='E')return eastView();
  if(!up)up=lastRound();const rows=tbl(cat,up),n=rows.length;
  const rc=i=>i==0?'g1':i==1?'g2':i==2?'g3':i>=n-3?'lo':'';
- return chips()+`<div class="rnd"><select id="us">${Array.from({length:isSenior()?30:22},(_,i)=>`<option value="${i+1}" ${i+1===up?'selected':''}>بعد الجولة ${i+1}</option>`).join('')}</select></div>
+ return chips()+(isSenior()?'':grpChips())+`<div class="rnd"><select id="us">${Array.from({length:isSenior()?30:22},(_,i)=>`<option value="${i+1}" ${i+1===up?'selected':''}>بعد الجولة ${i+1}</option>`).join('')}</select></div>
  ${me?'<button class="btn alt" data-shot="s" style="width:100%;margin-bottom:10px">📷 حفظ الترتيب كصورة</button><button class="btn alt" data-mo="1" style="width:100%;margin-bottom:10px">🪪 منشور بهوية '+(isSenior()?'الأكابر':'فئة الشبان')+'</button>'+(me.role==='admin'?'<button class="btn alt" data-pen="1" style="width:100%;margin-bottom:10px">⚖️ عقوبات النقاط (خصم نقاط)</button>':''):''}<div class="act" style="margin:0 0 10px;flex-wrap:wrap"><button class="btn alt sm" data-sc="t">📤 بطاقة الترتيب</button><button class="btn alt sm" data-mk="table">🎞️ فيديو الترتيب</button><button class="btn alt sm" data-pt="1">📝 منشور الترتيب</button></div>
  <div class="tophd"><div class="yr">2026<br>2027</div><div class="ttl"><b>الترتيب</b><span>${isSenior()?SRT2:cat+' · مجموعة وسط غرب'}</span></div><img class="lgimg" src="${isSenior()?window.SENIOR_LOGO_M:LEAGUE}" alt=""></div>
  <div class="subl">بعد نهاية الجولة ${String(up).padStart(2,'0')}</div>
@@ -6364,7 +6488,7 @@ function openEdit(k,asReq){
  const m=/^(?:([A-Z0-9]+)\|)?(\d+):(\d+)-(\d+)$/.exec(k);cur={k,h:+m[3],a:+m[4]};$('erBox').hidden=true;$('ds').disabled=false;$('ds').textContent='حفظ';const v=S[k]||{};
  if(!asReq&&!canEdit(cur.h,cur.a,v,k)){toast(pastLocked(k)?'🔒 جولة سابقة — استعمل «طلب تعديل (بموافقة المشرف)»':'⛔ عذراً، لا تملك صلاحية تعديل نتيجة هذه المباراة (خاصة بفريقك فقط).');return}
  $('dt').textContent=T[cur.h]+' ضد '+T[cur.a];$('sh').value=v.sh??'';$('sa').value=v.sa??'';$('sd').value=v.date||'';edCat=m[1]||'U15';$('stm').value=v.time||defTime(edCat,v.date)||'';tmAuto=!v.time;$('sst').value=v.stad||'';$('shc').checked=!!v.hc;refInit(v.ref||'');stadInit(cur.h,cur.a,v.stad||'');tmUi();
- const has0=v.sh!==undefined&&v.sh!==''&&v.sh!=null;$('ms').value=v.ex?'ex':v.pp?'pp':has0?'done':'sched';$('gh').value=v.gh||'';$('ga').value=v.ga||'';$('nh').textContent=T[cur.h];$('na2').textContent=T[cur.a];try{const sc=id=>`<img src="${teamLogo(id)}" alt=""><span>${esc(T[id])}</span>`;$('sc2h').innerHTML=sc(cur.h);$('sc2a').innerHTML=sc(cur.a)}catch(e){}
+ const has0=v.sh!==undefined&&v.sh!==''&&v.sh!=null;$('ms').value=v.ex?'ex':v.pp?'pp':has0?'done':'sched';$('gh').value=v.gh||'';$('ga').value=v.ga||'';$('nh').textContent=T[cur.h];$('na2').textContent=T[cur.a];
   ['yh','ya','rh','ra'].forEach(k=>$('c'+k).value=v[k]||'');
   ['cn1','cn2'].forEach(i=>$(i).textContent=T[cur.h]);['cn3','cn4'].forEach(i=>$(i).textContent=T[cur.a]);
  buildPick('h',cur.h);buildPick('a',cur.a);pickRow('Yh',cur.h,'cyh');pickRow('Rh',cur.h,'crh');pickRow('Ya',cur.a,'cya');pickRow('Ra',cur.a,'cra');msUi();$('dg').showModal()
@@ -6385,31 +6509,11 @@ function msUi(){const m=$('ms').value;$('resBox').hidden=m!=='done';$('schedBox'
  $('msHint').textContent=m==='sched'?'💡 احفظ الموعد الآن، وبعد نهاية المباراة افتح هذه النافذة واختر «منتهية» لإدخال النتيجة والهدافين.':m==='done'?'أدخل النتيجة النهائية والهدافين (يمكن تعديل الموعد أيضاً).':m==='pp'?'ستظهر المباراة كمؤجلة، ويمكنك تحديد الموعد الجديد.':'ستظهر المباراة كمعفاة.'}
 $('ms').onchange=msUi;
 $('dc').onclick=()=>$('dg').close();
-function ch3(title,body,btns){return new Promise(res=>{let d=document.getElementById('ch3');if(!d){d=document.createElement('dialog');d.id='ch3';d.style.cssText='max-width:420px;width:92vw;border-radius:18px;padding:16px';document.body.appendChild(d)}
- d.innerHTML='<h3 style="margin:0 0 8px">'+title+'</h3><div style="white-space:pre-line;line-height:1.7;margin-bottom:12px">'+body+'</div><div style="display:flex;flex-direction:column;gap:8px">'+btns.map((b,i)=>'<button type="button" class="btn '+(b.cls===undefined?'alt':b.cls)+'" data-i="'+i+'">'+b.t+'</button>').join('')+'</div>';
- d.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;d.close();res(+b.dataset.i)};d.oncancel=()=>res(-1);d.showModal()})}
-$('btnSwapG').onclick=()=>{const t=$('gh').value;$('gh').value=$('ga').value;$('ga').value=t;toast('🔁 تم تبديل الهدافين بين الفريقين')};
 $('ds').onclick=async()=>{
  /* لا يضيع أي لاعب اخترتَه ولم تضغط ➕ */
  try{['h','a'].forEach(sd=>addScorer(sd,true));[['Yh','cyh'],['Rh','crh'],['Ya','cya'],['Ra','cra']].forEach(([k,i])=>pickAdd(k,i,true))}catch(e){}
- const m=$('ms').value,pp=m==='pp',ex=m==='ex',done=m==='done';let x=$('sh').value,y=$('sa').value;
+ const m=$('ms').value,pp=m==='pp',ex=m==='ex',done=m==='done',x=$('sh').value,y=$('sa').value;
  if(done&&(x===''||y===''||+x<0||+y<0))return toast('⚠️ أدخل نتيجة صحيحة للمباراة المنتهية');
- /* حارس التناسق: أهداف الهدافين المسجَّلة بالاسم يجب ألا تتجاوز نتيجة فريقها */
- if(done){const cn=t=>parseG(t).reduce((q,e)=>q+(e.k||1),0),gh=cn($('gh').value),ga=cn($('ga').value);
-  if(gh>+x||ga>+y){
-   const fits=gh<=+y&&ga<=+x,H=esc(T[cur.h]),A=esc(T[cur.a]);
-   const info='النتيجة المدخلة: '+H+' '+x+' - '+y+' '+A+'\nأسماء الهدافين: '+H+' ← '+gh+' هدف · '+A+' ← '+ga+' هدف\n\nعدد أهداف أحد الفريقين بالأسماء أكبر من نتيجته.';
-   if(fits){
-    const c=await ch3('⚠️ تناقض بين النتيجة والهدافين',info+' ما الصحيح؟',[
-      {t:'🔁 النتيجة صحيحة — انقل الهدافين إلى الفريق الآخر',cls:''},
-      {t:'↔️ الهدافون صحيحون — اعكس النتيجة ('+H+' '+y+' - '+x+' '+A+')'},
-      {t:'💾 احفظ كما هي'}]);
-    if(c<0)return;
-    if(c===0){const t=$('gh').value;$('gh').value=$('ga').value;$('ga').value=t}
-    else if(c===1){const t=x;x=y;y=t;$('sh').value=x;$('sa').value=y}
-   }else{
-    const c=await ch3('⚠️ عدد الأهداف أكبر من النتيجة',info,[{t:'💾 احفظ رغم ذلك',cls:''},{t:'رجوع للتعديل'}]);
-    if(c!==0)return}}}
  const adm=me.role==='admin',old=S[cur.k]||{},d=Object.assign({},old);delete d._hid;delete d.lineups;
  Object.assign(d,{sh:done?String(+x):'',sa:done?String(+y):'',pp,ex,date:ex?'':$('sd').value,time:ex?'':$('stm').value,stad:ex?'':$('sst').value.trim(),hc:ex?false:$('shc').checked,ref:ex?'':$('srf').value.trim(),
   gh:done?$('gh').value.trim():'',ga:done?$('ga').value.trim():'',
@@ -9189,30 +9293,32 @@ function pstBlock(kind){const sp=pstSpec(kind);if(!sp)return'';
 function pstPanel(kind){
  const A=kind==='p'?['app','gk','hat','str','dep']:['cb',...(me&&me.role==='admin'?['ref']:[])];
  return chips()+gsw()+A.map(pstBlock).join('')}
-async function pstImage(kind){
- const sp=pstSpec(kind);if(!sp||!sp.rows.length)return toast('⚠️ لا توجد بيانات');
+async function pstImage(kind,spec0){
+ const sp=spec0||pstSpec(kind);if(!sp||!sp.rows.length)return toast('⚠️ لا توجد بيانات');
  const P=resPal(cat),GD=P.ac,W=1080,rows=sp.rows,rh=76,y0=470,H=y0+rows.length*rh+230,K2=2;
  const cv=document.createElement('canvas');cv.width=W*K2;cv.height=H*K2;const x=cv.getContext('2d');x.direction='rtl';x.scale(K2,K2);
  const g=x.createLinearGradient(0,0,0,H),[r0,g0,b0]=P.col;g.addColorStop(0,`rgb(${r0*.35|0},${g0*.35|0},${b0*.35|0})`);g.addColorStop(.5,`rgb(${r0*.7|0},${g0*.7|0},${b0*.7|0})`);g.addColorStop(1,`rgb(${r0*.25|0},${g0*.25|0},${b0*.25|0})`);x.fillStyle=g;x.fillRect(0,0,W,H);
  x.save();x.globalAlpha=.06;x.fillStyle='#fff';for(let i=0;i<7;i++){x.beginPath();x.moveTo(i*230,0);x.lineTo(i*230+90,0);x.lineTo(i*230-250,H);x.lineTo(i*230-340,H);x.closePath();x.fill()}x.restore();
- const ids=[...new Set(rows.flatMap(r=>r.filter(c=>c&&typeof c==='object').map(c=>c.t)))];const ims=await mkImgs(ids);
+ const ids=[...new Set(rows.flatMap(r=>r.filter(c=>c&&typeof c==='object'&&c.t!==undefined).map(c=>c.t)))];const ims=ids.length?await mkImgs(ids):{};
+ for(const r of rows)for(const c of r)if(c&&typeof c==='object'&&c.img){try{c.el=await ld(c.img)}catch(e){}}
  let lgo=null;try{lgo=await ld(isSenior()?(window.SENIOR_LOGO_M||window.SENIOR_LOGO):(window.LEAGUE_YOUTH||LEAGUE))}catch(e){}
  if(lgo){x.save();x.beginPath();x.arc(W-120,150,76,0,7);x.fillStyle='#fffdf7';x.fill();x.clip();const k=Math.min(130/lgo.width,130/lgo.height);x.drawImage(lgo,W-120-lgo.width*k/2,150-lgo.height*k/2,lgo.width*k,lgo.height*k);x.restore();x.beginPath();x.arc(W-120,150,76,0,7);x.lineWidth=6;x.strokeStyle=GD;x.stroke()}
  tx(x,sp.ic+' '+sp.title,W-230,128,F(900,sp.title.length>22?50:62),'#fff','right',W-420);tx(x,sp.sub,W-230,196,F(700,30),P.ac2,'right',W-420);
  rr(x,60,262,300,52,26);x.fillStyle='rgba(0,0,0,.35)';x.fill();x.lineWidth=2.5;x.strokeStyle=GD;x.stroke();tx(x,isSenior()?'بطولة الأكابر':'فئة '+cat,210,289,F(800,28),GD,'center',270);
  tx(x,'الموسم الرياضي 2026 - 2027',W-60,289,F(700,28),'rgba(255,255,255,.8)','right',500);
  /* رأس الجدول */
- const nc=sp.cols.length,wcols=sp.cols.map((h,j)=>j===0?70:(typeof rows[0][j]==='object'||j===1)?(nc>=8?230:300):1);const fixed=wcols.filter(w=>w>1).reduce((a,b)=>a+b,0),rest=(W-120-fixed)/Math.max(1,wcols.filter(w=>w===1).length);const cw=wcols.map(w=>w>1?w:rest);
+ const nc=sp.cols.length,wcols=sp.cols.map((h,j)=>j===0?70:(typeof rows[0][j]==='object'||j===1)?(nc>=10?340:nc>=8?230:300):1);const fixed=wcols.filter(w=>w>1).reduce((a,b)=>a+b,0),rest=(W-120-fixed)/Math.max(1,wcols.filter(w=>w===1).length);const cw=wcols.map(w=>w>1?w:rest);
  let cx=W-60;const cxs=cw.map(w=>{const c0=cx-w/2;cx-=w;return c0});
  sp.cols.forEach((h,j)=>tx(x,h,(j===1||(typeof rows[0][j]==='object'))?cxs[j]+cw[j]/2-12:cxs[j],y0-28,F(800,nc>=8?22:26),GD,(j===1||(typeof rows[0][j]==='object'))?'right':'center',cw[j]-10));
  rows.forEach((r,i)=>{const y=y0+i*rh;rr(x,50,y,W-100,rh-10,18);x.fillStyle=i===0?'rgba(232,183,101,.22)':'rgba(255,255,255,.08)';x.fill();x.lineWidth=1.6;x.strokeStyle=i===0?GD:'rgba(255,255,255,.18)';x.stroke();
   r.forEach((c,j)=>{const isT=c&&typeof c==='object',right=isT||j===1,px=right?cxs[j]+cw[j]/2-12:cxs[j];
-   if(isT){const im=ims[c.t];let ox=px;if(im){const s=rh-26;x.save();rr(x,px-s,y+8,s,s,10);x.fillStyle='#fffdf7';x.fill();x.clip();const k=Math.min((s-6)/im.width,(s-6)/im.height);x.drawImage(im,px-s/2-im.width*k/2,y+8+s/2-im.height*k/2,im.width*k,im.height*k);x.restore();ox=px-s-12}
+   if(isT){const im=c.el||(c.t!==undefined?ims[c.t]:null);let ox=px;if(!im&&c.ini){const s=rh-26;x.beginPath();x.arc(px-s/2,y+8+s/2,s/2,0,7);x.fillStyle='rgba(255,255,255,.16)';x.fill();x.lineWidth=2;x.strokeStyle=GD;x.stroke();tx(x,c.ini,px-s/2,y+8+s/2+2,F(900,26),GD,'center',s-6);ox=px-s-12}
+   if(im){const s=rh-26;x.save();rr(x,px-s,y+8,s,s,10);x.fillStyle='#fffdf7';x.fill();x.clip();const k=Math.min((s-6)/im.width,(s-6)/im.height);x.drawImage(im,px-s/2-im.width*k/2,y+8+s/2-im.height*k/2,im.width*k,im.height*k);x.restore();ox=px-s-12}
     tx(x,c.txt||T[c.t]||'',ox,y+(rh-10)/2+2,F(800,nc>=8?26:30),'#fff','right',Math.max(120,cw[j]-(px-ox)-24))}
    else tx(x,String(c),px,y+(rh-10)/2+2,F(j===0?700:j===1?800:900,j===0?26:nc>=8?26:j===1?32:34),j===0?'rgba(255,255,255,.6)':(j===1?'#fff':GD),right?'right':'center',cw[j]-16)})});
  const fy=y0+rows.length*rh+40;if(sp.note)tx(x,sp.note,W/2,fy,F(600,24),'rgba(255,255,255,.7)','center',W-140);
  rr(x,40,H-130,W-80,84,42);x.fillStyle='rgba(0,0,0,.35)';x.fill();x.lineWidth=2;x.strokeStyle=GD;x.stroke();tx(x,'المكتب الإعلامي · '+(isSenior()?'بطولة الأكابر':'فئة الشبان')+' · رابطة كرة القدم لولاية تيبازة',W/2,H-88,F(800,28),'#fff','center',W-160);
- await shareCanvas(cv,'stats_'+kind+'_'+cat+'.png','')}
+ await shareCanvas(cv,(kind==='east'?'ترتيب_وسط_شرق_':'stats_'+kind+'_')+cat+'.png','')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pstimg]');if(b){e.preventDefault();pstImage(b.dataset.pstimg).catch(err=>{console.log(err);toast('⚠️ تعذّر إنشاء الصورة')})}});
 
 function mkPotr(x,A,t){const{W,H,dy,p,col}=A,GOLD='#ffd54a',ut=vpr(t,.08,.5);
