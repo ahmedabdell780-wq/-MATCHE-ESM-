@@ -226,7 +226,7 @@ input,select.f{width:100%;padding:11px;border:1.5px solid var(--ln);border-radiu
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outline-offset:1px}
 .err{color:var(--er);font-size:13px;margin-top:8px;min-height:18px}.err.ok{color:var(--g);font-weight:700}.lk{background:none;border:0;color:var(--g);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 0}.hint{font-size:12.5px;color:var(--mu);margin:8px 0 0;text-align:center}.sec{border-top:1px dashed var(--line,#cbd5e1);margin-top:10px;padding-top:6px}
 .ck{display:inline-flex;align-items:center;gap:6px;margin:6px 8px;color:var(--tx)}.ck input{width:auto}dialog{max-height:90vh;overflow:auto;border:0;border-radius:16px;padding:16px;width:min(92vw,380px);background:var(--card);color:var(--tx)}dialog::backdrop{background:#0008}
-.sc2{display:flex;gap:10px;align-items:center;justify-content:center}.sc2 input{text-align:center;font-size:22px;font-weight:900;width:80px}
+.sc2{display:flex;gap:10px;align-items:center;justify-content:center}.sc2 input{text-align:center;font-size:22px;font-weight:900;width:80px}.sc2c{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:96px;max-width:44%}.sc2t{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12.5px;font-weight:800;line-height:1.25}.sc2t img{width:44px;height:44px;object-fit:contain;border-radius:50%;background:#fff;padding:3px}
 #toast{position:fixed;bottom:calc(88px + var(--sb));inset-inline:16px;margin:auto;max-width:360px;background:#17211be6;color:#fff;padding:10px 14px;border-radius:12px;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:20}
 #toast.on{opacity:1}
 .u{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -1044,8 +1044,8 @@ body.vw [data-mo],body.se [data-mo]{display:none!important}
 <div id="schedBox" class="sec"><label>تاريخ المباراة</label><input id="sd" type="date"><label>التوقيت</label><input id="stm" type="time"><div class="act" style="margin:4px 0 0;justify-content:space-between;align-items:center"><small class="hint" id="tmHint" style="text-align:right;flex:1;margin:0"></small><button type="button" class="btn sm alt" id="tmDef">↺ الافتراضي</button></div>
 <label>الملعب</label><select id="sstSel" class="f"></select><input id="sst" placeholder="اكتب اسم الملعب" hidden><label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:800;font-size:14px;color:#8a1c2f"><input type="checkbox" id="shc" style="width:20px;height:20px"> 🔒 تُلعب دون جمهور (عقوبة)</label>
 <label>⚖️ حكم المباراة</label><select id="srfSel" class="f"></select><input id="srf" placeholder="اكتب اسم الحكم" autocomplete="off" hidden></div>
-<div id="resBox" class="sec"><div class="sc2"><input id="sh" type="number" min="0" inputmode="numeric"><b>-</b><input id="sa" type="number" min="0" inputmode="numeric"></div>
-<label>هدافو <span id="nh"></span> (مثال: الاسم 28' ، الاسم ×2 49')</label><input id="gh"><div class="gp" id="gph"></div><label>هدافو <span id="na2"></span></label><input id="ga"><div class="gp" id="gpa"></div><small class="hint" style="display:block;margin:2px 0 6px">💡 اختر اللاعب والدقيقة ثم اضغط ➕ — وإن نسيتَ الضغط يُضاف تلقائياً عند «حفظ».</small><div style="margin:8px 0;display:flex"><button type="button" class="btn alt sm" id="btnGoalNotify" style="flex:1;background:rgba(34,197,94,0.18);border:1.5px solid #22c55e;color:#22c55e;font-weight:800;padding:7px 10px">📢 إرسال إشعار هدف الآن (مباشر)</button></div>
+<div id="resBox" class="sec"><div class="sc2"><div class="sc2c"><div class="sc2t" id="sc2h"></div><input id="sh" type="number" min="0" inputmode="numeric" aria-label="نتيجة الفريق صاحب الأرض"></div><b>-</b><div class="sc2c"><div class="sc2t" id="sc2a"></div><input id="sa" type="number" min="0" inputmode="numeric" aria-label="نتيجة الفريق الضيف"></div></div><small class="hint" style="display:block;text-align:center;margin:4px 0 0">أدخل نتيجة كل فريق تحت شعاره تماماً (صاحب الأرض على اليمين)</small>
+<label>هدافو <span id="nh"></span> (مثال: الاسم 28' ، الاسم ×2 49')</label><input id="gh"><div class="gp" id="gph"></div><label>هدافو <span id="na2"></span></label><input id="ga"><div class="gp" id="gpa"></div><button type="button" class="btn alt sm" id="btnSwapG" style="margin:6px 0">🔁 تبديل مكان الهدافين بين الفريقين</button><small class="hint" style="display:block;margin:2px 0 6px">💡 اختر اللاعب والدقيقة ثم اضغط ➕ — وإن نسيتَ الضغط يُضاف تلقائياً عند «حفظ».</small><div style="margin:8px 0;display:flex"><button type="button" class="btn alt sm" id="btnGoalNotify" style="flex:1;background:rgba(34,197,94,0.18);border:1.5px solid #22c55e;color:#22c55e;font-weight:800;padding:7px 10px">📢 إرسال إشعار هدف الآن (مباشر)</button></div>
 <div id="cardsBox"><label>🟨 إنذارات <span id="cn1"></span> (الاسم الدقيقة)</label><input id="cyh"><div class="gp" id="pkYh"></div>
 <label>🟥 طرد <span id="cn2"></span></label><input id="crh"><div class="gp" id="pkRh"></div>
 <label>🟨 إنذارات <span id="cn3"></span></label><input id="cya"><div class="gp" id="pkYa"></div>
@@ -6364,7 +6364,7 @@ function openEdit(k,asReq){
  const m=/^(?:([A-Z0-9]+)\|)?(\d+):(\d+)-(\d+)$/.exec(k);cur={k,h:+m[3],a:+m[4]};$('erBox').hidden=true;$('ds').disabled=false;$('ds').textContent='حفظ';const v=S[k]||{};
  if(!asReq&&!canEdit(cur.h,cur.a,v,k)){toast(pastLocked(k)?'🔒 جولة سابقة — استعمل «طلب تعديل (بموافقة المشرف)»':'⛔ عذراً، لا تملك صلاحية تعديل نتيجة هذه المباراة (خاصة بفريقك فقط).');return}
  $('dt').textContent=T[cur.h]+' ضد '+T[cur.a];$('sh').value=v.sh??'';$('sa').value=v.sa??'';$('sd').value=v.date||'';edCat=m[1]||'U15';$('stm').value=v.time||defTime(edCat,v.date)||'';tmAuto=!v.time;$('sst').value=v.stad||'';$('shc').checked=!!v.hc;refInit(v.ref||'');stadInit(cur.h,cur.a,v.stad||'');tmUi();
- const has0=v.sh!==undefined&&v.sh!==''&&v.sh!=null;$('ms').value=v.ex?'ex':v.pp?'pp':has0?'done':'sched';$('gh').value=v.gh||'';$('ga').value=v.ga||'';$('nh').textContent=T[cur.h];$('na2').textContent=T[cur.a];
+ const has0=v.sh!==undefined&&v.sh!==''&&v.sh!=null;$('ms').value=v.ex?'ex':v.pp?'pp':has0?'done':'sched';$('gh').value=v.gh||'';$('ga').value=v.ga||'';$('nh').textContent=T[cur.h];$('na2').textContent=T[cur.a];try{const sc=id=>`<img src="${teamLogo(id)}" alt=""><span>${esc(T[id])}</span>`;$('sc2h').innerHTML=sc(cur.h);$('sc2a').innerHTML=sc(cur.a)}catch(e){}
   ['yh','ya','rh','ra'].forEach(k=>$('c'+k).value=v[k]||'');
   ['cn1','cn2'].forEach(i=>$(i).textContent=T[cur.h]);['cn3','cn4'].forEach(i=>$(i).textContent=T[cur.a]);
  buildPick('h',cur.h);buildPick('a',cur.a);pickRow('Yh',cur.h,'cyh');pickRow('Rh',cur.h,'crh');pickRow('Ya',cur.a,'cya');pickRow('Ra',cur.a,'cra');msUi();$('dg').showModal()
@@ -6385,11 +6385,31 @@ function msUi(){const m=$('ms').value;$('resBox').hidden=m!=='done';$('schedBox'
  $('msHint').textContent=m==='sched'?'💡 احفظ الموعد الآن، وبعد نهاية المباراة افتح هذه النافذة واختر «منتهية» لإدخال النتيجة والهدافين.':m==='done'?'أدخل النتيجة النهائية والهدافين (يمكن تعديل الموعد أيضاً).':m==='pp'?'ستظهر المباراة كمؤجلة، ويمكنك تحديد الموعد الجديد.':'ستظهر المباراة كمعفاة.'}
 $('ms').onchange=msUi;
 $('dc').onclick=()=>$('dg').close();
+function ch3(title,body,btns){return new Promise(res=>{let d=document.getElementById('ch3');if(!d){d=document.createElement('dialog');d.id='ch3';d.style.cssText='max-width:420px;width:92vw;border-radius:18px;padding:16px';document.body.appendChild(d)}
+ d.innerHTML='<h3 style="margin:0 0 8px">'+title+'</h3><div style="white-space:pre-line;line-height:1.7;margin-bottom:12px">'+body+'</div><div style="display:flex;flex-direction:column;gap:8px">'+btns.map((b,i)=>'<button type="button" class="btn '+(b.cls===undefined?'alt':b.cls)+'" data-i="'+i+'">'+b.t+'</button>').join('')+'</div>';
+ d.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;d.close();res(+b.dataset.i)};d.oncancel=()=>res(-1);d.showModal()})}
+$('btnSwapG').onclick=()=>{const t=$('gh').value;$('gh').value=$('ga').value;$('ga').value=t;toast('🔁 تم تبديل الهدافين بين الفريقين')};
 $('ds').onclick=async()=>{
  /* لا يضيع أي لاعب اخترتَه ولم تضغط ➕ */
  try{['h','a'].forEach(sd=>addScorer(sd,true));[['Yh','cyh'],['Rh','crh'],['Ya','cya'],['Ra','cra']].forEach(([k,i])=>pickAdd(k,i,true))}catch(e){}
- const m=$('ms').value,pp=m==='pp',ex=m==='ex',done=m==='done',x=$('sh').value,y=$('sa').value;
+ const m=$('ms').value,pp=m==='pp',ex=m==='ex',done=m==='done';let x=$('sh').value,y=$('sa').value;
  if(done&&(x===''||y===''||+x<0||+y<0))return toast('⚠️ أدخل نتيجة صحيحة للمباراة المنتهية');
+ /* حارس التناسق: أهداف الهدافين المسجَّلة بالاسم يجب ألا تتجاوز نتيجة فريقها */
+ if(done){const cn=t=>parseG(t).reduce((q,e)=>q+(e.k||1),0),gh=cn($('gh').value),ga=cn($('ga').value);
+  if(gh>+x||ga>+y){
+   const fits=gh<=+y&&ga<=+x,H=esc(T[cur.h]),A=esc(T[cur.a]);
+   const info='النتيجة المدخلة: '+H+' '+x+' - '+y+' '+A+'\nأسماء الهدافين: '+H+' ← '+gh+' هدف · '+A+' ← '+ga+' هدف\n\nعدد أهداف أحد الفريقين بالأسماء أكبر من نتيجته.';
+   if(fits){
+    const c=await ch3('⚠️ تناقض بين النتيجة والهدافين',info+' ما الصحيح؟',[
+      {t:'🔁 النتيجة صحيحة — انقل الهدافين إلى الفريق الآخر',cls:''},
+      {t:'↔️ الهدافون صحيحون — اعكس النتيجة ('+H+' '+y+' - '+x+' '+A+')'},
+      {t:'💾 احفظ كما هي'}]);
+    if(c<0)return;
+    if(c===0){const t=$('gh').value;$('gh').value=$('ga').value;$('ga').value=t}
+    else if(c===1){const t=x;x=y;y=t;$('sh').value=x;$('sa').value=y}
+   }else{
+    const c=await ch3('⚠️ عدد الأهداف أكبر من النتيجة',info,[{t:'💾 احفظ رغم ذلك',cls:''},{t:'رجوع للتعديل'}]);
+    if(c!==0)return}}}
  const adm=me.role==='admin',old=S[cur.k]||{},d=Object.assign({},old);delete d._hid;delete d.lineups;
  Object.assign(d,{sh:done?String(+x):'',sa:done?String(+y):'',pp,ex,date:ex?'':$('sd').value,time:ex?'':$('stm').value,stad:ex?'':$('sst').value.trim(),hc:ex?false:$('shc').checked,ref:ex?'':$('srf').value.trim(),
   gh:done?$('gh').value.trim():'',ga:done?$('ga').value.trim():'',
