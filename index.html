@@ -939,6 +939,7 @@ body.sr-mode #playersModal button[onclick="closePlayersModal()"]{background:line
 .card.mc.mx2 .meta{margin-top:8px;padding:0 4px}
 body.vw [data-mo],body.se [data-mo]{display:none!important}
 </style>
+<script>window.escH=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}</script>
 <script>
 /* الخط المختار من «المظهر» — مصدر واحد لكل البطاقات والطباعة */
 (function(){
@@ -2722,12 +2723,12 @@ function renderMatchLineupView() {
             <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
               ${canEdit ? '<span class="dnd-h" title="اسحب لتغيير المكان">⠿</span>' : ''}
               <span style="font-weight:900; color:#166534; font-size:13px; min-width:20px;">#${p.num || (idx+1)}</span>
-              <span style="font-weight:700; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">${p.name}</span>
+              <span style="font-weight:700; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">${escH(p.name)}</span>
             </div>
             <div style="display:flex; align-items:center; gap:4px;">
               ${subNote}
               ${suspNote}
-              <button type="button" onclick="if(window.openPlayerCard)window.openPlayerCard(${teamId}, '${p.name.replace(/'/g, "\\'")}')" title="بطاقة اللاعب" style="border:none; background:none; cursor:pointer; font-size:14px; padding:2px;">🪪</button>
+              <button type="button" onclick="if(window.openPlayerCard)window.openPlayerCard(${teamId}, '${escH(String(p.name).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}')" title="بطاقة اللاعب" style="border:none; background:none; cursor:pointer; font-size:14px; padding:2px;">🪪</button>
               ${canEdit ? `
                 <button type="button" onclick="toggleStarterGk(${idx})" title="تحديد كحارس مرمى" style="border:none; background:none; cursor:pointer; font-size:14px; opacity:${p.isGk ? 1 : 0.35};">🧤</button>
                 <button type="button" onclick="toggleStarterCaptain(${idx})" title="تحديد كقائد الفريق" style="border:none; background:none; cursor:pointer; font-size:14px; opacity:${p.isCaptain ? 1 : 0.35};">Ⓒ</button>
@@ -2765,12 +2766,12 @@ function renderMatchLineupView() {
             <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
               ${canEdit ? '<span class="dnd-h" title="اسحب لتغيير المكان">⠿</span>' : ''}
               <span style="font-weight:900; color:#0369a1; font-size:13px; min-width:20px;">#${p.num || (idx+12)}</span>
-              <span style="font-weight:700; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">${p.name}</span>
+              <span style="font-weight:700; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">${escH(p.name)}</span>
             </div>
             <div style="display:flex; align-items:center; gap:4px;">
               ${subNote}
               ${suspNote}
-              <button type="button" onclick="if(window.openPlayerCard)window.openPlayerCard(${teamId}, '${p.name.replace(/'/g, "\\'")}')" title="بطاقة اللاعب" style="border:none; background:none; cursor:pointer; font-size:14px; padding:2px;">🪪</button>
+              <button type="button" onclick="if(window.openPlayerCard)window.openPlayerCard(${teamId}, '${escH(String(p.name).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}')" title="بطاقة اللاعب" style="border:none; background:none; cursor:pointer; font-size:14px; padding:2px;">🪪</button>
               ${canEdit ? `
                 <button type="button" onclick="removeBench(${idx})" title="إزالة من الاحتياط" style="border:none; background:none; cursor:pointer; font-size:13px; color:#ef4444;">🗑️</button>
               ` : ''}
@@ -2870,7 +2871,7 @@ function updateLineupDropdowns() {
     });
 
     subOutSel.innerHTML = '<option value="">اختر اللاعب الخارج 🔻...</option>' + 
-      pitchPlayers.map(p => `<option value="${p.name}">🔻 ${p.name} (#${p.num || ''})</option>`).join('');
+      pitchPlayers.map(p => `<option value="${escH(p.name)}">🔻 ${escH(p.name)} (#${p.num || ''})</option>`).join('');
   }
 
   // Sub In Dropdown: Bench players who haven't entered yet
@@ -2881,7 +2882,7 @@ function updateLineupDropdowns() {
     const availableBench = (data.bench || []).filter(p => !inNames.includes(p.name));
 
     subInSel.innerHTML = '<option value="">اختر اللاعب الداخل 🔺...</option>' + 
-      availableBench.map(p => `<option value="${p.name}">🔺 ${p.name} (#${p.num || ''})</option>`).join('');
+      availableBench.map(p => `<option value="${escH(p.name)}">🔺 ${escH(p.name)} (#${p.num || ''})</option>`).join('');
   }
 }
 /* ===== سحب وإفلات اللاعبين لتغيير أماكنهم (أساسيون + احتياط) ===== */
@@ -7253,7 +7254,7 @@ async function openStudio(k,tr){
    }
    return toast(n==='NotReadableError'?'⚠️ الكاميرا مستعملة من تطبيق آخر، أغلقه وأعد المحاولة':'⚠️ تعذّر تشغيل الكاميرا');
  }
- RC.imgs={h:await imgOf(LG[RC.h]),a:await imgOf(LG[RC.a]),l:await imgOf(typeof LEAGUE!=='undefined'?LEAGUE:null)};
+ RC.imgs={h:RC.h?await imgOf(LG[RC.h]):null,a:await imgOf(LG[RC.a]),l:await imgOf(typeof LEAGUE!=='undefined'?LEAGUE:null)};
  RC.col={h:await tcol(RC.h),a:await tcol(RC.a)};
  try{RC.wl=await navigator.wakeLock.request('screen')}catch(e){}
  RC.ui=setInterval(rcUi,400);rcUi();
@@ -7513,7 +7514,7 @@ function rcOverlay(x,cw,ch){
 }
 
 /* ===== وضع الحصة التدريبية: شعار النادي يرفرف في جهة وشعار التطبيق في الجهة الأخرى ===== */
-const rcTitle=()=>RC.train?'🏋️ '+(RC.ttl||'حصة تدريبية')+' · '+(T[RC.h]||'')+(RC.cat?' · '+RC.cat:''):(T[RC.h]||'')+' × '+(T[RC.a]||'')+' · '+(RC.cat||'');
+const rcTitle=()=>RC.train?'🏋️ '+(RC.ttl||'حصة تدريبية')+(T[RC.h]?' · '+T[RC.h]:'')+(RC.cat?' · '+RC.cat:''):(T[RC.h]||'')+' × '+(T[RC.a]||'')+' · '+(RC.cat||'');
 function rcTrainStart(){if(RC.train&&!RC.clk.run&&!RC.clk.base){RC.clk.start=Date.now();RC.clk.run=true}if(RC.train)RC.trT0=Date.now()}
 /* شعار ثابت بظل خفيف */
 function rcLogoFlat(x,im,cx,cy,sz){if(!im)return;const sc=Math.min(sz/im.width,sz/im.height),w=im.width*sc,h=im.height*sc;x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=16;x.shadowOffsetY=4;x.drawImage(im,cx-w/2,cy-h/2,w,h);x.restore()}
@@ -7531,8 +7532,8 @@ function rcOverlayTrain(x,cw,ch){
   const tx0=left?cx+LS/2+10:cx-LS/2-10,al=left?'left':'right',mw=land?260:190;
   ot(name,tx0,py+LS/2-(sub?11:0),F(900,land?26:20),'#fff',al,mw);
   if(sub)ot(sub,tx0,py+LS/2+15,F(800,land?16:13),GOLD,al,mw)};
- top(cl,T[RC.h]||'','',RC.imgs.h);
- top(!cl,isSenior()?SRT1:'رابطة تيبازة',isSenior()?SRT3:'الموسم 2026 / 2027',RC.imgs.l);
+ if(RC.h)top(cl,T[RC.h]||'','',RC.imgs.h);
+ top(!cl,'رابطة تيبازة لكرة القدم','',RC.imgs.l);
  /* ===== الأسفل: شريط أخبار متحرك، والمؤقّت في جانب النادي ===== */
  const BH=land?54:48,by=H-BH-(land?m:m+10),TW=land?170:146,lv=RC.live&&RC.live.state==='live';
  /* منطقة الشريط المتحرك */
@@ -7561,14 +7562,14 @@ function rcOverlayTrain(x,cw,ch){
 }
 function openTrDlg(){
  if(!me||me.role!=='admin')return toast('⛔ التصوير المباشر للمشرف العام فقط');
- $('trT').innerHTML=Object.keys(T).map(i=>`<option value="${i}">${esc(T[i])}</option>`).join('');
+ $('trT').innerHTML='<option value="0">— بدون —</option>'+Object.keys(T).map(i=>`<option value="${i}">${esc(T[i])}</option>`).join('');
  $('trT').value=lsGet('esmTrT')||'5';if(!$('trT').value)$('trT').value='5';
  $('trC').value=lsGet('esmTrC')||'';$('trN').value=lsGet('esmTrN');$('trNews').value=lsGet('esmTrNews')||'';$('trSp').value=lsGet('esmTrSp')||'70';trFset(null);$('trP').checked=false;$('trDlg').showModal()}
 let TRF=null;
 const trFset=f=>{TRF=f||null;$('trFn').textContent=f?'🎬 '+f.name:'الكاميرا المباشرة (افتراضي)';$('trFx').hidden=!f;$('trGo').textContent=f?'🎬 تشغيل الفيديو':'🎥 تشغيل الكاميرا'};
 $('trF').onchange=()=>{trFset($('trF').files[0]);$('trF').value=''};$('trFx').onclick=()=>trFset(null);
 $('trX').onclick=()=>$('trDlg').close();
-$('trGo').onclick=()=>{const tid=+$('trT').value;if(!T[tid])return;const c=$('trC').value,ttl=$('trN').value.trim();
+$('trGo').onclick=()=>{const tid=+$('trT').value;if(tid!==0&&!T[tid])return;const c=$('trC').value,ttl=$('trN').value.trim();
  lsSet('esmTrT',String(tid));lsSet('esmTrC',c);lsSet('esmTrN',ttl);const news=$('trNews').value.trim(),sp=+$('trSp').value||70;lsSet('esmTrNews',news);lsSet('esmTrSp',String(sp));const nt=$('trP').checked,file=TRF;$('trDlg').close();
  openStudio('train:'+tid,{tid,cat:c,ttl:ttl||'حصة تدريبية',notify:nt,news,sp,file})};
 $('rcTtl').onclick=()=>{rcAsk('عنوان الحصة (يظهر في الشريط السفلي):',RC.ttl||'حصة تدريبية',v=>{RC.ttl=v.trim().slice(0,60)||'حصة تدريبية';if(RC.live&&RC.live.on)rcPub(true);rcUi()});try{$('rcAskIn').inputMode='text'}catch(e){}};
@@ -7633,7 +7634,7 @@ function rcNew(){
  const r=new MediaRecorder(RC.ms,o),ch=[];
  r.ondataavailable=e=>{if(e.data&&e.data.size){ch.push(e.data);RC.bytes+=e.data.size}};
  r.onstop=()=>{const type=r.mimeType||RC.mime||'video/mp4',blob=new Blob(ch,{type});
-  if(blob.size){const n=RC.parts.length+1,ext=type.includes('mp4')?'mp4':'webm';RC.parts.push({blob,ext,name:`${RC.train?'حصة-'+T[RC.h]+'-'+(RC.cat?RC.cat+'-':'')+'جزء'+n:T[RC.h]+'-'+T[RC.a]+'-'+RC.cat+'-ج'+RC.round+'-جزء'+n}.${ext}`.replace(/\s+/g,'-')})}
+  if(blob.size){const n=RC.parts.length+1,ext=type.includes('mp4')?'mp4':'webm';RC.parts.push({blob,ext,name:`${RC.train?'حصة-'+(T[RC.h]?T[RC.h]+'-':'')+(RC.cat?RC.cat+'-':'')+'جزء'+n:T[RC.h]+'-'+T[RC.a]+'-'+RC.cat+'-ج'+RC.round+'-جزء'+n}.${ext}`.replace(/\s+/g,'-')})}
   if(RC.recording&&!RC.stopping)rcNew();else rcDone()};
  RC.rec=r;r.start(1000);clearTimeout(RC.segTm);
  RC.segTm=setTimeout(()=>{if(RC.recording&&RC.rec&&RC.rec.state==='recording')RC.rec.stop()},20*60*1000)
@@ -7731,7 +7732,7 @@ function rcLiveConnect(){
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   /* FIX-C: handle server 'connecting' (ffmpeg started) → begin sending video immediately */
   if(m.type==='connecting'){L.state='connecting';L.mode=m.mode||L.mode;if(!L.rec)rcLiveRec();rcUi();return}
-  if(m.type==='ready'){L.state='live';L.tries=0;L.mode=m.mode;if(!L.t0){L.t0=Date.now();rcPub(true);if(RC.train){rcTrainStart();if(RC.notify)pushNotify({kind:'live',title:'🏋️ حصة تدريبية مباشرة · '+T[RC.h],body:(RC.ttl||'حصة تدريبية')+(RC.cat?' · '+RC.cat:'')})}else pushNotify({kind:'live',title:'🔴 مباشر الآن · '+RC.cat,body:T[RC.h]+' × '+T[RC.a]})}L.replay=!!m.replay;L.watch=m.watch||L.watch;rcLiveRec();toast(m.auto?'📡 البث مباشر الآن على صفحة فيسبوك تلقائياً. أبقِ هذه الصفحة مفتوحة':'📡 البث متصل. اضغط Go Live في فيسبوك (من حاسوب أو هاتف آخر) وأبقِ هذه الصفحة مفتوحة')}
+  if(m.type==='ready'){L.state='live';L.tries=0;L.mode=m.mode;if(!L.t0){L.t0=Date.now();rcPub(true);if(RC.train){rcTrainStart();if(RC.notify)pushNotify({kind:'live',title:'🏋️ حصة تدريبية مباشرة'+(T[RC.h]?' · '+T[RC.h]:''),body:(RC.ttl||'حصة تدريبية')+(RC.cat?' · '+RC.cat:'')})}else pushNotify({kind:'live',title:'🔴 مباشر الآن · '+RC.cat,body:T[RC.h]+' × '+T[RC.a]})}L.replay=!!m.replay;L.watch=m.watch||L.watch;rcLiveRec();toast(m.auto?'📡 البث مباشر الآن على صفحة فيسبوك تلقائياً. أبقِ هذه الصفحة مفتوحة':'📡 البث متصل. اضغط Go Live في فيسبوك (من حاسوب أو هاتف آخر) وأبقِ هذه الصفحة مفتوحة')}
   else if(m.type==='stats')L.stat=m;
    else if(m.type==='clip')rcClip(m);
   else if(m.type==='error'){L.fatal=true;L.endMsg='⛔ '+m.msg}
@@ -8068,7 +8069,7 @@ function pubChanged(){
  const on=L&&L.on&&Date.now()-(L.t||0)<8*3600000;
  if(!on){el.hidden=true;el.innerHTML='';return}
  el.hidden=false;
- el.innerHTML=`<span class="dot"></span><div class="lvt"><b>🔴 ${L.train?'حصة تدريبية مباشرة':'مباشر الآن'}${L.cat?' · '+esc(L.cat):''}</b>${L.train?`<span>${esc(L.ttl||'')} · ${esc(T[L.h]||'')}</span>`:`<span>${esc(T[L.h]||'')} <i>${L.sh!=null?L.sh+' - '+L.sa:'×'}</i> ${esc(T[L.a]||'')}</span>`}</div>${L.url?`<a href="${esc(L.url)}" target="_blank" rel="noopener">▶ شاهد الآن</a>`:''}`
+ el.innerHTML=`<span class="dot"></span><div class="lvt"><b>🔴 ${L.train?'حصة تدريبية مباشرة':'مباشر الآن'}${L.cat?' · '+esc(L.cat):''}</b>${L.train?`<span>${esc(L.ttl||'')}${T[L.h]?' · '+esc(T[L.h]):''}</span>`:`<span>${esc(T[L.h]||'')} <i>${L.sh!=null?L.sh+' - '+L.sa:'×'}</i> ${esc(T[L.a]||'')}</span>`}</div>${L.url?`<a href="${esc(L.url)}" target="_blank" rel="noopener">▶ شاهد الآن</a>`:''}`
 }
 setInterval(()=>{try{pubChanged()}catch(e){}},60000);
 async function rcPub(on){
