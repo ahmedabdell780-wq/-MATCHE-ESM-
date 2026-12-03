@@ -1058,6 +1058,9 @@ body.vw [data-mo],body.se [data-mo]{display:none!important}
 <label for="trT">الفريق</label><select class="f" id="trT"></select>
 <label for="trC">الفئة</label><select class="f" id="trC"><option value="">— بدون —</option><option value="U15">U15</option><option value="U17">U17</option><option value="U20">U20</option></select>
 <label for="trN">عنوان الحصة</label><input id="trN" maxlength="60" autocomplete="off" placeholder="مثال: حصة تدريبية · البراعم">
+<label for="trNews">📰 نص الشريط المتحرك (عناوين وأخبار — كل سطر خبر، بلا حد للطول تقريباً)</label><textarea id="trNews" class="f" rows="4" maxlength="4000" placeholder="مثال:&#10;عاجل: الفريق الأول يفوز بثلاثية نظيفة&#10;حصة الغد الساعة 16:00 بالملعب البلدي" style="width:100%;box-sizing:border-box"></textarea>
+<label for="trSp">سرعة الشريط</label><select class="f" id="trSp"><option value="40">بطيء</option><option value="70" selected>عادي</option><option value="110">سريع</option></select>
+<label for="trF">🎬 مصدر الفيديو</label><div style="display:flex;gap:6px;align-items:center"><label class="btn alt sm" for="trF" style="margin:0;cursor:pointer">📁 اختيار فيديو من الهاتف / الجهاز</label><span id="trFn" class="hint" style="margin:0;flex:1">الكاميرا المباشرة (افتراضي)</span><button type="button" class="btn alt sm" id="trFx" hidden>✕</button></div><input type="file" id="trF" accept="video/*" hidden>
 <label class="chk"><input type="checkbox" id="trP"> 🔔 إرسال إشعار «مباشر الآن» للجمهور</label>
 <div class="act" style="margin-top:14px"><button class="btn" id="trGo" style="flex:1">🎥 تشغيل الكاميرا</button><button class="btn alt" id="trX">إلغاء</button></div></dialog>
 <div id="rec" hidden>
@@ -1070,7 +1073,7 @@ body.vw [data-mo],body.se [data-mo]{display:none!important}
   <div class="rrow r1"><button class="rbtn live" id="rcLive">📡 بث</button><button class="rbtn rec" id="rcRec">⏺ تسجيل</button><button class="rbtn" id="rcClk">▶ الوقت</button><button class="rbtn gl" id="rcGH"></button><button class="rbtn gl" id="rcGA"></button><button class="rbtn" id="rcClips" hidden>🎬</button><button class="rbtn" id="rcMin" aria-label="إخفاء أو إظهار الأزرار">🎛</button></div>
   <div class="rrow extra"><button class="rbtn" id="rcH2">🔁 الشوط الثاني</button><button class="rbtn" id="rcSet">⌛ ضبط الوقت</button><button class="rbtn" id="rcUndo">↩ تراجع هدف</button><button class="rbtn" id="rcEnd">🏁 نهاية</button><button class="rbtn" id="rcMic">🎙 الصوت</button></div>
   <div class="rrow extra"><button class="rbtn" id="rcCam">🔄 الكاميرا</button><button class="rbtn" id="rcSwap">⇄ الجهة</button><select class="rbtn" id="rcQ" aria-label="الجودة"><option value="1080">Full HD 1080</option><option value="720" selected>HD 720</option><option value="480">خفيفة 480</option></select><button class="rbtn" id="rcSave">💾 حفظ النتيجة</button><button class="rbtn" id="rcX">✕ خروج</button></div>
-  <div class="rrow extra"><button class="rbtn tr-only" id="rcTtl">✏️ عنوان الحصة</button><button class="rbtn" id="rcLink">🔗 رابط المشاهدة للجمهور (فيسبوك)</button></div>
+  <div class="rrow extra"><button class="rbtn tr-only" id="rcTtl">✏️ عنوان الحصة</button><button class="rbtn tr-only" id="rcNews">📰 الشريط المتحرك</button><button class="rbtn" id="rcVp" hidden>⏯ الفيديو</button><button class="rbtn" id="rcLink">🔗 رابط المشاهدة للجمهور (فيسبوك)</button></div>
  </div>
 </div>
 <dialog id="bkDlg"><h2 style="margin-top:0">⬆ استرجاع نسخة احتياطية</h2>
@@ -7236,11 +7239,12 @@ async function openStudio(k,tr){
  if(!me||me.role!=='admin')return toast('⛔ التصوير المباشر للمشرف العام فقط');
  const m=tr?[0,tr.cat||'',0,tr.tid,0]:/^(?:([A-Z0-9]+)\|)?(\d+):(\d+)-(\d+)$/.exec(k);if(!m)return;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return toast('⚠️ هذا المتصفح لا يدعم التصوير. استعمل Safari أو Chrome حديثاً');
- Object.assign(RC,{on:true,k,cat:tr?(tr.cat||''):(m[1]||'U15'),round:+m[2],h:+m[3],a:+m[4],train:!!tr,trT0:0,ttl:tr?tr.ttl:'',notify:tr?!!tr.notify:false,wv:null,goals:[],clk:{base:0,start:0,run:false,period:1,half:45,ended:false},swap:true,q:720,facing:'environment',rec:null,recording:false,stopping:false,parts:[],bytes:0,banner:null,flash:{h:0,a:0},stream:null,ar:0,live:{on:false}});
- toast('⏳ جارٍ تشغيل الكاميرا…');
+ Object.assign(RC,{on:true,k,cat:tr?(tr.cat||''):(m[1]||'U15'),round:+m[2],h:+m[3],a:+m[4],train:!!tr,trT0:0,ttl:tr?tr.ttl:'',news:tr?(tr.news||''):'',sp:tr?(+tr.sp||70):70,file:tr&&tr.file||null,notify:tr?!!tr.notify:false,wv:null,goals:[],clk:{base:0,start:0,run:false,period:1,half:45,ended:false},swap:true,q:720,facing:'environment',rec:null,recording:false,stopping:false,parts:[],bytes:0,banner:null,flash:{h:0,a:0},stream:null,ar:0,live:{on:false}});
+ toast(RC.file?'⏳ جارٍ تحميل الفيديو…':'⏳ جارٍ تشغيل الكاميرا…');
  $('rcQ').value='720';$('rcQ').disabled=false;$('rec').classList.add('min');$('rec').classList.toggle('train',!!tr);$('rec').hidden=false;
- try{await rcCam()}catch(e){
-   rcTeardown();
+ try{await (RC.file?rcFile():rcCam());try{$('rcVp').hidden=!RC.file}catch(e){}}catch(e){
+   const wasF=!!RC.file;rcTeardown();
+   if(wasF||(e&&e.message==='badfile'))return toast('⚠️ تعذّر فتح ملف الفيديو (جرّب صيغة MP4)');
    const n=e&&e.name;
    if(n==='NotAllowedError'||n==='SecurityError'||n==='NotFoundError'){
      if($('cameraHelpModal')) $('cameraHelpModal').showModal();
@@ -7256,6 +7260,20 @@ async function openStudio(k,tr){
  const step=()=>{if(!RC.on)return;try{rcFrame()}catch(e){}RC.raf=requestAnimationFrame(step)};RC.raf=requestAnimationFrame(step);
   clearInterval(RC.fb);RC.fb=setInterval(()=>{if(RC.on&&document.hidden){try{rcFrame()}catch(e){}}},40);
  toast(tr?'📱 أدر الهاتف أفقياً ثم اضغط «📡 بث» أو «⏺ تسجيل»':'📱 أدر الهاتف أفقياً ثم اضغط «بدء التسجيل»')
+}
+async function rcFile(){
+ const f=RC.file,v=$('recVid');
+ if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());
+ if(RC.fUrl)try{URL.revokeObjectURL(RC.fUrl)}catch(e){}
+ RC.fUrl=URL.createObjectURL(f);v.srcObject=null;v.src=RC.fUrl;v.muted=false;v.loop=false;v.setAttribute('playsinline','');
+ await new Promise((res,rej)=>{let d=0;v.onloadedmetadata=()=>{d=1;res()};v.onerror=()=>rej(new Error('badfile'));setTimeout(()=>{if(!d)rej(new Error('badfile'))},12000)});
+ try{await v.play()}catch(e){toast('اضغط «⏯ الفيديو» لتشغيل الفيديو')}
+ try{const AC=window.AudioContext||window.webkitAudioContext;RC.fAc=RC.fAc||new AC();if(RC.fAc.state==='suspended')await RC.fAc.resume();
+  if(!RC.fSrc)RC.fSrc=RC.fAc.createMediaElementSource(v);else try{RC.fSrc.disconnect()}catch(e){}
+  RC.fDst=RC.fAc.createMediaStreamDestination();RC.fSrc.connect(RC.fDst);RC.fSrc.connect(RC.fAc.destination);
+  RC.stream=new MediaStream(RC.fDst.stream.getAudioTracks())}catch(e){RC.stream=new MediaStream();toast('⚠️ تعذّر التقاط صوت الفيديو')}
+ for(let i=0;i<20&&!v.videoWidth;i++)await new Promise(r=>setTimeout(r,100));
+ rcSize();
 }
 async function rcCam(useScreenShare = false){
  if(RC.stream) RC.stream.getTracks().forEach(t=>t.stop());
@@ -7525,10 +7543,12 @@ function rcOverlayTrain(x,cw,ch){
  x.fillStyle=GOLD;x.fillRect(m,by+BH-4,W-2*m,4);
  /* نص الشريط */
  const ttl=(RC.ttl&&RC.ttl!=='حصة تدريبية')?RC.ttl:'';
- const msg=[T[RC.h]||'',ttl,(isSenior()?SRT1+' · '+SRT2:'رابطة تيبازة · الموسم 2026 / 2027')].filter(Boolean).join('   ⚽   ');
+ let items=String(RC.news||'').split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ if(!items.length)items=[[T[RC.h]||'',ttl,(isSenior()?SRT1+' · '+SRT2:'رابطة تيبازة · الموسم 2026 / 2027')].filter(Boolean).join('   ⚽   ')];
  x.save();x.beginPath();x.rect(A0,by,A1-A0,BH-4);x.clip();
- x.font=F(800,land?25:22);const w=x.measureText(msg).width,gap=140,per=w+gap,off=(tt*70)%per;
- for(let k=-1;A0+off+k*per-w<A1;k++){const xr=A0+off+k*per;if(xr>=A0)ot(msg,xr,by+(BH-4)/2+1,F(800,land?25:22),'#fff','right',0)}
+ const tf=F(800,land?25:22);x.font=tf;const gap=110,ws=items.map(t=>x.measureText(t).width),total=ws.reduce((a,b)=>a+b+gap,0),off=(tt*(RC.sp||70))%total,cy2=by+(BH-4)/2+1;
+ for(let k=-1;k<=Math.ceil((A1-A0)/total)+1;k++){let cum=0;for(let i=0;i<items.length;i++){const xr=A0+off+k*total-cum;cum+=ws[i]+gap;
+  if(xr<=A0||xr-ws[i]>=A1)continue;ot(items[i],xr,cy2,tf,'#fff','right',0);ot('◆',xr-ws[i]-gap/2,cy2,F(900,land?18:16),GOLD,'center',0)}}
  x.restore();
  /* مؤقّت الحصة في جانب واحد من الشريط */
  {const tx0=cl?m:W-m-TW;
@@ -7543,12 +7563,20 @@ function openTrDlg(){
  if(!me||me.role!=='admin')return toast('⛔ التصوير المباشر للمشرف العام فقط');
  $('trT').innerHTML=Object.keys(T).map(i=>`<option value="${i}">${esc(T[i])}</option>`).join('');
  $('trT').value=lsGet('esmTrT')||'5';if(!$('trT').value)$('trT').value='5';
- $('trC').value=lsGet('esmTrC')||'';$('trN').value=lsGet('esmTrN');$('trP').checked=false;$('trDlg').showModal()}
+ $('trC').value=lsGet('esmTrC')||'';$('trN').value=lsGet('esmTrN');$('trNews').value=lsGet('esmTrNews')||'';$('trSp').value=lsGet('esmTrSp')||'70';trFset(null);$('trP').checked=false;$('trDlg').showModal()}
+let TRF=null;
+const trFset=f=>{TRF=f||null;$('trFn').textContent=f?'🎬 '+f.name:'الكاميرا المباشرة (افتراضي)';$('trFx').hidden=!f;$('trGo').textContent=f?'🎬 تشغيل الفيديو':'🎥 تشغيل الكاميرا'};
+$('trF').onchange=()=>{trFset($('trF').files[0]);$('trF').value=''};$('trFx').onclick=()=>trFset(null);
 $('trX').onclick=()=>$('trDlg').close();
 $('trGo').onclick=()=>{const tid=+$('trT').value;if(!T[tid])return;const c=$('trC').value,ttl=$('trN').value.trim();
- lsSet('esmTrT',String(tid));lsSet('esmTrC',c);lsSet('esmTrN',ttl);const nt=$('trP').checked;$('trDlg').close();
- openStudio('train:'+tid,{tid,cat:c,ttl:ttl||'حصة تدريبية',notify:nt})};
+ lsSet('esmTrT',String(tid));lsSet('esmTrC',c);lsSet('esmTrN',ttl);const news=$('trNews').value.trim(),sp=+$('trSp').value||70;lsSet('esmTrNews',news);lsSet('esmTrSp',String(sp));const nt=$('trP').checked,file=TRF;$('trDlg').close();
+ openStudio('train:'+tid,{tid,cat:c,ttl:ttl||'حصة تدريبية',notify:nt,news,sp,file})};
 $('rcTtl').onclick=()=>{rcAsk('عنوان الحصة (يظهر في الشريط السفلي):',RC.ttl||'حصة تدريبية',v=>{RC.ttl=v.trim().slice(0,60)||'حصة تدريبية';if(RC.live&&RC.live.on)rcPub(true);rcUi()});try{$('rcAskIn').inputMode='text'}catch(e){}};
+function nwDlg(){let d=$('nwDlg');if(d)return d;d=document.createElement('dialog');d.id='nwDlg';d.style.cssText='width:min(96vw,480px);border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:16px';document.body.appendChild(d);
+ d.innerHTML='<h3 style="margin:0 0 6px;color:#0a2a4e">📰 الشريط المتحرك</h3><p style="font-size:12.5px;color:#6a5a3a;margin:0 0 6px">اكتب العناوين والأخبار، كل سطر خبر مستقل يفصل بينها رمز ◆. يتحدّث الشريط فوراً على الشاشة والبث.</p><textarea id="nwT" rows="6" maxlength="4000" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a"></textarea><label style="font-size:12.5px;font-weight:800;display:block;margin-top:8px">السرعة <select id="nwS" style="padding:6px;border-radius:8px;font:inherit"><option value="40">بطيء</option><option value="70">عادي</option><option value="110">سريع</option></select></label><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="nwOk" style="flex:2">✔ تطبيق</button><button class="btn alt" id="nwNo" style="flex:1;color:#10294a">إغلاق</button></div>';
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nwNo')d.close();else if(b.id==='nwOk'){RC.news=$('nwT').value.trim();RC.sp=+$('nwS').value||70;lsSet('esmTrNews',RC.news);lsSet('esmTrSp',String(RC.sp));d.close();toast('✅ تم تحديث الشريط')}});return d}
+$('rcNews').onclick=()=>{const d=nwDlg();$('nwT').value=RC.news||'';$('nwS').value=String(RC.sp||70);d.showModal()};
+$('rcVp').onclick=()=>{const v=$('recVid');if(v.paused)v.play().catch(()=>{});else v.pause()};
 function rcUi(){
  if(!RC.on)return;const c=RC.clk,L=RC.live||{},liveOn=!!L.on;
  $('rcClk').textContent=c.run?'⏸ الوقت':'▶ الوقت';$('rcClk').classList.toggle('on',c.run);
@@ -7582,7 +7610,7 @@ $('rcEnd').onclick=()=>{const c=RC.clk;rcConfirm('إنهاء المباراة و
 $('rcMin').onclick=()=>$('rec').classList.toggle('min');
 $('rcSwap').onclick=()=>{RC.swap=!RC.swap};
 $('rcQ').onchange=()=>{if(RC.recording||(RC.live&&RC.live.on))return;RC.q=+$('rcQ').value;rcSize()};
-$('rcCam').onclick=async()=>{if(RC.recording||(RC.live&&RC.live.on))return toast('⚠️ أوقف التسجيل والبث أولاً لتبديل الكاميرا');RC.facing=RC.facing==='environment'?'user':'environment';try{await rcCam()}catch(e){toast('⚠️ تعذّر تبديل الكاميرا')}};
+$('rcCam').onclick=async()=>{if(RC.file)return toast('الكاميرا غير متاحة أثناء تشغيل فيديو من الملفات');if(RC.recording||(RC.live&&RC.live.on))return toast('⚠️ أوقف التسجيل والبث أولاً لتبديل الكاميرا');RC.facing=RC.facing==='environment'?'user':'environment';try{await rcCam()}catch(e){toast('⚠️ تعذّر تبديل الكاميرا')}};
 $('rcUndo').onclick=()=>{if(!RC.goals.length)return toast('لا توجد أهداف للتراجع عنها');const g=RC.goals.pop();RC.banner=null;if(RC.live&&RC.live.on)rcPub(true);toast('↩ أُلغي هدف '+(g.name||T[g.side==='h'?RC.h:RC.a]));rcUi()};
 function rcGoalSheet(sd){RC.gs=sd;RC.gT=Date.now();const t=sd==='h'?RC.h:RC.a,own=me.role==='admin'||t==me.teamId,ns=own?rcNames(t):[];
  RC.gMode=own?(ns.length?'pick':'empty'):'other';
@@ -7633,7 +7661,7 @@ async function rcSaveResult(go){
 $('rcSave').onclick=()=>rcSaveResult();$('rdSave').onclick=()=>rcSaveResult();
 function rcTeardown(){try{rcLiveStop(true)}catch(e){}RC.on=false;cancelAnimationFrame(RC.raf);clearInterval(RC.ui);clearInterval(RC.fb);clearTimeout(RC.segTm);
  try{RC.stream&&RC.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{RC.wl&&RC.wl.release()}catch(e){}
- $('recVid').srcObject=null;$('rec').hidden=true;$('rec').classList.remove('train');RC.train=false;RC.wv=null;$('recGoal').hidden=true;RC.parts=[];RC.clips=[];RC.clipReq={};RC.stream=null;try{$('rcClips').hidden=true}catch(e){}}
+ $('recVid').srcObject=null;try{const v0=$('recVid');v0.pause();v0.removeAttribute('src');v0.load();v0.muted=true;if(RC.fUrl)URL.revokeObjectURL(RC.fUrl);RC.fUrl=null;RC.file=null;$('rcVp').hidden=true}catch(e){}$('rec').hidden=true;$('rec').classList.remove('train');RC.train=false;RC.wv=null;$('recGoal').hidden=true;RC.parts=[];RC.clips=[];RC.clipReq={};RC.stream=null;try{$('rcClips').hidden=true}catch(e){}}
 $('rdClose').onclick=()=>{$('recDone').close();rcTeardown()};
 $('rcX').onclick=()=>{
  const step3=()=>{if(!RC.goals.length)return rcTeardown();rcConfirm('الخروج من وضع التصوير؟ (الأهداف غير المحفوظة ستُفقد، يمكنك حفظها بزر «حفظ النتيجة» أولاً)',rcTeardown)};
