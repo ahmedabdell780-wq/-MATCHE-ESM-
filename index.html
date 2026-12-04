@@ -4218,11 +4218,7 @@ async function onAuth(u){
  OLD.state({user:{role:me.role==='admin'?'admin':(isVis()?'visitor':'official'),teamId:me.teamId,name:me.name}});
  if(me.role==='admin'||!isVis())subs.push((me.role==='admin'?db.collection('rosters'):db.collection('rosters').where('teamId','==',me.teamId)).onSnapshot(s=>{
   s.docs.forEach(d=>{const r=d.data();RO[r.teamId]=RO[r.teamId]||{};RO[r.teamId][r.cat]=r.roster||[];RS[d.id]=JSON.stringify(r.roster||[])});
-   /* زرع قائمة لاعبي مولودية قوراية (U15) من ورقة المباراة، مرة واحدة، إن كانت قائمتهم فارغة */
-    try{if(me&&me.role==='admin'&&isSuper()&&!window.__mrgSeeded&&typeof shRosterSeed==='function'){const dd=s.docs.find(d=>d.id==='7_U15');
-     if(!dd||(((dd.data().roster||[]).length===0)&&!dd.data().seeded)){window.__mrgSeeded=true;const Ls=shRosterSeed(7,'U15');
-      if(Ls.length){RO[7]=RO[7]||{};RO[7].U15=[...Ls];RS['7_U15']=JSON.stringify(Ls);db.collection('rosters').doc('7_U15').set({teamId:7,cat:'U15',roster:Ls,seeded:true}).then(()=>toast('✅ أُضيف '+Ls.length+' لاعباً إلى مولودية قوراية (U15)')).catch(()=>{})}}}}catch(e){}
-    /* زرع قائمة اتحاد القليعة (الأكابر) في السحابة مرة واحدة إن لم تكن موجودة */
+   /* زرع قائمة اتحاد القليعة (الأكابر) في السحابة مرة واحدة إن لم تكن موجودة */
    try{if(me&&me.role==='admin'&&!window.__srSeeded&&!s.docs.some(d=>d.id==='5_SENIOR')){window.__srSeeded=true;const L=window.SENIOR_ROSTER_SEED[5].SENIOR;RO[5]=RO[5]||{};RO[5].SENIOR=[...L];RS['5_SENIOR']=JSON.stringify(L);db.collection('rosters').doc('5_SENIOR').set({teamId:5,cat:'SENIOR',roster:L}).catch(()=>{})}}catch(e){}
   }));
 if(!isEntry()&&(me.role==='admin'||!isVis())){listenLineups()}if(me.role==='admin'||!isVis()){listenPhotos();listenStaff()}if(!isEntry()){listenMsgs();listenCC();listenCT()}listenEdits();actLogin();
@@ -5777,7 +5773,7 @@ function admin(){
  }
 
  if(adminSec === 'tools'){
-   return navBar + `<h2>🏋️ حصة تدريبية مباشرة</h2><div class="card"><p class="hint" style="text-align:right;margin:0 0 8px">صوّر حصة تدريبية لأي فريق وأذعها مباشرة: شعار النادي يرفرف في جهة وشعار التطبيق في الجهة الأخرى.</p><button class="btn" id="trOpen" style="width:100%">🎥 بدء حصة تدريبية مباشرة</button></div><h2>📊 ملصق الترتيب المعتمد</h2><div class="card">${chips()}<select id="us" class="f">${Array.from({length:isSenior()?30:22},(_,i)=>`<option value="${i+1}" ${i+1===(up||lastRound())?'selected':''}>بعد الجولة ${i+1}</option>`).join('')}</select><label>🎯 تظليل فريق في الملصق (اختياري)</label><select id="hlT" class="f"><option value="">— بدون تظليل —</option>${Object.keys(T).map(i=>`<option value="${i}" ${String(HL.team)===i?'selected':''}>${esc(T[i])}</option>`).join('')}</select><div class="swatches">${HLC.map(c=>`<button type="button" class="sw" data-hc="${c}" style="background:${c}" aria-label="لون" aria-pressed="${HL.color===c}"></button>`).join('')}<input type="color" id="hlC" value="${HL.color}" aria-label="لون مخصص"></div><button class="btn" id="adminPoster" style="width:100%;margin-top:8px">إنشاء الملصق</button><button class="btn" id="adminVideo" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#156834,#1f9a4f);color:#fff">🎬 إنشاء فيديو الملصق</button>${isSenior()?'<button class="btn" id="adminSrVideo" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#0a2a4e,#1f86c8);color:#fff">🏛️ فيديو الأكابر الشامل (تصميم جديد)</button>':''}<button class=\"btn\" id=\"adminPv\" style=\"width:100%;margin-top:8px;background:linear-gradient(135deg,#7a1f3d,#c0392b);color:#fff\">🎙️ فيديو المقدّم (مباراة بمباراة · تحكم بالوقت)</button></div>${bkCard()}${rulesCard()}<h2>🧰 أدوات</h2><div class="card"><button class="btn" id="mig" style="width:100%;margin-bottom:8px">🔒 نقل التشكيلات القديمة إلى مساحة خاصة</button><button class="btn alt" id="seed" style="width:100%">استيراد نتائج الجولات 1-3 السابقة</button><button class="btn" id="seedS" style="width:100%;margin-top:8px">⚽ استيراد نتائج الأكابر (الجولات 1-7)</button><button class="btn" id="shImp" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#0f5132,#198754);color:#fff">📥 استيراد ورقة مباراة: U15 · الجولة 6 (الوفاق – مولودية قوراية)</button><label class="btn" for="shPdf" style="display:block;width:100%;box-sizing:border-box;margin-top:8px;text-align:center;cursor:pointer;background:linear-gradient(135deg,#7c2d12,#c2410c);color:#fff">📄 رفع ورقة مباراة PDF — قراءة واستيراد تلقائي</label><input type="file" id="shPdf" accept="application/pdf,.pdf" multiple style="display:none"></div>`;
+   return navBar + `<h2>🏋️ حصة تدريبية مباشرة</h2><div class="card"><p class="hint" style="text-align:right;margin:0 0 8px">صوّر حصة تدريبية لأي فريق وأذعها مباشرة: شعار النادي يرفرف في جهة وشعار التطبيق في الجهة الأخرى.</p><button class="btn" id="trOpen" style="width:100%">🎥 بدء حصة تدريبية مباشرة</button></div><h2>📊 ملصق الترتيب المعتمد</h2><div class="card">${chips()}<select id="us" class="f">${Array.from({length:isSenior()?30:22},(_,i)=>`<option value="${i+1}" ${i+1===(up||lastRound())?'selected':''}>بعد الجولة ${i+1}</option>`).join('')}</select><label>🎯 تظليل فريق في الملصق (اختياري)</label><select id="hlT" class="f"><option value="">— بدون تظليل —</option>${Object.keys(T).map(i=>`<option value="${i}" ${String(HL.team)===i?'selected':''}>${esc(T[i])}</option>`).join('')}</select><div class="swatches">${HLC.map(c=>`<button type="button" class="sw" data-hc="${c}" style="background:${c}" aria-label="لون" aria-pressed="${HL.color===c}"></button>`).join('')}<input type="color" id="hlC" value="${HL.color}" aria-label="لون مخصص"></div><button class="btn" id="adminPoster" style="width:100%;margin-top:8px">إنشاء الملصق</button><button class="btn" id="adminVideo" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#156834,#1f9a4f);color:#fff">🎬 إنشاء فيديو الملصق</button>${isSenior()?'<button class="btn" id="adminSrVideo" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#0a2a4e,#1f86c8);color:#fff">🏛️ فيديو الأكابر الشامل (تصميم جديد)</button>':''}<button class=\"btn\" id=\"adminPv\" style=\"width:100%;margin-top:8px;background:linear-gradient(135deg,#7a1f3d,#c0392b);color:#fff\">🎙️ فيديو المقدّم (مباراة بمباراة · تحكم بالوقت)</button></div>${bkCard()}${rulesCard()}<h2>🧰 أدوات</h2><div class="card"><button class="btn" id="mig" style="width:100%;margin-bottom:8px">🔒 نقل التشكيلات القديمة إلى مساحة خاصة</button><button class="btn alt" id="seed" style="width:100%">استيراد نتائج الجولات 1-3 السابقة</button><button class="btn" id="seedS" style="width:100%;margin-top:8px">⚽ استيراد نتائج الأكابر (الجولات 1-7)</button><label class="btn" for="shPdf" style="display:block;width:100%;box-sizing:border-box;margin-top:8px;text-align:center;cursor:pointer;background:linear-gradient(135deg,#7c2d12,#c2410c);color:#fff">📄 رفع ورقة مباراة PDF — قراءة واستيراد تلقائي</label><input type="file" id="shPdf" accept="application/pdf,.pdf" multiple style="display:none"></div>`;
  }
 
   if(adminSec === 'act'){
@@ -6365,10 +6361,9 @@ document.addEventListener('click',async e=>{
   if(asRec()&&_t&&_t.status==='pending'){try{await db.collection('users').doc(b.dataset.u).update({asstRec:{act:b.dataset.s==='approved'?'approve':'reject',by:me.uid,byName:me.name||'',at:Date.now()}});toast('📨 أُرسلت توصيتك للمشرف العام — هو من يقرّر')}catch(x){toast('⛔ تعذر الإرسال')}}
   else if(isAssist()&&!aperm('suspend')&&_t&&_t.status!=='pending')toast('⛔ التجميد وإعادة التفعيل للمشرف العام، أو بصلاحية يمنحك إياها');
   else try{await db.collection('users').doc(b.dataset.u).update(Object.assign({status:b.dataset.s},(aperm('approve')&&_t&&_t.asstRec)?{asstRec:null}:{}))}catch(x){toast('⛔ تعذر التنفيذ')}}
- else if(['seed','seedS','mig','shImp'].includes(b.id)&&!isSuper())toast('⛔ للمشرف العام فقط')
+ else if(['seed','seedS','mig'].includes(b.id)&&!isSuper())toast('⛔ للمشرف العام فقط')
  else if(b.id==='seed')importSeed()
   else if(b.id==='seedS')importSeedSenior()
-  else if(b.id==='shImp')importSheets()
  else if(b.id==='mig')migrateLineups()
  else if(b.id==='bkExp')bkExport()
  else if(b.id==='bkImp')$('bkFile').click()
@@ -6560,7 +6555,9 @@ OLD.onSave=async()=>{
    const id=k.replace('|','_')+'_'+t,j=JSON.stringify(lu[t]),L=lu[t]||{};
    const empty=!(L.starters&&L.starters.length)&&!(L.bench&&L.bench.length)&&!(L.subs&&L.subs.length);
    if(LSS[id]===j||(empty&&LSS[id]===undefined))continue;
-   try{await db.collection('lineups').doc(id).set({key:k,teamId:+t,home:+m[1],away:+m[2],data:lu[t]});LSS[id]=j;LU[k]=LU[k]||{};LU[k][t]=JSON.parse(j);pubSubs(k,t,lu[t])}catch(e){toast('⛔ رُفض حفظ التشكيلة: لا تملك الصلاحية')}
+   const clean=JSON.parse(j);/* بيانات نظيفة بلا undefined (Firestore يرفضها) */
+    LU[k]=LU[k]||{};LU[k][t]=JSON.parse(j);/* تحديث فوري في الذاكرة: يقرأ منه الملصق وإعادة الرسم حتى قبل وصول التأكيد من الخادم */
+    try{await db.collection('lineups').doc(id).set({key:k,teamId:+t,home:+m[1],away:+m[2],data:clean});LSS[id]=j;pubSubs(k,t,clean)}catch(e){console.error('save lineup',e);toast(e&&e.code==='permission-denied'?'⛔ رُفض حفظ التشكيلة: لا تملك الصلاحية (قواعد Firebase)':'⛔ تعذّر حفظ التشكيلة: '+((e&&(e.code||e.message))||'تحقق من الاتصال'))}
   }
   /* النتيجة والموعد: بدون التشكيلات */
   if(JSON.stringify(rest)===OLD.snap[k])continue;
@@ -6593,29 +6590,21 @@ async function put(k,h,a,data){
 }
 function setSt(k,st){const m=/^(?:[A-Z0-9]+\|)?\d+:(\d+)-(\d+)$/.exec(k);put(k,+m[1],+m[2],Object.assign({},S[k],{status:st,confirmedBy:me.role==='admin'?'admin':me.teamId}))}
 
-/* ===== أوراق المباريات الجاهزة للاستيراد (تُنقل كما هي من ورقة الاتحاد) ===== */
-window.SHEET_IMPORTS=[{
- id:'279725',cat:'U15',round:6,home:5,away:7,date:'2026-11-21',time:'12:00',ref:'BENKHOUCHA Bilal',sh:4,sa:2,
- report:'جرت المقابلة بحضور الطبيب بوبكر سيدعلي',
- goals:{h:[['RIAD ANIS',26,1],['RIAD ANIS',38],['YAHIAOUI MAHDI',50],['BELAIDI DJELLOUL- CHEMS- EDDINE',55]],a:[['KHADRI OKBA',20],['ACHOURI ABDERRAHIM',40,1]]},
- teams:{
-  5:{starters:[[1,'MESKI ABDELHAK','26W42J1797','g'],[2,'AMROUCHE MOHAMED','26W42J1764'],[3,'YAMNAINE KAIS ABDELMOUIN','26W42J1804'],[4,'BELAIDI ABDELHAFED','26W42J1786'],[5,'RIAD ZAKARIA','26W42J1766'],[7,'ABIDAT MOHAMED AKRAM','26W42J1761'],[9,'RIAD ANIS','26W42J1767'],[10,'YAHIAOUI MAHDI','26W42J1768'],[12,'MOUSSAOUI YAHIA','26W42J1798'],[15,'SLIMANI LOUAY ABDEL MOUNAIM','26W42J1801'],[22,'AMOURA MOHAMED-DHAYA-EDDINE','26W42J1762','c']],
-     bench:[[6,'HAMMOUNI WAIL','26W42J1765'],[8,'HASSAINE IYAD','26W42J1788'],[11,'BELAIDI DJELLOUL- CHEMS- EDDINE','26W42J1805'],[14,'SEDDAOUI FARES','26W42J1789'],[16,'ZIBOUCHE AHMED SOHAIB','26W42J1799','g'],[17,'BENHADDOUCHE HICHAM','26W42J2059'],[18,'ABDELLAOUI BADREDDINE','26W42J1760'],[19,'CHAMI MOHAMMED DHIA EDDINE','26W42J1787'],[23,'ZIBOUCHE YACINE','26W42J1803']],
-     subs:[['HT','SEDDAOUI FARES','BELAIDI ABDELHAFED'],['HT','BENHADDOUCHE HICHAM','HASSAINE IYAD'],[44,'ABDELLAOUI BADREDDINE','MOUSSAOUI YAHIA'],[58,'CHAMI MOHAMMED DHIA EDDINE','RIAD ANIS']],
-     staff:[['CHERFAOUI ZAKI','26W42E0071','coach','مدرب رئيسي']]},
-  7:{addRoster:1,
-     starters:[[1,'MOSTEFAOUI ABDELGHANI','26W42J1825','g'],[2,'OULD BOUAMAMA IMAD EDDINE','26W42J1546'],[3,'BENKHALED SOHEYB','26W42J1539'],[4,'BOUHADDI MOHAMED REDHA','26W42J2178'],[5,'MAMOU MOUHSSIN','26W42J1548'],[6,'KHOUAS ILIES','26W42J1549'],[7,'ACHOURI ABDERRAHIM','26W42J1535','c'],[8,'DJELLILAHINE FAROUK','26W42J1534'],[9,'KHADRI OKBA','26W42J1541'],[10,'KHIAT ALA EDDINE','26W42J1540'],[11,'IKHADRIOUENE NADJIB','26W42J1547']],
-     bench:[[12,'BOUDEBZA HOUSSAM','26W42J1553'],[13,'FODIL CHERIF MOHAMED SABRI','26W42J2179'],[14,'KHERZANE HAITHEM','26W42J1542'],[15,'MAMOU IHSSEN','26W42J1545'],[16,'DJELLALI MOHAMED ABDELMOUINE','26W42J1554'],[17,'IHALOUINE OUAHID','26W42J1538'],[18,'KHADRI MEHDI','26W42J1543'],[19,'OULD MAMMAR OUSSAMA','26W42J1550'],[20,'DJELLILAHINE ABDELHAMID','26W42J2106']],
-     subs:[['HT','BOUDEBZA HOUSSAM','BENKHALED SOHEYB'],['HT','KHERZANE HAITHEM','KHOUAS ILIES'],['HT','MAMOU IHSSEN','OULD BOUAMAMA IMAD EDDINE'],[48,'DJELLALI MOHAMED ABDELMOUINE','KHADRI OKBA'],[48,'KHADRI MEHDI','DJELLILAHINE FAROUK']],
-     staff:[['MERROUCHE DJAMEL EDDINE','26W42E0057','coach','مدرب رئيسي'],['SAADI SAMI','26W42D0040','admin','مسؤول الفئات الشبانية']]}
- }
-}];
+/* قاموس أسماء معرّبة مؤكَّدة (يُستعمل قبل أي تعريب آلي) */
 const SH_AR={"MESKI ABDELHAK": "مسكي عبد الحق", "AMROUCHE MOHAMED": "عمروش محمد", "YAMNAINE KAIS ABDELMOUIN": "يمناين قيس عبد المعين", "BELAIDI ABDELHAFED": "بلعيدي عبد الحفيظ", "RIAD ZAKARIA": "رياض زكرياء", "ABIDAT MOHAMED AKRAM": "عبيدات محمد أكرم", "RIAD ANIS": "رياض أنيس", "YAHIAOUI MAHDI": "يحياوي مهدي", "MOUSSAOUI YAHIA": "موساوي يحيى", "SLIMANI LOUAY ABDEL MOUNAIM": "سليماني لؤي عبد المنعم", "AMOURA MOHAMED-DHAYA-EDDINE": "عمورة محمد ضياء الدين", "HAMMOUNI WAIL": "حموني وائل", "HASSAINE IYAD": "حساين إياد", "BELAIDI DJELLOUL- CHEMS- EDDINE": "بلعيدي جلول شمس الدين", "SEDDAOUI FARES": "سداوي فارس", "ZIBOUCHE AHMED SOHAIB": "زيبوش أحمد صهيب", "BENHADDOUCHE HICHAM": "بن حدوش هشام", "ABDELLAOUI BADREDDINE": "عبد اللاوي بدر الدين", "CHAMI MOHAMMED DHIA EDDINE": "شامي محمد ضياء الدين", "ZIBOUCHE YACINE": "زيبوش ياسين", "MOSTEFAOUI ABDELGHANI": "مصطفاوي عبد الغني", "OULD BOUAMAMA IMAD EDDINE": "ولد بوعمامة عماد الدين", "BENKHALED SOHEYB": "بن خالد صهيب", "BOUHADDI MOHAMED REDHA": "بوحدي محمد رضا", "MAMOU MOUHSSIN": "مامو محسن", "KHOUAS ILIES": "خواص إلياس", "ACHOURI ABDERRAHIM": "عاشوري عبد الرحيم", "DJELLILAHINE FAROUK": "جليلاحين فاروق", "KHADRI OKBA": "خضري عقبة", "KHIAT ALA EDDINE": "خياط علاء الدين", "IKHADRIOUENE NADJIB": "إخضريوان نجيب", "BOUDEBZA HOUSSAM": "بودبزة حسام", "FODIL CHERIF MOHAMED SABRI": "فضيل شريف محمد صبري", "KHERZANE HAITHEM": "خرزان هيثم", "MAMOU IHSSEN": "مامو إحسان", "DJELLALI MOHAMED ABDELMOUINE": "جلالي محمد عبد المعين", "IHALOUINE OUAHID": "إحالوين وحيد", "KHADRI MEHDI": "خضري مهدي", "OULD MAMMAR OUSSAMA": "ولد معمر أسامة", "DJELLILAHINE ABDELHAMID": "جليلاحين عبد الحميد", "CHERFAOUI ZAKI": "شرفاوي زكي", "MERROUCHE DJAMEL EDDINE": "مروش جمال الدين", "SAADI SAMI": "سعدي سامي", "BENKHOUCHA Bilal": "بن خوشة بلال"};
 const shCanon=s=>nrm(s).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean).sort().join(' ');
 /* ===== قراءة أوراق المباريات (PDF) تلقائياً: النواة (تحليل النص، التعريب، التحقق) ===== */
-const SH_CODES=Object.assign({ESM:5,MRG:7},(()=>{try{return JSON.parse(localStorage.getItem('shCodes')||'{}')}catch(e){return{}}})());
+/* جداول الفئات: الأكابر (15 فريقاً) غير الشبانية (U15/U17/U20) */
+const shFam=c=>c==='SENIOR'?'S':'Y';
+const shTeams=c=>(c==='SENIOR'?window.T_SENIOR:window.T_YOUTH)||{};
+function shCatNorm(c){const u=String(c||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();return(u==='S'||/^SEN/.test(u)||u.includes('SENIOR'))?'SENIOR':u}
+function shTeamOpts(cat,r,TN){const Y=cat==='SENIOR'?window.R_SENIOR:window.R_YOUTH,NR=cat==='SENIOR'?15:11,row=Y&&r?Y[(r-1)%NR]:null,inR=new Set();if(row)row[1].forEach(p=>{inR.add(+p[0]);inR.add(+p[1])});
+ const o=id=>`<option value="${id}">${esc(TN[id])}</option>`,ids=Object.keys(TN).map(Number),a=ids.filter(i=>inR.has(i)),b=ids.filter(i=>!inR.has(i));
+ return a.length&&b.length?`<optgroup label="فرق الجولة ${r}">${a.map(o).join('')}</optgroup><optgroup label="بقية الفرق (مستريحة هذه الجولة)">${b.map(o).join('')}</optgroup>`:ids.map(o).join('')}
+const SH_CODES=Object.assign({'Y:ESM':5,'Y:MRG':7},(()=>{try{const o=JSON.parse(localStorage.getItem('shCodes')||'{}'),r={};for(const k in o)r['Y:'+k]=o[k];return r}catch(e){return{}}})(),(()=>{try{return JSON.parse(localStorage.getItem('shCodes2')||'{}')}catch(e){return{}}})());
 const SH_TOK={MESKI:'مسكي',AMROUCHE:'عمروش',YAMNAINE:'يمناين',BELAIDI:'بلعيدي',ABIDAT:'عبيدات',MOUSSAOUI:'موساوي',SLIMANI:'سليماني',AMOURA:'عمورة',HAMMOUNI:'حموني',HASSAINE:'حساين',SEDDAOUI:'سداوي',ZIBOUCHE:'زيبوش',BENHADDOUCHE:'بن حدوش',ABDELLAOUI:'عبد اللاوي',CHAMI:'شامي',MOSTEFAOUI:'مصطفاوي',BOUAMAMA:'بوعمامة',BENKHALED:'بن خالد',BOUHADDI:'بوحدي',MAMOU:'مامو',MOUHSSIN:'محسن',KHOUAS:'خواص',ACHOURI:'عاشوري',DJELLILAHINE:'جليلاحين',KHADRI:'خضري',KHIAT:'خياط',IKHADRIOUENE:'إخضريوان',BOUDEBZA:'بودبزة',FODIL:'فضيل',CHERIF:'شريف',SABRI:'صبري',KHERZANE:'خرزان',IHSSEN:'إحسان',DJELLALI:'جلالي',IHALOUINE:'إحالوين',OUAHID:'وحيد',MAMMAR:'معمر',CHERFAOUI:'شرفاوي',MERROUCHE:'مروش',SAADI:'سعدي',YAHIAOUI:'يحياوي',BENKHOUCHA:'بن خوشة',ABDELHAK:'عبد الحق',
 MOHAMED:'محمد',MOHAMMED:'محمد',MOHAMAD:'محمد',MOUHAMED:'محمد',MOHAMMAD:'محمد',AHMED:'أحمد',AHMAD:'أحمد',ALI:'علي',OMAR:'عمر',OTHMANE:'عثمان',OSMAN:'عثمان',YOUCEF:'يوسف',YOUSSEF:'يوسف',YOUSEF:'يوسف',YACINE:'ياسين',YASSINE:'ياسين',ISLAM:'إسلام',ANIS:'أنيس',AMINE:'أمين',ZAKARIA:'زكرياء',ZAKARIYA:'زكرياء',ZAKI:'زكي',KARIM:'كريم',RACHID:'رشيد',SAMIR:'سمير',SAMI:'سامي',WAIL:'وائل',FARES:'فارس',FAROUK:'فاروق',OKBA:'عقبة',HICHAM:'هشام',HOUSSAM:'حسام',HAITHEM:'هيثم',HAYTHEM:'هيثم',ILIES:'إلياس',ILYES:'إلياس',ELIAS:'إلياس',IYAD:'إياد',NADJIB:'نجيب',NADJIM:'نجيم',MEHDI:'مهدي',MAHDI:'مهدي',OUSSAMA:'أسامة',OSSAMA:'أسامة',REDHA:'رضا',RIDHA:'رضا',SOHEYB:'صهيب',SOHAIB:'صهيب',SOUHAIB:'صهيب',AKRAM:'أكرم',LOUAY:'لؤي',KAIS:'قيس',KAYS:'قيس',DHIA:'ضياء',DHAYA:'ضياء',CHEMS:'شمس',DJELLOUL:'جلول',HASSAN:'حسن',HASSEN:'حسن',HOCINE:'حسين',HOUSSEIN:'حسين',IBRAHIM:'إبراهيم',ISMAIL:'إسماعيل',ISSAM:'عصام',HAMZA:'حمزة',BILAL:'بلال',RAYAN:'ريان',RAYANE:'ريان',RIAD:'رياض',AYMEN:'أيمن',AYMAN:'أيمن',ADEM:'آدم',ADAM:'آدم',NADIR:'نذير',NASSIM:'نسيم',NOUR:'نور',SALIM:'سليم',SALAH:'صلاح',TAREK:'طارق',YAHIA:'يحيى',YOUNES:'يونس',YOUNESS:'يونس',WALID:'وليد',WASSIM:'وسيم',ADLENE:'عدلان',DJAMEL:'جمال',BADR:'بدر',SEIF:'سيف',SAIF:'سيف',SIDALI:'سيد علي',TAHAR:'الطاهر',MOURAD:'مراد',MOUSSA:'موسى',MALIK:'مالك',NABIL:'نبيل',FAYCAL:'فيصل',FAYSAL:'فيصل',FOUAD:'فؤاد',HAKIM:'حكيم',HAMID:'حميد',HAMZA:'حمزة',KHALED:'خالد',KHALIL:'خليل',LAKHDAR:'لخضر',LOTFI:'لطفي',MAHMOUD:'محمود',MANSOUR:'منصور',MOSTAFA:'مصطفى',MUSTAPHA:'مصطفى',NACER:'ناصر',NOURDINE:'نور الدين',RABAH:'رابح',RAMZI:'رمزي',RIDA:'رضا',SAID:'سعيد',SALAHEDDINE:'صلاح الدين',SOFIANE:'سفيان',SOUFIANE:'سفيان',TOUFIK:'توفيق',YAZID:'يزيد',YOUB:'أيوب',AYOUB:'أيوب',ZINEDDINE:'زين الدين',IMAD:'عماد',ILHEM:'إلهام',HOUDA:'هدى',BEN:'بن',BENT:'بنت',OULD:'ولد',BOU:'بو',DJEMAA:'جمعة',MABROUK:'مبروك',BRAHIM:'إبراهيم',BACHIR:'بشير',AISSA:'عيسى',AISSAM:'عيسام',IDIR:'إدير',LYES:'إلياس',MASSINISSA:'ماسينيسا',MOUNIR:'منير',AMIR:'أمير',AMIRA:'أميرة',SIDAHMED:'سيد أحمد',BENALI:'بن علي',BENAMAR:'بن عمار'};
+Object.assign(SH_TOK,{"BELDJILALI": "بلجيلالي", "BELDJOUHRA": "بلجوهرة", "BENSAIDANI": "بن سعيداني", "DJEDDOUR": "جدّور", "DJEDOUR": "جدّور", "DJEDDOR": "جدّور", "HADDOUCH": "حدوش", "DAHEL": "داهل", "SEBBANE": "صبان", "ACHOUDA": "عشودة", "AMMARI": "عماري", "GHANEM": "غانم", "LAARAB": "لعرب", "LAAREB": "لعرب", "MOKHTARI": "مختاري", "MESSILTI": "مسيلتي", "BESKRI": "بسكري", "BEHILI": "بهيلي", "BOUZIANE": "بوزيان", "DAOUD": "داود", "ATTAF": "عطاف", "AOUAIDJIA": "عوايجية", "LENTRI": "لنتري", "DAHILI": "دهيلي", "BOUKHARI": "بوخاري", "BOUCHAREB": "بوشارب", "BENYOUCEF": "بن يوسف", "BENSALEM": "بن سالم", "BENAMARA": "بن عمارة", "HAMDI": "حمدي", "HAMDANE": "حمدان", "KHELIFA": "خليفة", "LARBI": "العربي", "MEZIANE": "مزيان", "MEZIANI": "مزياني", "OUALI": "والي", "SAIDI": "سعيدي", "SALHI": "صالحي", "SELMANE": "سلمان", "TALEB": "طالب", "TOUATI": "التواتي", "ZERROUKI": "زروقي", "ZIANI": "زياني", "BELKACEM": "بلقاسم", "BELHADJ": "بلحاج", "BELKHIR": "بلخير", "BOUZID": "بوزيد", "BOUALEM": "بوعلام", "BOUMEDIENE": "بومدين", "BOUMEDIEN": "بومدين", "DEBBAH": "دباح", "FELLAH": "فلاح", "GUERFI": "قرفي", "HADJ": "الحاج", "HAMEL": "حامل", "HAMMADI": "حمادي", "KACI": "قاسي", "KADRI": "قدري", "KERROUCHE": "كروش", "KHELLAF": "خلاف", "LAMRI": "لعمري", "MADANI": "مدني", "MAHFOUD": "محفوظ", "MEDJAHED": "مجاهد", "MERAH": "مراح", "MESSAOUDI": "مسعودي", "NASRI": "نصري", "RAHMANI": "رحماني", "REMILI": "رميلي", "SAHRAOUI": "صحراوي", "SEDDIKI": "صديقي", "TAHRI": "طاهري", "YOUSFI": "يوسفي", "ISHAK": "إسحاق", "YOUSRI": "يسري", "MAROUANE": "مروان", "MARWANE": "مروان", "ANOUAR": "أنور", "ANWAR": "أنور", "RAFIK": "رفيق", "TAYEB": "الطيب", "ZIAD": "زياد", "ZOHEIR": "زهير", "DJAOUAD": "جواد", "DJALAL": "جلال", "FATEH": "فاتح", "FATIH": "فاتح", "HAMOUDA": "حمودة", "HOUARI": "هواري", "IDRIS": "إدريس", "KAMEL": "كامل", "LAID": "العيد", "MIMOUN": "ميمون", "NAIM": "نعيم", "OUALID": "وليد", "RIYAD": "رياض", "SAADEDDINE": "سعد الدين", "SEIFEDDINE": "سيف الدين", "SOUFYANE": "سفيان", "YAHYA": "يحيى", "HADJER": "هاجر", "HOUSSEM": "حسام", "HOUCEM": "حسام", "HOUCINE": "حسين", "SOHAIEB": "صهيب", "SOUHEIB": "صهيب", "SOUHAYB": "صهيب", "ABDOU": "عبدو", "ABBES": "عباس", "ABDERAOUF": "عبد الرؤوف", "ABDELBASSET": "عبد الباسط", "ABDELMALEK": "عبد المالك", "ABDELALI": "عبد العالي", "ABDELAALI": "عبد العالي", "ABDELWAHAB": "عبد الوهاب", "ABDELDJALIL": "عبد الجليل", "ABDERRAZAK": "عبد الرزاق", "ABDENOUR": "عبد النور", "ABDESSAMED": "عبد الصمد", "ABDELKRIM": "عبد الكريم", "ABDELLAH": "عبد الله", "ABDALLAH": "عبد الله", "HAROUN": "هارون", "AMER": "عامر", "AMIR": "أمير", "GHAYTH": "غيث", "GHEITH": "غيث", "CHAIB": "شيب", "SAMY": "سامي", "ADAME": "آدم", "ANES": "أنس", "ANAS": "أنس", "WISSEM": "وسيم", "OUSSEM": "وسيم", "DHIAEDDINE": "ضياء الدين", "ISMAIL": "إسماعيل", "YOUCEF": "يوسف", "LAKHDAR": "لخضر", "NADHIR": "نذير", "BASSEL": "باسل", "BASEL": "باسل", "RAFIQ": "رفيق", "MAHDI": "مهدي", "ALAEDDINE": "علاء الدين", "ALA": "علاء", "HADDAD": "حداد", "ZOUAOUI": "زواوي", "BOUKRI": "بوكري", "BENALIA": "بن عالية", "BENDAHMANE": "بن دحمان", "BENDJEDDOU": "بن جدو", "BENMOHAMED": "بن محمد", "BENCHEIKH": "بن الشيخ", "BENABDALLAH": "بن عبد الله", "BENSLIMANE": "بن سليمان", "BENDRIS": "بن ادريس", "CHEIKH": "الشيخ", "OUDJIDA": "وجيدة", "OUARET": "وارت"});
 const SH_DIV={HAK:'الحق',HAFED:'الحفيظ',HAFID:'الحفيظ',HAMID:'الحميد',KADER:'القادر',KADIR:'القادر',RAHMANE:'الرحمن',RAHMAN:'الرحمن',RAHIM:'الرحيم',MOUIN:'المعين',MOUNAIM:'المنعم',MOUNIM:'المنعم',GHANI:'الغني',LATIF:'اللطيف',KARIM:'الكريم',NACER:'الناصر',NASSER:'الناصر',SALAM:'السلام',AZIZ:'العزيز',WAHAB:'الوهاب',MALEK:'المالك',BASSET:'الباسط',BAKI:'الباقي',JALIL:'الجليل',DJALIL:'الجليل',MADJID:'المجيد',MAJID:'المجيد',MOUMEN:'المؤمن',MOUMENE:'المؤمن',RAOUF:'الرؤوف',ALLAH:'الله',LAH:'الله',FETTAH:'الفتاح',HADI:'الهادي',SAMAD:'الصمد',SAMED:'الصمد',HALIM:'الحليم',HAKIM:'الحكيم',WAHID:'الواحد',DJABBAR:'الجبار',RAZAK:'الرزاق',RAZZAK:'الرزاق',SATTAR:'الستار',SAMIE:'السميع',BASSIR:'البصير',MOUTALEB:'المطلب',NOUR:'النور',SADEK:'الصادق',WADOUD:'الودود',GHAFOUR:'الغفور',FATAH:'الفتاح',BARI:'الباري',MOUHSSIN:'المحسن',MOHSSEN:'المحسن'};
 const SH_PH={kh:'خ',gh:'غ',dj:'ج',ch:'ش',sh:'ش',th:'ث',ou:'و',ai:'اي',ay:'اي',ei:'ي',ee:'ي',ss:'س',tt:'ت',dd:'د',ll:'ل',mm:'م',nn:'ن',rr:'ر',bb:'ب',ff:'ف',zz:'ز',ck:'ك',qu:'ك'};
 const SH_PH1={a:'ا',e:'',i:'ي',o:'و',u:'و',y:'ي',b:'ب',c:'ك',d:'د',f:'ف',g:'غ',h:'ه',j:'ج',k:'ك',l:'ل',m:'م',n:'ن',p:'ب',q:'ق',r:'ر',s:'س',t:'ت',v:'ف',w:'و',x:'كس',z:'ز'};
@@ -6641,6 +6630,17 @@ function shSim(a,b){const A=shCanon(a).split(' ').filter(Boolean),B=shCanon(b).s
 function shBest(list,nm){let b=null,s1=0,s2=0;for(const e of list){const v=shSim(nm,e);if(v>s1){s2=s1;s1=v;b=e}else if(v>s2)s2=v}return(b&&s1>=0.78&&s1-s2>=0.04)?b:null}
 
 /* ---------- 1) من عناصر النص إلى أسطر ومقاطع ---------- */
+
+/* مطابقة اسم لاتيني مع قائمة أسماء عربية مسجّلة، تتجاهل اختلاف الكتابة والحركات (هيكل الحروف الصامتة) */
+const SH_AS={'ا':'','أ':'','إ':'','آ':'','ء':'','ؤ':'','ئ':'','ى':'','و':'','ي':'','ع':'','ة':'h','ه':'h','ح':'h','ب':'b','ت':'t','ط':'t','د':'t','ض':'t','ث':'s','س':'s','ص':'s','ز':'s','ظ':'s','ذ':'s','ج':'j','خ':'x','غ':'x','ك':'k','ق':'k','ل':'l','م':'m','ن':'n','ر':'r','ف':'f','ش':'c'};
+function shSkelAr(s){return[...String(s).replace(/[\u064B-\u065F\u0670\u0640\s]/g,'')].map(c=>SH_AS[c]===undefined?'':SH_AS[c]).join('')}
+function shSkelLat(s){const t=String(s).toLowerCase().replace(/[^a-z]/g,''),D={kh:'x',gh:'x',dj:'j',ch:'c',sh:'c',th:'s',dh:'t',ph:'f'},M={b:'b',d:'t',f:'f',g:'k',h:'h',j:'j',k:'k',l:'l',m:'m',n:'n',p:'b',q:'k',r:'r',s:'s',t:'t',v:'f',x:'ks',z:'s'};let o='',i=0;while(i<t.length){const d=t.substr(i,2);if(D[d]){o+=D[d];i+=2;continue}const c=t[i];o+=c==='c'?('ei'.includes(t[i+1]||'')?'s':'k'):(M[c]||'');i++}return o}
+function shLevSim(a,b){if(!a||!b)return 0;return 1-shLev(a,b)/Math.max(a.length,b.length)}
+function shMatch(list,lat,ar){
+ const c=shCanon(ar),ex=list.find(e=>shCanon(e)===c);if(ex)return ex;
+ const sl=shSkelLat(lat);let best=null,s1=0,s2=0;
+ for(const e of list){const v=Math.max(shLevSim(sl,shSkelAr(e)),shSim(ar,e));if(v>s1){s2=s1;s1=v;best=e}else if(v>s2)s2=v}
+ return(best&&s1>=0.82&&s1-s2>=0.06)?best:null}
 function shSegs(items){const out=[];items.slice().sort((a,b)=>a.x-b.x).forEach(it=>{const t=it.str;if(!t||!t.trim())return;const l=out[out.length-1];if(l&&it.x-l.x2<8){l.str+=(it.x-l.x2>1.2?' ':'')+t;l.x2=Math.max(l.x2,it.x2)}else out.push({str:t,x:it.x,x2:it.x2})});return out.map(o=>({str:o.str.normalize('NFKC').replace(/[\u202a-\u202e\u200e\u200f]/g,'').replace(/\s+/g,' ').trim(),x:o.x,x2:o.x2})).filter(o=>o.str)}
 function shLines(page){const its=page.items.filter(i=>i.str&&i.str.trim()).sort((a,b)=>a.y-b.y||a.x-b.x),rows=[];its.forEach(it=>{const r=rows[rows.length-1];if(r&&Math.abs(it.y-r.y)<=3.2)r.items.push(it);else rows.push({y:it.y,items:[it]})});const mid=page.width/2;return rows.map(r=>{const segs=shSegs(r.items);return{y:r.y,segs,L:segs.filter(s=>(s.x+s.x2)/2<mid),R:segs.filter(s=>(s.x+s.x2)/2>=mid),text:segs.map(s=>s.str).join(' ')}}).filter(l=>l.segs.length)}
 const SH_LIC=/^\d{2}[A-Z]\d{2}[A-Z]\d{3,6}$/i,SH_MIN=/^(\d{1,3})(?:\s*\+\s*\d+)?\s*['’′´`]$/,SH_HT=/mi-?\s?temps/i;
@@ -6666,7 +6666,7 @@ function shParse(pages){
  lines.forEach(l=>{const h=HD.find(x=>x[1].test(nz(l.text)));if(h){st=h[0];return}if(!st){head.push(l);return}if(/^\d+\s*\/\s*\d+$/.test(l.text))return;if(/licence/i.test(l.text)&&/nom/i.test(l.text)&&!SH_LIC.test(l.text.split(' ')[0]))return;bins[st].push(l)});
  if(!bins.tit.length)throw new Error('هذا الملف ليس ورقة مباراة بصيغة الاتحاد (لم أجد قسم «Titulaires»)');
  const ht=head.map(l=>l.text).join('\n'),R={warn};
- R.cat=((/Cat[eé]gorie\s*:\s*([A-Za-z0-9]+)/i.exec(ht)||/Comp[eé]tition\s*:\s*([A-Za-z0-9]+)/i.exec(ht)||[])[1]||'').toUpperCase();
+ R.cat=((/Cat[eé]gorie\s*:\s*([A-Za-z0-9]+)/i.exec(ht)||/Comp[eé]tition\s*:\s*([A-Za-z0-9]+)/i.exec(ht)||[])[1]||'').toUpperCase();R.catRaw=R.cat;R.cat=shCatNorm(R.cat);if(!['U15','U17','U20','SENIOR'].includes(R.cat))warn.push('الفئة «'+(R.catRaw||'؟')+'» غير معروفة — عوملت كفئة شبانية، تحقق منها');
  let m=/(\d+)\s*(?:[eèé]me|[eèé]re|er|e)?\s*journ[eé]e/i.exec(ht)||/Tour\s*:\s*(\d+)/i.exec(ht);R.round=m?+m[1]:0;
  m=/(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}:\d{2}))?/.exec(ht);if(m){R.date=m[1]+'-'+m[2]+'-'+m[3];R.time=m[4]||''}else{m=/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2}:\d{2}))?/.exec(ht);if(m){R.date=m[3]+'-'+m[2]+'-'+m[1];R.time=m[4]||''}else R.date=''}
  m=/Coup d['’]envoi\s*(\d{1,2}:\d{2})/i.exec(ht);if(m)R.time=m[1];R.time=R.time||'';
@@ -6698,19 +6698,19 @@ function shParse(pages){
  return R}
 
 /* ---------- 3) ربط الفريقين بالجدول وتجميع الصيغة النهائية ---------- */
-function shFixture(r,t){const Y=window.R_YOUTH;if(!Y||!r)return null;const row=Y[(r-1)%11];if(!row)return null;const p=row[1].map(x=>r>11?[x[1],x[0]]:[x[0],x[1]]).find(x=>x[0]==t||x[1]==t);return p||null}
-function shTeamId(code){if(!code)return null;const u=String(code).toUpperCase().trim();if(SH_CODES[u])return SH_CODES[u];const T=window.T_YOUTH||{};let b=null,bs=0;for(const id in T){const v=shSim(code,T[id]);if(v>bs){bs=v;b=+id}}return bs>=0.8?b:null}
+function shFixture(r,t,cat){const sn=cat==='SENIOR',Y=sn?window.R_SENIOR:window.R_YOUTH,NR=sn?15:11;if(!Y||!r)return null;const row=Y[(r-1)%NR];if(!row)return null;const p=row[1].map(x=>r>NR?[x[1],x[0]]:[x[0],x[1]]).find(x=>x[0]==t||x[1]==t);return p||null}
+function shTeamId(code,cat){if(!code)return null;const u=String(code).toUpperCase().trim(),k=shFam(cat)+':'+u;if(SH_CODES[k])return SH_CODES[k];const T=shTeams(cat);let b=null,bs=0;for(const id in T){const v=shSim(code,T[id]);if(v>bs){bs=v;b=+id}}return bs>=0.8?b:null}
 function shFinalize(R,over){
- const warn=R.warn.slice(),ids={h:(over&&over.h)||shTeamId(R.codes.h),a:(over&&over.a)||shTeamId(R.codes.a)};
- if(!ids.h&&ids.a){const f=shFixture(R.round,ids.a);if(f){ids.h=f[0]==ids.a?f[1]:f[0]}}
- if(!ids.a&&ids.h){const f=shFixture(R.round,ids.h);if(f){ids.a=f[0]==ids.h?f[1]:f[0]}}
+ const warn=R.warn.slice(),ids={h:(over&&over.h)||shTeamId(R.codes.h,R.cat),a:(over&&over.a)||shTeamId(R.codes.a,R.cat)};
+ if(!ids.h&&ids.a){const f=shFixture(R.round,ids.a,R.cat);if(f){ids.h=f[0]==ids.a?f[1]:f[0]}}
+ if(!ids.a&&ids.h){const f=shFixture(R.round,ids.h,R.cat);if(f){ids.a=f[0]==ids.h?f[1]:f[0]}}
  const out=Object.assign({},R,{warn,ids,needCodes:!(ids.h&&ids.a)});
  if(out.needCodes)return out;
  let sh=R.sh,sa=R.sa,Ls=R.sides.L,Rs=R.sides.R,h=ids.h,a=ids.a;
- const fx=shFixture(R.round,h);
+ const fx=shFixture(R.round,h,R.cat);
  if(!fx||!(fx.includes(+h)&&fx.includes(+a)))warn.push('هذه المواجهة ليست في جدول الجولة '+R.round+' حسب التطبيق — تحقق من رقم الجولة');
  else if(fx[0]!=h){warn.push('الجدول يجعل المضيف الفريق الثاني — بدّلتُ الجهتين ليطابق الجدول');[h,a]=[a,h];[sh,sa]=[sa,sh];[Ls,Rs]=[Rs,Ls]}
- const T0=(S0,t)=>({starters:S0.starters,bench:S0.bench,subs:S0.subs.map(u=>[u[0],u[1],u[2],u[3],u[4]]),staff:S0.staff.map(s=>[s[0],s[1],s[2],s[3]]),addRoster:t!=5});
+ const T0=(S0,t)=>({starters:S0.starters,bench:S0.bench,subs:S0.subs.map(u=>[u[0],u[1],u[2],u[3],u[4]]),staff:S0.staff.map(s=>[s[0],s[1],s[2],s[3]]),addRoster:(t!=5&&(h==5||a==5))});
  /* تصحيح اتجاه التبديل إن كان الداخل ليس في البدلاء */
  [Ls,Rs].forEach(S0=>S0.subs.forEach(u=>{const bn=new Set(S0.bench.map(p=>shCanon(p[1]))),sn=new Set(S0.starters.map(p=>shCanon(p[1])));if(!bn.has(shCanon(u[1]))&&bn.has(shCanon(u[2]))&&sn.has(shCanon(u[1]))){[u[1],u[2]]=[u[2],u[1]];[u[3],u[4]]=[u[4],u[3]]}}));
  const cards={yh:Ls.cards.y,rh:Ls.cards.r,ya:Rs.cards.y,ra:Rs.cards.r};
@@ -6720,7 +6720,7 @@ function shFinalize(R,over){
  out.warn=warn.concat(shAnalyze(out));return out}
 
 /* ---------- 4) تحليل منطقي للبيانات (تناقضات الورقة) ---------- */
-function shAnalyze(X){const w=[],AR=n=>(shTranslit(n).ar),TN=window.T_YOUTH||{};
+function shAnalyze(X){const w=[],AR=n=>(shTranslit(n).ar),TN=shTeams(X.cat);
  [['h',X.home],['a',X.away]].forEach(([sd,t])=>{const T0=X.teams[t],tn=TN[t]||('فريق '+t),all=T0.starters.concat(T0.bench),has=n=>all.some(p=>shCanon(p[1])===shCanon(n));
   if(T0.starters.length!==11)w.push(tn+': عدد الأساسيين '+T0.starters.length+' (المفروض 11)');
   if(!T0.starters.some(p=>/g/.test(p[3])))w.push(tn+': لا حارس مرمى بين الأساسيين');
@@ -6753,31 +6753,37 @@ async function shHandleFiles(files){
  for(const f of fs){try{const R=await shReadPdf(f);shPend.push({file:f.name,R,over:{},X:shFinalize(R)})}catch(e){console.error('shRead',e);shPend.push({file:f.name,err:e.message||String(e)})}}
  shReview()}
 /* أسماء تحتاج مراجعة: لا هي في القاموس ولا في قائمة النادي */
+function shRoNames(X,t){return((RO[t]||{})[X.cat]||[]).map(e=>typeof e==='string'?e:(e&&e.name)||'').filter(Boolean)}
 function shNameCheck(X){
- const out=[],seen=new Set(),add=(lat,t)=>{if(!lat||seen.has(lat))return;seen.add(lat);if(SH_AR[lat])return;const tr=shTranslit(lat),nl=((RO[t]||{})[X.cat]||[]).map(e=>typeof e==='string'?e:(e&&e.name)||'').filter(Boolean);
-  if(nl.some(e=>shCanon(e)===shCanon(tr.ar))||shBest(nl,tr.ar))return;
-  if(tr.unk.length)out.push({lat,ar:tr.ar,unk:tr.unk});else SH_AR[lat]=tr.ar};
- Object.keys(X.teams).forEach(t=>{const T0=X.teams[t];T0.starters.concat(T0.bench).forEach(p=>add(p[1],t));T0.staff.forEach(s=>add(s[0],t))});add(X.ref,0);return out}
+ const out=[],seen=new Set(),add=(lat,t)=>{if(!lat||seen.has(lat))return;seen.add(lat);if(!t&&SH_AR[lat])return;
+  const tr=shTranslit(lat),ar0=SH_AR[lat]||tr.ar;if(t&&shMatch(shRoNames(X,t),lat,ar0))return;
+  out.push({lat,ar:ar0,esm:t==5,unk:tr.unk})};
+ Object.keys(X.teams).forEach(t=>{const T0=X.teams[t];T0.starters.concat(T0.bench).forEach(p=>add(p[1],+t));T0.staff.forEach(s=>add(s[0],0))});add(X.ref,0);return out}
+function shEsmStat(X){const T0=X.teams[5];if(!T0)return null;const all=T0.starters.concat(T0.bench),nl=shRoNames(X,5);return[all.filter(p=>shMatch(nl,p[1],SH_AR[p[1]]||shTranslit(p[1]).ar)).length,all.length]}
 function shReview(){
  let d=document.getElementById('shRev');
  if(!d){d=document.createElement('dialog');d.id='shRev';d.style.cssText='max-width:560px;width:94%;padding:16px 18px;border-radius:18px;border:1.5px solid var(--ln);box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:inherit;text-align:right;max-height:88vh;overflow:auto';document.body.appendChild(d)}
- const TN=window.T_YOUTH||{};let nOk=0;
- const cards=shPend.map((p,i)=>{
+ let nOk=0;
+ const cards=shPend.map((p,i)=>{const TN=p.err?{}:shTeams((p.X&&p.X.cat)||(p.R&&p.R.cat));
   if(p.err)return`<div style="border:1.5px solid #fecaca;background:#fef2f2;border-radius:12px;padding:10px;margin:0 0 10px"><b>📄 ${esc(p.file)}</b><div style="color:#b91c1c;margin-top:4px">⛔ ${esc(p.err)}</div></div>`;
-  const X=p.X,R=p.R,lbl=(c,sel)=>`<label style="display:block;margin:6px 0 2px"><small>الرمز «${esc(c)}» في الورقة ← أي فريق؟</small><select class="f" data-shc="${i}|${sel}"><option value="">— اختر الفريق —</option>${Object.keys(TN).map(id=>`<option value="${id}">${esc(TN[id])}</option>`).join('')}</select></label>`;
-  if(X.needCodes)return`<div style="border:1.5px solid #fde68a;background:#fffbeb;border-radius:12px;padding:10px;margin:0 0 10px"><b>📄 ${esc(p.file)}</b><div style="margin-top:4px">${esc(R.cat)} · الجولة ${R.round} · ${esc(R.codes.h)} ${R.sh} - ${R.sa} ${esc(R.codes.a)}</div><div style="color:#92400e;margin-top:4px">لم أتعرّف على رمز الفريق في الورقة، اختره مرة واحدة وسأتذكره:</div>${!X.ids.h?lbl(R.codes.h,'h'):''}${!X.ids.a?lbl(R.codes.a,'a'):''}</div>`;
-  nOk++;const T5=X.teams,h=X.home,a=X.away,ns=shNameCheck(X),cnt=t=>T5[t].starters.length+' + '+T5[t].bench.length,
+  const X=p.X,R=p.R,lbl=(c,sel)=>`<label style="display:block;margin:6px 0 2px"><small>الرمز «${esc(c)}» في الورقة ← أي فريق؟</small><select class="f" data-shc="${i}|${sel}"><option value="">— اختر الفريق —</option>${shTeamOpts(R.cat,R.round,TN)}</select></label>`;
+  if(X.needCodes)return`<div style="border:1.5px solid #fde68a;background:#fffbeb;border-radius:12px;padding:10px;margin:0 0 10px"><b>📄 ${esc(p.file)}</b><div style="margin-top:4px">${esc(catNm(R.cat))} · الجولة ${R.round} · ${esc(R.codes.h)} ${R.sh} - ${R.sa} ${esc(R.codes.a)}</div><div style="color:#92400e;margin-top:4px">لم أتعرّف على رمز الفريق في الورقة، اختره مرة واحدة وسأتذكره:</div>${!X.ids.h?lbl(R.codes.h,'h'):''}${!X.ids.a?lbl(R.codes.a,'a'):''}</div>`;
+  nOk++;const T5=X.teams,h=X.home,a=X.away,ns=shNameCheck(X),es=shEsmStat(X),cnt=t=>T5[t].starters.length+' + '+T5[t].bench.length,
    gl=X.goals.h.length+X.goals.a.length,cd=X.cards.yh.length+X.cards.ya.length,cr=X.cards.rh.length+X.cards.ra.length,sb=T5[h].subs.length+T5[a].subs.length,ex=S[(X.cat==='U15'?'':X.cat+'|')+X.round+':'+h+'-'+a];
   return`<div style="border:1.5px solid var(--ln);border-radius:12px;padding:10px;margin:0 0 10px;background:#f8fafc"><b>📄 ${esc(p.file)}</b>
-   <div style="margin-top:6px;font-weight:700">🏆 ${esc(X.cat)} · الجولة ${X.round}: ${esc(TN[h])} <span style="color:#0f5132">${X.sh} - ${X.sa}</span> ${esc(TN[a])}</div>
+   <div style="margin-top:6px;font-weight:700">🏆 ${esc(catNm(X.cat))} · الجولة ${X.round}: ${esc(TN[h])} <span style="color:#0f5132">${X.sh} - ${X.sa}</span> ${esc(TN[a])}</div>
    <div style="color:#475569;font-size:13px;margin-top:2px">📅 ${esc(X.date||'—')} ${esc(X.time||'')} · ⚖️ ${esc(X.ref?shTranslit(X.ref).ar:'—')}</div>
    <div style="color:#475569;font-size:13px;margin-top:2px">👥 تشكيلة ${cnt(h)} / ${cnt(a)} · 🔁 ${sb} تبديلات · ⚽ ${gl} أهداف · 🟨 ${cd} · 🟥 ${cr} · 🧑‍💼 طاقم ${T5[h].staff.length+T5[a].staff.length}${X.report?' · 📝 تقرير':''}</div>
    ${ex&&ex.sh!==undefined&&ex.sh!==''?`<div style="color:#92400e;font-size:13px;margin-top:4px">ℹ️ المباراة مسجّلة سابقاً (${ex.sh} - ${ex.sa}) وستُستبدل بياناتها.</div>`:''}
    ${X.warn.length?`<div style="margin-top:8px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;padding:8px;font-size:13px"><b>⚠️ ملاحظات على الورقة (${X.warn.length})</b>${X.warn.map(w=>`<div style="margin-top:3px">• ${esc(w)}</div>`).join('')}</div>`:'<div style="color:#166534;font-size:13px;margin-top:6px">✅ لا تناقضات في الورقة</div>'}
-   ${ns.length?`<details open style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">✏️ أسماء بحاجة لمراجعتك (${ns.length}) — عرّبتُها آلياً</summary>${ns.map(n=>`<label style="display:block;margin:6px 0 2px"><small>${esc(n.lat)}</small><input class="f" data-shn="${esc(n.lat)}" value="${esc(n.ar)}" autocomplete="off"></label>`).join('')}</details>`:''}
+   ${es?`<div style="color:${es[0]===es[1]?'#166534':'#92400e'};font-size:13px;margin-top:6px">${es[0]===es[1]?'✅':'⚠️'} ${es[0]} من ${es[1]} لاعباً من الوفاق مطابقون لقائمة النادي المسجّلة</div>`:''}
+   ${ns.filter(n=>n.esm).length?`<details open style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">⚠️ لاعبون من الوفاق لم أجدهم في قائمة النادي (${ns.filter(n=>n.esm).length})</summary><div class="hint" style="margin:4px 0">اختر الاسم كما هو مسجّل (اضغط الحقل لتظهر القائمة)، وإلا يُكتب كما عرّبتُه ولا يُضاف إلى قائمة النادي.</div>${ns.filter(n=>n.esm).map(n=>`<label style="display:block;margin:6px 0 2px"><small>${esc(n.lat)}</small><input class="f" list="shRo5" data-shn="${esc(n.lat)}" value="${esc(n.ar)}" autocomplete="off"></label>`).join('')}</details>`:''}
+   ${ns.filter(n=>!n.esm).length?`<details open style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">✏️ أسماء الخصم والطاقم والحكم (${ns.filter(n=>!n.esm).length}) — عرّبتُها آلياً، راجعها</summary><div class="hint" style="margin:4px 0">التعريب الآلي قد يخطئ في كتابة بعض الأسماء. صحّح ما يلزم قبل الاستيراد (تُحفظ أسماء لاعبي الخصم في قائمة ناديه ويُطابَقون بها لاحقاً).</div>${ns.filter(n=>!n.esm).map(n=>`<label style="display:block;margin:6px 0 2px"><small>${esc(n.lat)}</small><input class="f" data-shn="${esc(n.lat)}" value="${esc(n.ar)}" autocomplete="off"></label>`).join('')}</details>`:''}
   </div>`}).join('');
+ window.__roOpts=shPend.filter(p=>p.X&&p.X.cat).length?shRoNames(shPend.find(p=>p.X&&p.X.cat).X,5):[];
  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid var(--ln);padding-bottom:8px"><h3 style="margin:0;font-size:17px;color:#0f2a1c">📄 قراءة ورقة المباراة تلقائياً</h3><button type="button" id="shRevX" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748b">&times;</button></div>
   <p class="hint" style="margin:0 0 10px;text-align:right">قرأتُ الملف واستخرجتُ بياناته. راجع الملخص ثم اضغط استيراد: يُكتب كل شيء في التطبيق دفعة واحدة (النتيجة، الهدّافون، التشكيلتان، التبديلات، الطاقم، قائمة لاعبي الضيف).</p>
+  <datalist id="shRo5">${((window.__roOpts||[])).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   ${cards}
   <div class="act" style="margin:12px 0 0"><button type="button" class="btn" id="shRevGo" ${nOk?'':'disabled'} style="flex:1;${nOk?'':'opacity:.5'}">✅ استيراد ${nOk||''} ${nOk===1?'ورقة':'أوراق'}</button><button type="button" class="btn alt" id="shRevX2">إغلاق</button></div>`;
  if(!d.open)d.showModal()}
@@ -6792,31 +6798,22 @@ document.addEventListener('click',async e=>{
  if(!isSuper())return toast('⛔ للمشرف العام فقط');
  d.querySelectorAll('[data-shn]').forEach(i=>{const v=i.value.trim();if(v)SH_AR[i.dataset.shn]=v});
  const L=shPend.filter(p=>p.X&&!p.X.needCodes).map(p=>p.X);if(!L.length)return;
- shPend.forEach(p=>{if(p.X&&!p.X.needCodes&&p.over){['h','a'].forEach(sd=>{if(p.over[sd]){SH_CODES[String(p.R.codes[sd]).toUpperCase()]=p.over[sd]}})}});
- try{const o={};Object.keys(SH_CODES).forEach(k=>{if(k!=='ESM'&&k!=='MRG')o[k]=SH_CODES[k]});localStorage.setItem('shCodes',JSON.stringify(o))}catch(e){}
+ shPend.forEach(p=>{if(p.X&&!p.X.needCodes&&p.over){['h','a'].forEach(sd=>{if(p.over[sd]){SH_CODES[shFam(p.R.cat)+':'+String(p.R.codes[sd]).toUpperCase()]=p.over[sd]}})}});
+ try{const o={};Object.keys(SH_CODES).forEach(k=>{if(k!=='Y:ESM'&&k!=='Y:MRG')o[k]=SH_CODES[k]});localStorage.setItem('shCodes2',JSON.stringify(o))}catch(e){}
  d.close();await runSheetImport(L)});
 
-function shRosterSeed(t,c){const out=[],seen=new Set();(window.SHEET_IMPORTS||[]).forEach(x=>{if(x.cat!==c)return;const T0=x.teams[t];if(!T0||!T0.addRoster)return;T0.starters.concat(T0.bench).forEach(p=>{const ar=SH_AR[p[1]]||p[1],k=shCanon(ar);if(!seen.has(k)){seen.add(k);out.push(ar)}})});return out}
-async function importSheets(){
- if(!me||me.role!=='admin'||!isSuper())return toast('⛔ للمشرف العام فقط');
- const L=window.SHEET_IMPORTS||[];if(!L.length)return toast('لا توجد أوراق جاهزة');
- const TN=window.T_YOUTH||{};
- const desc=L.map(x=>x.cat+' · الجولة '+x.round+': '+TN[x.home]+' '+x.sh+' - '+x.sa+' '+TN[x.away]).join('\n');
- if(!confirm('استيراد ورقة المباراة (النتيجة والهدافون والتشكيلتان والتبديلات والطاقم وأسماء اللاعبين)؟\n\n'+desc+'\n\nإن كانت المباراة مسجّلة فستُستبدل نتيجتها وتشكيلتاها بما في الورقة.'))return;
- await runSheetImport(L)
-}
 async function runSheetImport(L){
  let ok=0,matched=0,total=0,fail=[];
  for(const x of L){try{
   const k=(x.cat==='U15'?'':x.cat+'|')+x.round+':'+x.home+'-'+x.away,kid=k.replace('|','_');
   const names=t=>((RO[t]||{})[x.cat]||[]).map(e=>typeof e==='string'?e:(e&&e.name)||'').filter(Boolean);
-  const fix=(t,nm)=>{const ar=SH_AR[nm]||shTranslit(nm).ar,c1=shCanon(nm),c2=shCanon(ar),nl=names(t),h=nl.find(e=>{const c=shCanon(e);return c===c1||c===c2})||shBest(nl,ar);return h||ar};
+  const fix=(t,nm)=>{const ar=SH_AR[nm]||shTranslit(nm).ar;return shMatch(names(t),nm,ar)||ar};
   /* 1) أسماء لاعبي الفريق الضيف في قائمة النادي (دون حذف الموجود) */
   for(const t of Object.keys(x.teams)){const T0=x.teams[t];if(!T0.addRoster)continue;
    const pls=T0.starters.concat(T0.bench),lat=new Set(pls.map(p=>shCanon(p[1])));
    /* تُستبدل الأسماء اللاتينية المستوردة سابقاً بالأسماء العربية (دون المساس بغيرها) */
    const cur=((RO[t]||{})[x.cat]||[]).filter(e=>!lat.has(shCanon(typeof e==='string'?e:(e&&e.name)||''))),have=new Set(cur.map(e=>shCanon(typeof e==='string'?e:(e&&e.name)||'')));
-   pls.forEach(p=>{const ar=SH_AR[p[1]]||shTranslit(p[1]).ar,c=shCanon(ar);if(!have.has(c)&&!shBest(cur.map(e=>typeof e==='string'?e:(e&&e.name)||'').filter(Boolean),ar)){have.add(c);cur.push(ar)}});
+   pls.forEach(p=>{const ar=SH_AR[p[1]]||shTranslit(p[1]).ar,c=shCanon(ar);if(!have.has(c)&&!shMatch(cur.map(e=>typeof e==='string'?e:(e&&e.name)||'').filter(Boolean),p[1],ar)){have.add(c);cur.push(ar)}});
    await db.collection('rosters').doc(t+'_'+x.cat).set({teamId:+t,cat:x.cat,roster:cur});
    RO[t]=RO[t]||{};RO[t][x.cat]=cur;RS[t+'_'+x.cat]=JSON.stringify(cur)}
   /* 2) التشكيلات والتبديلات */
