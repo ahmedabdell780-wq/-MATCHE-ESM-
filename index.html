@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&family=Cairo:wght@500;700;900&family=Almarai:wght@400;700;800&family=Noto+Kufi+Arabic:wght@500;700;900&family=Amiri:wght@400;700&family=Changa:wght@500;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&family=Cairo:wght@500;700;900&family=Almarai:wght@400;700;800&family=Noto+Kufi+Arabic:wght@500;700;900&family=Amiri:wght@400;700&family=Changa:wght@500;700;800&family=Lalezar&family=Aref+Ruqaa:wght@700&family=Reem+Kufi:wght@700&family=Rakkas&display=swap" rel="stylesheet">
 <style>
 :root{--panel:#fff;--ink:#0b1722;--muted:#5d6b7a;--line:#d5dce4;--navy:#0b1722;--red:#c8202f;--b1:#2aa0ee;--b2:#0b4fb3;--maroon:#7a1f33;--field:#f6f8fa;--bg:#0a1610;--card:#10241a;--tx:#eaf3ec;--mu:#9bb0a3;--ln:#23382b;--g:#1f5a34;--g2:#2d7a49;--gold:#f2b632;--er:#b3261e;--ok:#1d7a3e;--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -5183,7 +5183,7 @@ function mxPanel(v){
 }
 const mi=v=>'📅 '+(v&&v.date?esc(v.date):'غير محدد')+((v&&(v.time||defTime(cat,v.date)))?' · '+esc(v.time||defTime(cat,v.date)):'')+(v&&v.stad?' · '+esc(v.stad):'')+(v&&v.hc?' · <b style="color:#e23b3b">🔒 دون جمهور</b>':'')+(v&&v.ref?' · ⚖️ '+esc(v.ref):'');
 function fixtures(){
- const p=pairs(round);let h=favStrip()+chips()+(isSenior()?`<button class="btn" data-pd="1" style="width:100%;margin:0 0 10px;background:linear-gradient(135deg,#b9773a,#e8b765);color:#2a1305">🎯 توقّع نتائج الجولة وتنافس على الصدارة</button>`:'')+(me&&!isVis()?`<div class="act" style="margin:0 0 10px"><button class="btn alt" id="plBtn" style="flex:1">👥 إدارة اللاعبين</button><button class="btn alt" id="phBtn" style="flex:1">📷 صور اللاعبين</button></div><div class="act" style="margin:0 0 10px"><button class="btn alt" id="stBtn" style="flex:1">🧑‍💼 الطاقم الفني والإداري</button></div>`:'')+rnd()+rvBar()+(me&&!isVis()&&ppList().length?`<button class="btn alt" data-ppc="1" style="width:100%;margin:0 0 10px">📣 بطاقة المباريات المؤجلة (${ppList().length})</button>`:'');
+ const p=pairs(round);let h=favStrip()+chips()+(isSenior()?`<button class="btn" data-pd="1" style="width:100%;margin:0 0 10px;background:linear-gradient(135deg,#b9773a,#e8b765);color:#2a1305">🎯 توقّع نتائج الجولة وتنافس على الصدارة</button>`:'')+(me&&!isVis()?`<div class="act" style="margin:0 0 10px"><button class="btn alt" id="plBtn" style="flex:1">👥 إدارة اللاعبين</button><button class="btn alt" id="phBtn" style="flex:1">📷 صور اللاعبين</button></div><div class="act" style="margin:0 0 10px"><button class="btn alt" id="stBtn" style="flex:1">🧑‍💼 الطاقم الفني والإداري</button></div>`:'')+rnd()+rvBar()+(me&&!isVis()&&ppList().length?`<div style="display:flex;gap:6px;margin:0 0 10px"><button class="btn alt" data-ppc="1" style="flex:1">📣 بطاقة المباريات المؤجلة (${ppList().length})</button><select id="ppF" aria-label="خط عناوين البطاقة" style="flex:0 0 38%;padding:6px;border-radius:12px;border:1.5px solid var(--ln);font:inherit;background:var(--card,#fff);color:inherit">${PP_FONTS.map(([k,l])=>`<option value="${k}" ${ppFont()===k?'selected':''}>🔤 ${l}</option>`).join('')}</select></div>`:'');
  p.m.forEach(([hm,aw])=>{
   const k=K(cat,round,hm,aw),v=S[k],has=v&&v.sh!==undefined&&v.sh!=='';
   h+=`<div class="card mc mx2${isMine(hm)||isMine(aw)?' favm':''}" style="--c1:${tcs(hm)};--c2:${tcs(aw)}"><div class="mx"><div class="mxl">${mh(hm,aw,has,v)}</div>${mxPanel(v)}</div>
@@ -11260,9 +11260,11 @@ async function shareCard(spec){
 /* ===== 📣 بطاقة المباريات المؤجلة (على نمط ملصقات الرابطة المحترفة) ===== */
 function ppList(){const o=[];for(let r=1;r<=maxRounds();r++)pairs(r).m.forEach(([h,a])=>{const v=S[K(cat,r,h,a)];if(v&&v.pp&&!v.ex&&(v.sh===undefined||v.sh===''||v.sh==null))o.push({r,h,a,v})});return o}
 const ppTime=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return m?String(m[1]).padStart(2,'0')+'H'+m[2]:''};
-function ppT(c,s,x,y,sz,col,mw){let z=sz;const f=n=>'400 '+n+'px "Lalezar","Noto Kufi Arabic",'+appFontCss();c.font=f(z);while(c.measureText(s).width>mw&&z>18){z-=2;c.font=f(z)}c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)}
+const PP_FONTS=[['Lalezar','لالزار (ثقيل)'],['Aref Ruqaa','عارف رقعة (خط يدوي)'],['Reem Kufi','ريم كوفي'],['Rakkas','رقاص'],['Changa','شانغا']];
+const ppFont=()=>{let f='Lalezar';try{f=localStorage.getItem('esmPpFont')||f}catch(e){}return PP_FONTS.some(x=>x[0]===f)?f:'Lalezar'};
+function ppT(c,s,x,y,sz,col,mw){let z=sz;const f=n=>'700 '+n+'px "'+ppFont()+'","Noto Kufi Arabic",'+appFontCss();c.font=f(z);while(c.measureText(s).width>mw&&z>18){z-=2;c.font=f(z)}c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)}
 async function ppCard(){
- try{await document.fonts.load('48px "Lalezar"','رابطة الجولة المباريات')}catch(e){}
+ try{await document.fonts.load('700 48px "'+ppFont()+'"','رابطة الجولة المباريات')}catch(e){}
  const L=ppList();if(!L.length)throw new Error('nopp');
  const W=1080,G='#0d5b3a',G2='#0a4630',GD='#0b3d2a',senior=isSenior();
  const rounds=[...new Set(L.map(x=>x.r))].sort((a,b)=>a-b);
@@ -11317,6 +11319,7 @@ async function ppCard(){
  return{cv,name:'المباريات-المؤجلة-'+(senior?'الأكابر':cat)+'.png',text:'📣 المباريات المؤجلة · '+(senior?'الأكابر':cat)+'\n'+location.origin}
 }
 function BH_(){return 0}
+document.addEventListener('change',e=>{if(e.target.id==='ppF'){try{localStorage.setItem('esmPpFont',e.target.value)}catch(er){}toast('🔤 تم اختيار الخط — اضغط زر البطاقة')}});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-ppc]');if(!b)return;
  if(isView())return toast('⛔ حساب الزائر للمشاهدة فقط');if(scBusy)return;scBusy=true;toast('⏳ جاري تجهيز البطاقة…');
  try{try{await preloadAppFont()}catch(er){}const o=await ppCard();await shareCanvas(o.cv,o.name,o.text)}catch(er){console.log(er);toast(er&&er.message==='nopp'?'لا توجد مباريات مؤجلة':'⚠️ تعذّر إنشاء البطاقة')}scBusy=false});
