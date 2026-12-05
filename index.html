@@ -5852,7 +5852,7 @@ function admin(){
  }
 
  if(adminSec === 'tools'){
-   return navBar + `<h2>🏋️ حصة تدريبية مباشرة</h2><div class="card"><p class="hint" style="text-align:right;margin:0 0 8px">صوّر حصة تدريبية لأي فريق وأذعها مباشرة: شعار النادي يرفرف في جهة وشعار التطبيق في الجهة الأخرى.</p><button class="btn" id="trOpen" style="width:100%">🎥 بدء حصة تدريبية مباشرة</button></div><h2>📊 ملصق الترتيب المعتمد</h2><div class="card">${chips()}<select id="us" class="f">${Array.from({length:isSenior()?30:22},(_,i)=>`<option value="${i+1}" ${i+1===(up||lastRound())?'selected':''}>بعد الجولة ${i+1}</option>`).join('')}</select><label>🎯 تظليل فريق في الملصق (اختياري)</label><select id="hlT" class="f"><option value="">— بدون تظليل —</option>${Object.keys(T).map(i=>`<option value="${i}" ${String(HL.team)===i?'selected':''}>${esc(T[i])}</option>`).join('')}</select><div class="swatches">${HLC.map(c=>`<button type="button" class="sw" data-hc="${c}" style="background:${c}" aria-label="لون" aria-pressed="${HL.color===c}"></button>`).join('')}<input type="color" id="hlC" value="${HL.color}" aria-label="لون مخصص"></div><button class="btn" id="adminPoster" style="width:100%;margin-top:8px">إنشاء الملصق</button><button class="btn" id="adminVideo" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#156834,#1f9a4f);color:#fff">🎬 إنشاء فيديو الملصق</button>${isSenior()?'<button class="btn" id="adminSrVideo" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#0a2a4e,#1f86c8);color:#fff">🏛️ فيديو الأكابر الشامل (تصميم جديد)</button>':''}<button class=\"btn\" id=\"adminPv\" style=\"width:100%;margin-top:8px;background:linear-gradient(135deg,#7a1f3d,#c0392b);color:#fff\">🎙️ فيديو المقدّم (مباراة بمباراة · تحكم بالوقت)</button></div>${bkCard()}${rulesCard()}<h2>🧰 أدوات</h2><div class="card"><button class="btn" id="mig" style="width:100%;margin-bottom:8px">🔒 نقل التشكيلات القديمة إلى مساحة خاصة</button><button class="btn alt" id="seed" style="width:100%">استيراد نتائج الجولات 1-3 السابقة</button><button class="btn" id="seedS" style="width:100%;margin-top:8px">⚽ استيراد نتائج الأكابر (الجولات 1-7)</button><label class="btn" for="shPdf" style="display:block;width:100%;box-sizing:border-box;margin-top:8px;text-align:center;cursor:pointer;background:linear-gradient(135deg,#7c2d12,#c2410c);color:#fff">📄 رفع ورقة مباراة (PDF أو صورة) — قراءة واستيراد تلقائي</label><input type="file" id="shPdf" accept="application/pdf,.pdf,image/*" multiple style="display:none"></div>`;
+   return navBar + `<h2>🏋️ حصة تدريبية مباشرة</h2><div class="card"><p class="hint" style="text-align:right;margin:0 0 8px">صوّر حصة تدريبية لأي فريق وأذعها مباشرة: شعار النادي يرفرف في جهة وشعار التطبيق في الجهة الأخرى.</p><button class="btn" id="trOpen" style="width:100%">🎥 بدء حصة تدريبية مباشرة</button></div><h2>📊 ملصق الترتيب المعتمد</h2><div class="card">${chips()}<select id="us" class="f">${Array.from({length:isSenior()?30:22},(_,i)=>`<option value="${i+1}" ${i+1===(up||lastRound())?'selected':''}>بعد الجولة ${i+1}</option>`).join('')}</select><label>🎯 تظليل فريق في الملصق (اختياري)</label><select id="hlT" class="f"><option value="">— بدون تظليل —</option>${Object.keys(T).map(i=>`<option value="${i}" ${String(HL.team)===i?'selected':''}>${esc(T[i])}</option>`).join('')}</select><div class="swatches">${HLC.map(c=>`<button type="button" class="sw" data-hc="${c}" style="background:${c}" aria-label="لون" aria-pressed="${HL.color===c}"></button>`).join('')}<input type="color" id="hlC" value="${HL.color}" aria-label="لون مخصص"></div><button class="btn" id="adminPoster" style="width:100%;margin-top:8px">إنشاء الملصق</button><button class="btn" id="adminVideo" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#156834,#1f9a4f);color:#fff">🎬 إنشاء فيديو الملصق</button>${isSenior()?'<button class="btn" id="adminSrVideo" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#0a2a4e,#1f86c8);color:#fff">🏛️ فيديو الأكابر الشامل (تصميم جديد)</button>':''}<button class=\"btn\" id=\"adminPv\" style=\"width:100%;margin-top:8px;background:linear-gradient(135deg,#7a1f3d,#c0392b);color:#fff\">🎙️ فيديو المقدّم (مباراة بمباراة · تحكم بالوقت)</button></div>${bkCard()}${rulesCard()}<h2>🧰 أدوات</h2><div class="card"><button class="btn" id="mig" style="width:100%;margin-bottom:8px">🔒 نقل التشكيلات القديمة إلى مساحة خاصة</button><button class="btn alt" id="seed" style="width:100%">استيراد نتائج الجولات 1-3 السابقة</button><button class="btn" id="seedS" style="width:100%;margin-top:8px">⚽ استيراد نتائج الأكابر (الجولات 1-7)</button><label class="btn" for="shPdf" style="display:block;width:100%;box-sizing:border-box;margin-top:8px;text-align:center;cursor:pointer;background:linear-gradient(135deg,#7c2d12,#c2410c);color:#fff">📄 رفع ورقة مباراة (PDF أو صورة أو ملف نصي مترجم) — قراءة واستيراد تلقائي</label><input type="file" id="shPdf" accept="application/pdf,.pdf,image/*,.txt,text/plain" multiple style="display:none"></div>`;
  }
 
   if(adminSec === 'act'){
@@ -6823,6 +6823,69 @@ function shParse(pages){
  return R}
 
 /* ---------- ربط الفريقين بجدول الجولة (أكابر/شبان) وتجميع الصيغة النهائية ---------- */
+/* ---------- قراءة ملف نصي مترجم (عربي + لاتيني بين قوسين) — بدون أي تعريب آلي ---------- */
+const SH_MON={'جانفي':1,'يناير':1,'كانون الثاني':1,'فيفري':2,'فبراير':2,'شباط':2,'مارس':3,'آذار':3,'أفريل':4,'افريل':4,'أبريل':4,'ابريل':4,'نيسان':4,'ماي':5,'مايو':5,'أيار':5,'جوان':6,'يونيو':6,'حزيران':6,'جويلية':7,'يوليو':7,'تموز':7,'أوت':8,'اوت':8,'أغسطس':8,'اغسطس':8,'آب':8,'سبتمبر':9,'أيلول':9,'أكتوبر':10,'اكتوبر':10,'تشرين الأول':10,'نوفمبر':11,'تشرين الثاني':11,'ديسمبر':12,'كانون الأول':12};
+const SH_ORD={'الأولى':1,'الاولى':1,'الثانية':2,'الثالثة':3,'الرابعة':4,'الخامسة':5,'السادسة':6,'السابعة':7,'الثامنة':8,'التاسعة':9,'العاشرة':10,'الحادية عشرة':11,'الحادية عشر':11,'الثانية عشرة':12,'الثانية عشر':12,'الثالثة عشرة':13,'الثالثة عشر':13,'الرابعة عشرة':14,'الرابعة عشر':14,'الخامسة عشرة':15,'الخامسة عشر':15};
+function shParseText(txt){
+ const a2e=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ const lines=a2e(txt).replace(/\r/g,'').split('\n').map(l=>l.replace(/[‎‏‪-‮]/g,'').trim()).filter(Boolean);
+ const warn=[],R={warn,ocr:0,report:'',scoreGuessed:0};
+ const all=lines.join('\n'),val=(re)=>{const m=re.exec(all);return m?m[1].trim():''};
+ const clean=s=>String(s||'').replace(/^[•\-*\s]+/,'').trim();
+ const split=s=>{s=clean(s);const m=/^(.*?)\s*\(([^()]*)\)\s*$/.exec(s);return m?{ar:m[1].trim(),lat:m[2].trim()}:{ar:s,lat:''}};
+ const nm=(ar,lat)=>{lat=String(lat||'').replace(/\s+/g,' ').trim();ar=String(ar||'').trim();if(lat&&ar){SH_AR[lat.toUpperCase()]=ar;return lat.toUpperCase()}if(lat)return lat.toUpperCase();if(ar){SH_AR[ar]=ar;return ar}return''};
+ /* الفئة */
+ const catL=val(/الفئة\s*:\s*([^\n]+)/);R.cat=shCatOf(catL)||(/أكابر|اكابر|seniors?/i.test(catL)?'SENIOR':'')||((/أقل من\s*(15|17|20)|U-?(15|17|20)/i.exec(catL)||[])[0]?('U'+/(15|17|20)/.exec(catL)[1]):'');
+ if(!R.cat)R.cat=shCatOf(all)||'';
+ /* الجولة */
+ const rl=val(/الجولة\s*:\s*([^\n]+)/);let r=/\b(\d{1,2})\s*(?:ère|er|e|ème)?\s*journ/i.exec(rl)||/^\D*(\d{1,2})\b/.exec(rl);R.round=r?+r[1]:0;
+ if(!R.round){const k=Object.keys(SH_ORD).sort((x,y)=>y.length-x.length).find(k=>rl.includes(k));if(k)R.round=SH_ORD[k]}
+ /* التاريخ والساعة */
+ const dl=val(/التاريخ(?:\s*والساعة)?\s*:\s*([^\n]+)/);R.date='';R.time='';
+ let m=/(\d{1,2})\s+([^\d\s,،]+(?:\s+(?:الأول|الثاني))?)\s+(\d{4})/.exec(dl);
+ if(m){const mo=SH_MON[m[2].trim()]||SH_MON[m[2].trim().split(/\s+/)[0]];if(mo)R.date=m[3]+'-'+String(mo).padStart(2,'0')+'-'+m[1].padStart(2,'0')}
+ if(!R.date){m=/(\d{4})-(\d{2})-(\d{2})/.exec(dl);if(m)R.date=m[0];else{m=/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/.exec(dl);if(m)R.date=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}}
+ m=/(\d{1,2})[:hH](\d{2})/.exec(dl);if(m)R.time=m[1].padStart(2,'0')+':'+m[2];
+ m=/(?:Coup d['’]envoi|صافرة\s*الانطلاق)[^\n]*?(\d{1,2}):(\d{2})/i.exec(all);R.kick=m?m[1].padStart(2,'0')+':'+m[2]:'';R.time=R.time||R.kick;
+ if(!R.date)warn.push('لم أجد التاريخ في النص');
+ /* الملعب */
+ const sp=split(val(/الملعب\s*:\s*([^\n]+)/));R.stad=sp.ar||sp.lat;if(R.stad)SH_AR[R.stad]=R.stad;
+ /* الحكام */
+ const rf=re=>{const v=val(re);if(!v||/غير مذكور/.test(v))return'';const p=split(v);return nm(p.ar,p.lat)};
+ R.refs={main:rf(/الحكم الرئيسي\s*:\s*([^\n]+)/),asst1:rf(/الحكم المساعد الأول\s*:\s*([^\n]+)/),asst2:rf(/الحكم المساعد الثاني\s*:\s*([^\n]+)/),fourth:rf(/الحكم الرابع\s*:\s*([^\n]+)/)};R.ref=R.refs.main;
+ /* النتيجة والرموز */
+ m=/النتيجة\s*:\s*([A-Za-z0-9.\-]+)\s*\(\s*(\d+)\s*[–\-]\s*(\d+)\s*\)\s*([A-Za-z0-9.\-]+)/.exec(all);
+ R.codes={h:m?m[1].toUpperCase():'',a:m?m[4].toUpperCase():''};R.sh=m?+m[2]:null;R.sa=m?+m[3]:null;
+ if(!m)warn.push('لم أجد سطر النتيجة (مثال: النتيجة: USJK (0 – 2) RSK)');
+ /* الأقسام */
+ R.sides={};['L','R'].forEach(sd=>R.sides[sd]={starters:[],bench:[],staff:[],subs:[],goals:[],cards:{raw:[],y:[],r:[],none:false}});
+ let sd='',sec='';const fl=s=>{let f='';if(/حارس|\bG\b/.test(s))f+='g';if(/قائد|\bC\b/.test(s))f+='c';return f};
+ const side=l=>{if(/اليسار|\bleft\b/i.test(l))return'L';if(/اليمين|\bright\b/i.test(l))return'R';const c=(/فريق\s+([A-Za-z0-9.\-]+)/.exec(l)||[])[1];if(c){const u=c.toUpperCase();if(u===R.codes.h)return'L';if(u===R.codes.a)return'R'}return''};
+ const minOf=s=>{const mm=/الدقيقة\s*(\d+)(?:\s*\+\s*(\d+))?/.exec(s);return mm?+mm[1]:/استراحة|HT/.test(s)?'HT':''};
+ lines.forEach(l=>{
+  const c=clean(l);
+  if(/^فريق\s/.test(c)||/^•?\s*فريق\s/.test(l)){const s=side(c);if(s)sd=s;if(/لا يوجد|aucun/i.test(c)&&sd){if(sec==='goal'){}else if(sec==='card')R.sides[sd].cards.none=true}return}
+  if(/^الأساسيون|^Titulaires/i.test(c)){sec='tit';return}
+  if(/^الاحتياطيون|^Rempla/i.test(c)){sec='bench';return}
+  if(/^الطاقم|^Staff/i.test(c)){sec='staff';return}
+  if(/^التغييرات|^التبديلات|^Changements/i.test(c)){sec='chg';return}
+  if(/^البطاقات|^Cartons/i.test(c)){sec='card';return}
+  if(/^الأهداف|^Buts/i.test(c)){sec='goal';return}
+  if(/^\d+\.\s/.test(c)&&/المعلومات|التشكيل|أحداث|Rapport|تقرير/.test(c)){sec=/أحداث/.test(c)?'':'';return}
+  if(!sd||!sec)return;
+  const S0=R.sides[sd];
+  if(sec==='tit'||sec==='bench'){m=/رقم\s*(\d+)\s*:\s*(.+?)\s*\(([^()]+)\)(.*)$/.exec(c);if(!m)return;const lic=(/إجازة\s*:\s*([A-Za-z0-9]+)/.exec(m[4])||[])[1]||'';(sec==='tit'?S0.starters:S0.bench).push([m[1],nm(m[2],m[3]),lic.toUpperCase(),fl(m[4].replace(/\(G[^)]*\)|\([^)]*\bC\b[^)]*\)/g,x=>x).replace(/إجازة.*/,''))]);return}
+  if(sec==='staff'){m=/^(.+?)\s*\(([^()]+)\)\s*:\s*(.+?)\s*\(([^()]+)\)\s*[–\-]\s*(?:رقم\/)?إجازة\s*:\s*([A-Za-z0-9]+)/.exec(c);if(!m)return;const[k,role]=shRoleOf(m[4]);S0.staff.push([nm(m[1].replace(/^[•\-*\s]+/,''),m[2]),m[5].toUpperCase(),k,role,m[4]]);return}
+  if(sec==='chg'){m=/دخول\s*رقم\s*(\d+)\s*:\s*(.+?)\s*\(([^()]+)\)\s*و?\s*خروج\s*رقم\s*(\d+)\s*:\s*(.+?)\s*\(([^()]+)\)(.*)$/.exec(c);if(!m)return;const mn=minOf(m[7]);if(mn==='')warn.push('تبديل بلا دقيقة: '+m[3]+' / '+m[6]);S0.subs.push([mn,nm(m[2],m[3]),nm(m[5],m[6]),m[1],m[4]]);return}
+  if(sec==='card'||sec==='goal'){m=/رقم\s*(\d+)\s*:\s*(.+?)\s*\(([^()]+)\)\s*[–\-]?\s*(.*)$/.exec(c);if(!m)return;const rest=m[4],mn=minOf(rest);if(mn==='')warn.push('دقيقة غير مقروءة للاعب «'+m[3]+'»');
+   const lat=nm(m[2],m[3]);
+   if(sec==='goal'){if(/مرماه|عكسي|CSC|contre/i.test(rest)){warn.push('هدف في مرماه للاعب '+m[3]+' — أضفه يدوياً');return}S0.goals.push([lat,mn,/جزاء|penal|\bpen\b/i.test(rest)?1:0,m[1]]);return}
+   const ty=(/–\s*([^–\-\n]+?)\s*\(([^()]*)\)\s*$/.exec(rest)||[])[2]||'';const red=/حمراء|rouge|طرد/i.test(rest);(red?S0.cards.r:S0.cards.y).push([lat,mn,ty,m[1],0])}
+ });
+ if(!R.cat)warn.push('الفئة غير واضحة في النص');if(!R.sides.L.starters.length&&!R.sides.R.starters.length)throw new Error('لم أجد تشكيلات في الملف النصي — تأكد من الصيغة (رقم N: الاسم (LATIN) – إجازة: …)');
+ if(R.sh===null){R.sh=R.sides.L.goals.length;R.sa=R.sides.R.goals.length;R.scoreGuessed=1}
+ return R}
+
 function shTeamId(code,cat){if(!code)return null;const u=shCk(cat,code);if(SH_CODES[u])return SH_CODES[u];if(shIsSen(cat))return null;const T=shTN(cat);let b=null,bs=0;for(const id in T){const v=shSim(code,T[id]);if(v>bs){bs=v;b=+id}}return bs>=0.8?b:null}
 /* كم لاعباً من الورقة يطابق قائمة النادي المحفوظة؟ */
 function shOverlap(S0,t,cat){const nl=((RO[t]||{})[cat]||[]).map(e=>typeof e==='string'?e:(e&&e.name)||'').filter(Boolean);if(!nl.length)return 0;let n=0;S0.starters.concat(S0.bench).forEach(p=>{const ar=SH_AR[p[1]]||shTranslit(p[1]).ar;if(nl.some(e=>shCanon(e)===shCanon(ar))||shBest(nl,ar))n++});return n}
@@ -6912,16 +6975,17 @@ async function shImgPage(file){
 const shPgText=p=>shNz(p.items.map(i=>i.str).join(' '));
 async function shHandleFiles(files){
  if(!me||me.role!=='admin'||!isSuper())return toast('⛔ استيراد أوراق المباريات للمشرف العام فقط');
- const fs=[...files].filter(f=>/pdf|image/i.test(f.type)||/\.(pdf|jpe?g|png|webp)$/i.test(f.name));if(!fs.length)return toast('اختر ملف PDF أو صورة لورقة المباراة');
+ const fs=[...files].filter(f=>/pdf|image|text\/plain/i.test(f.type)||/\.(pdf|jpe?g|png|webp|txt)$/i.test(f.name));if(!fs.length)return toast('اختر ملف PDF أو صورة أو ملفاً نصياً لورقة المباراة');
  toast('⏳ جاري قراءة '+fs.length+' ملف…');shPend=[];const docs=[];let cur=null;
  for(const f of fs){try{
-   if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){docs.push({name:f.name,pages:await shPdfPages(f)});cur=null}
+   if(/\.txt$/i.test(f.name)||/text\/plain/i.test(f.type)){docs.push({name:f.name,text:await f.text()});cur=null}
+   else if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){docs.push({name:f.name,pages:await shPdfPages(f)});cur=null}
    else{const pg=await shImgPage(f),first=/titulair|feuille de match/.test(shPgText(pg));
     if(!cur||(first&&cur.hasFirst)){cur={name:f.name,pages:[],hasFirst:false};docs.push(cur)}
     if(first){cur.pages.unshift(pg);cur.hasFirst=true}else cur.pages.push(pg);if(cur.pages.length>1)cur.name=cur.name.replace(/\s*\+.*$/,'')+' + '+(cur.pages.length-1)}
   }catch(e){console.error('shRead',e);docs.push({name:f.name,err:e.message||String(e)});cur=null}}
  for(const d of docs){if(d.err){shPend.push({file:d.name,err:d.err});continue}
-  try{const R=shParse(d.pages);shPend.push({file:d.name,R,over:{},edit:{},X:shFinalize(R)})}catch(e){console.error('shParse',e);shPend.push({file:d.name,err:e.message||String(e)})}}
+  try{const R=d.text!==undefined?shParseText(d.text):shParse(d.pages);shPend.push({file:d.name,R,over:{},edit:{},X:shFinalize(R)})}catch(e){console.error('shParse',e);shPend.push({file:d.name,err:e.message||String(e)})}}
  shReview()}
 
 /* ---------- نافذة المراجعة ---------- */
