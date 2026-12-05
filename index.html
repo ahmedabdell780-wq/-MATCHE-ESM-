@@ -4224,7 +4224,7 @@ function init(){
  if(!cfg||/PUT_YOUR/.test(cfg.apiKey)){say('le','⚠️ إعداد Firebase غير مكتمل في index.html');return}
  firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
  db.collection('scores').onSnapshot(s=>{
-  s.docChanges().forEach(c=>{const d=c.doc.data();if(c.type==='removed'){delete S[d.key];delete SU[d.key]}else{const x=Object.assign({},d.data);delete x.lineups;S[d.key]=x;SU[d.key]=+d.updatedAt||0}});
+  s.docChanges().forEach(c=>{const d=c.doc.data();if(c.type==='removed'){delete S[d.key];delete SU[d.key]}else{const x=Object.assign({},d.data);delete x.lineups;[['cyh','yh'],['crh','rh'],['cya','ya'],['cra','ra']].forEach(([o,n])=>{if(x[o]!==undefined){if(x[o]&&!x[n])x[n]=x[o];delete x[o]}});S[d.key]=x;SU[d.key]=+d.updatedAt||0}});
    if(roundAuto){const r=curRound();if(r!==round)round=r}
    try{syncShowcase()}catch(e){}
   /* رفع hidden عن التطبيق فور تحميل البيانات (حتى للزائر) */
@@ -7093,8 +7093,8 @@ async function runSheetImport(L){
   /* الحكام: ربط بقاعدة الحكام (أو إنشاء حكم جديد) + حفظ التعيين */
   const rid={main:await shRefId(F.ref,'main'),asst1:await shRefId(F.asst1,'asst1'),asst2:await shRefId(F.asst2,'asst2'),fourth:await shRefId(F.fourth,'fourth')};
   if(rid.main||rid.asst1||rid.asst2||rid.fourth){const ra={matchKey:kid,main:rid.main,asst1:rid.asst1,asst2:rid.asst2,fourth:rid.fourth,updatedAt:Date.now(),by:me.uid};await db.collection('refAssignments').doc(kid).set(ra);REFEREE_ASSIGN[kid]=ra}
-  const d=Object.assign({},S[k]||{},{sh:x.sh,sa:x.sa,date:F.date||x.date||'',time:F.time||x.time||'',ref:F.ref||'',gh:gl(x.home,x.goals.h),ga:gl(x.away,x.goals.a),cyh:gl(x.home,x.cards.yh),crh:gl(x.home,x.cards.rh),cya:gl(x.away,x.cards.ya),cra:gl(x.away,x.cards.ra),report:x.report,pens,sheet:x.id,status:'confirmed',confirmedBy:'admin'});
-  if(F.stad)d.stad=F.stad;delete d._hid;delete d.pp;delete d.ex;
+  const d=Object.assign({},S[k]||{},{sh:x.sh,sa:x.sa,date:F.date||x.date||'',time:F.time||x.time||'',ref:F.ref||'',gh:gl(x.home,x.goals.h),ga:gl(x.away,x.goals.a),yh:gl(x.home,x.cards.yh),rh:gl(x.home,x.cards.rh),ya:gl(x.away,x.cards.ya),ra:gl(x.away,x.cards.ra),report:x.report,pens,sheet:x.id,status:'confirmed',confirmedBy:'admin'});
+  if(F.stad)d.stad=F.stad;delete d._hid;delete d.pp;delete d.ex;['cyh','crh','cya','cra'].forEach(f=>delete d[f]);
   await put(k,x.home,x.away,d);ok++
  }catch(e){console.error('importSheets',e);fail.push((x.cat==='SENIOR'?'أكابر':x.cat)+' ج'+x.round+' ('+(e.code||e.message)+')')}}
  draw();
