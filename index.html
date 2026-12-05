@@ -2006,7 +2006,9 @@ function rosterList(c, targetTeam){
   const targetCat = c || cat || 'U15';
   let tId = targetTeam;
   if (tId === undefined || tId === null) {
-    if (typeof window !== 'undefined' && window.activePlayerModalTeam) {
+    const _pm = (typeof document !== 'undefined') ? document.getElementById('playersModal') : null;
+    const _pmOpen = !!(_pm && getComputedStyle(_pm).display !== 'none');
+    if (typeof window !== 'undefined' && window.activePlayerModalTeam && _pmOpen) {
       tId = window.activePlayerModalTeam;
     } else if (currentUser && currentUser.role === 'official') {
       tId = currentUser.teamId;
@@ -2108,6 +2110,7 @@ function switchPlayerModalTeam(newTeamId){
 function closePlayersModal(){
   const modal = document.getElementById('playersModal');
   if(modal) modal.style.display = 'none';
+  window.activePlayerModalTeam = null;
   refreshRoster();
   if (typeof render === 'function') render();
   if (typeof renderRes === 'function') renderRes();
@@ -2317,8 +2320,8 @@ function tallies(){const G={},C={};
  for(let r=1;r<=(isSenior()?30:22);r++)pairsOf(r).m.forEach(([h,a])=>{const v=store[K(r,h,a)];if(!v)return;
   [[h,'gh','yh','rh'],[a,'ga','ya','ra']].forEach(([t,g,y,rd])=>{
    parseNames(v[g]).forEach(([n,k,mn])=>{const id=t+'|'+n;const o=(G[id]=G[id]||{n,t,c:0,mins:[]});o.c+=k;for(let q=0;q<k;q++)o.mins.push(mn)});
-   (t==team?parseNames(v[y]).filter(([n])=>rosterList().includes(n)):[]).forEach(([n,k,mn])=>{const id=t+'|'+n;const o=(C[id]=C[id]||{n,t,y:0,r:0,ym:[],rm:[]});o.y+=k;for(let q=0;q<k;q++)o.ym.push(mn)});
-   (t==team?parseNames(v[rd]).filter(([n])=>rosterList().includes(n)):[]).forEach(([n,k,mn])=>{const id=t+'|'+n;const o=(C[id]=C[id]||{n,t,y:0,r:0,ym:[],rm:[]});o.r+=k;for(let q=0;q<k;q++)o.rm.push(mn)})})});
+   (t==team?parseNames(v[y]).filter(([n])=>rosterList(cat,t).includes(n)):[]).forEach(([n,k,mn])=>{const id=t+'|'+n;const o=(C[id]=C[id]||{n,t,y:0,r:0,ym:[],rm:[]});o.y+=k;for(let q=0;q<k;q++)o.ym.push(mn)});
+   (t==team?parseNames(v[rd]).filter(([n])=>rosterList(cat,t).includes(n)):[]).forEach(([n,k,mn])=>{const id=t+'|'+n;const o=(C[id]=C[id]||{n,t,y:0,r:0,ym:[],rm:[]});o.r+=k;for(let q=0;q<k;q++)o.rm.push(mn)})})});
  return[Object.values(G).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'ar')),Object.values(C).sort((a,b)=>b.r-a.r||b.y-a.y)]}
 function formOf(t,u){const o=[];for(let r=1;r<=u;r++)pairsOf(r).m.forEach(([h,a])=>{if(h!=t&&a!=t)return;const x=res(r,h,a);if(!x.ok)return;const my=h==t?x.sh:x.sa,op=h==t?x.sa:x.sh;o.push(my>op?'W':my<op?'L':'D')});return o.slice(-5)}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -2839,11 +2842,49 @@ function renderMatchLineupView() {
 
   // 4. Update Dropdowns
   updateLineupDropdowns();
+  try { lineupForeignGuard(teamId, canEdit); } catch (e) {}
+}
+function lineupForeignList(teamId) {
+  const roster = rosterList(cat, teamId).map(nrm);
+  if (!roster.length) return [];
+  const d = getTeamLineupData(teamId);
+  return [...(d.starters || []), ...(d.bench || [])].filter(p => !roster.includes(nrm(p.name)));
+}
+function lineupForeignGuard(teamId, canEdit) {
+  const host = document.getElementById('startersContainer');
+  if (!host || !host.parentNode) return;
+  let bar = document.getElementById('lineupForeignBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'lineupForeignBar';
+    bar.style.cssText = 'display:none;margin:8px 0;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;color:#991b1b;font-size:12.5px;line-height:1.8';
+    host.parentNode.insertBefore(bar, host);
+  }
+  const bad = lineupForeignList(teamId);
+  if (!bad.length) { bar.style.display = 'none'; return; }
+  bar.innerHTML = '⚠️ ' + bad.length + ' لاعب في هذه التشكيلة ليسوا من قائمة ' + escH(T[teamId] || '') + ': <b>' + bad.map(p => escH(p.name)).join('، ') + '</b>' +
+    (canEdit ? ' <button type="button" class="btn sm" onclick="purgeForeignLineupPlayers()" style="margin-inline-start:6px">🧹 إزالتهم</button>' : '');
+  bar.style.display = 'block';
+}
+function purgeForeignLineupPlayers() {
+  if (!canEditCurrentLineup()) return;
+  const teamId = getActiveTeamId();
+  const bad = lineupForeignList(teamId);
+  if (!bad.length) return;
+  if (!confirm('إزالة ' + bad.length + ' لاعب من هذه التشكيلة (ليسوا من قائمة النادي)؟')) return;
+  const names = new Set(bad.map(p => p.name));
+  const d = getTeamLineupData(teamId);
+  d.starters = (d.starters || []).filter(p => !names.has(p.name));
+  d.bench = (d.bench || []).filter(p => !names.has(p.name));
+  d.subs = (d.subs || []).filter(x => !names.has(x.inName) && !names.has(x.outName));
+  save();
+  renderMatchLineupView();
+  showToast('🧹 تمت إزالة اللاعبين الدخلاء من التشكيلة');
 }
 function updateLineupDropdowns() {
   const teamId = getActiveTeamId();
   const data = getTeamLineupData(teamId);
-  const fullRoster = rosterList(cat);
+  const fullRoster = rosterList(cat, teamId);
 
   const starterNames = (data.starters || []).map(p => p.name);
   const benchNames = (data.bench || []).map(p => p.name);
@@ -2986,6 +3027,11 @@ function addStarterFromSelect() {
     return;
   }
 
+  if (!rosterList(cat, teamId).some(n => nrm(n) === nrm(name))) {
+    alert('⛔ هذا اللاعب ليس من قائمة ' + (T[teamId] || 'هذا النادي') + '. تم تحديث القائمة.');
+    updateLineupDropdowns();
+    return;
+  }
   if (getSuspSetFor(teamId).has(nrm(name))) {
     alert('⛔ هذا اللاعب موقوف في هذه الجولة ولا يمكن إدراجه في التشكيلة.');
     return;
@@ -3057,6 +3103,11 @@ function addBenchFromSelect() {
     return;
   }
 
+  if (!rosterList(cat, teamId).some(n => nrm(n) === nrm(name))) {
+    alert('⛔ هذا اللاعب ليس من قائمة ' + (T[teamId] || 'هذا النادي') + '. تم تحديث القائمة.');
+    updateLineupDropdowns();
+    return;
+  }
   // التحقق من عقوبات اللاعب
   try {
     const C_susp = getLeagueSusp(cat);
@@ -3093,7 +3144,7 @@ function autoFillStartersFromSquad() {
   if (!canEditCurrentLineup()) return;
   const teamId = getActiveTeamId();
   const data = getTeamLineupData(teamId);
-  const fullRoster = rosterList(cat);
+  const fullRoster = rosterList(cat, teamId);
 
   if (!fullRoster.length) {
     alert('قائمة الفريق فارغة.');
@@ -3545,7 +3596,7 @@ async function generateAdminPosterCanvas(u, cCat, opt) {
   adminStandingsCachedCanvas = cv;
   return cv;
 }
-window.addBenchFromSelect=addBenchFromSelect;window.addPlayerFromModal=addPlayerFromModal;window.addStarterFromSelect=addStarterFromSelect;window.autoFillStartersFromSquad=autoFillStartersFromSquad;window.closeMatchLineupModal=closeMatchLineupModal;window.closePlayersModal=closePlayersModal;window.copyMatchLineupText=copyMatchLineupText;window.deleteMatchSubstitution=deleteMatchSubstitution;window.deletePlayerFromModal=deletePlayerFromModal;window.editPlayerFromModal=editPlayerFromModal;window.recordMatchSubstitution=recordMatchSubstitution;window.removeBench=removeBench;window.removeStarter=removeStarter;window.renderPlayersModalList=renderPlayersModalList;window.restoreDefaultRosterConfirm=restoreDefaultRosterConfirm;window.switchLineupTeam=switchLineupTeam;window.switchPlayerModalCat=switchPlayerModalCat;window.switchPlayerModalTeam=switchPlayerModalTeam;window.toggleStarterCaptain=toggleStarterCaptain;window.toggleStarterGk=toggleStarterGk;window.openPlayersModal=openPlayersModal;window.openMatchLineupModal=openMatchLineupModal;
+window.purgeForeignLineupPlayers=purgeForeignLineupPlayers;window.addBenchFromSelect=addBenchFromSelect;window.addPlayerFromModal=addPlayerFromModal;window.addStarterFromSelect=addStarterFromSelect;window.autoFillStartersFromSquad=autoFillStartersFromSquad;window.closeMatchLineupModal=closeMatchLineupModal;window.closePlayersModal=closePlayersModal;window.copyMatchLineupText=copyMatchLineupText;window.deleteMatchSubstitution=deleteMatchSubstitution;window.deletePlayerFromModal=deletePlayerFromModal;window.editPlayerFromModal=editPlayerFromModal;window.recordMatchSubstitution=recordMatchSubstitution;window.removeBench=removeBench;window.removeStarter=removeStarter;window.renderPlayersModalList=renderPlayersModalList;window.restoreDefaultRosterConfirm=restoreDefaultRosterConfirm;window.switchLineupTeam=switchLineupTeam;window.switchPlayerModalCat=switchPlayerModalCat;window.switchPlayerModalTeam=switchPlayerModalTeam;window.toggleStarterCaptain=toggleStarterCaptain;window.toggleStarterGk=toggleStarterGk;window.openPlayersModal=openPlayersModal;window.openMatchLineupModal=openMatchLineupModal;
 window.OLD={DEF,snap:{},onSave:null,
  get store(){return store},
  state(o){if(o.style)style=o.style;if(o.font)store.font=o.font;if(o.cat)cat=o.cat;if(o.team)team=o.team;if(o.round)round=o.round;if(o.start)store.startAll=o.start;if(o.rosters)store.teamRosters=o.rosters;if('user' in o)currentUser=o.user},
