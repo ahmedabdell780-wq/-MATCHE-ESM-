@@ -1198,7 +1198,7 @@ document.addEventListener('DOMContentLoaded',chips);chips();
 </div>
 <div id="liveBar" hidden></div>
 <main id="app"></main>
-<nav id="nav"><button data-t="m" aria-pressed="true"><span class="ic">⚽</span><span class="lb">المباريات</span></button><button data-t="r" aria-pressed="false"><span class="ic">📋</span><span class="lb">النتائج</span></button><button data-t="s" aria-pressed="false"><span class="ic">🏆</span><span class="lb">الترتيب</span></button><button data-t="g" aria-pressed="false"><span class="ic">🥅</span><span class="lb">الهدافون</span></button><button data-t="ref" id="nref" aria-pressed="false" hidden><span class="ic">🏅</span><span class="lb">الحكام</span></button><button data-t="a" id="na" aria-pressed="false" hidden><span class="ic">👑</span><span class="lb">الإدارة</span></button></nav>
+<nav id="nav"><button data-t="m" aria-pressed="true"><span class="ic">⚽</span><span class="lb">المباريات</span></button><button data-t="r" aria-pressed="false"><span class="ic">📋</span><span class="lb">النتائج</span></button><button data-t="s" aria-pressed="false"><span class="ic">🏆</span><span class="lb">الترتيب</span></button><button data-t="g" aria-pressed="false"><span class="ic">🥅</span><span class="lb">الهدافون</span></button><button data-t="ref" id="nref" aria-pressed="false" hidden><span class="ic">🏅</span><span class="lb">الحكام</span></button><button data-t="pg" id="npg" aria-pressed="false" hidden><span class="ic">🗓️</span><span class="lb">البرنامج</span></button><button data-t="a" id="na" aria-pressed="false" hidden><span class="ic">👑</span><span class="lb">الإدارة</span></button></nav>
 <dialog id="dg"><h2 id="dt" style="margin-top:0"></h2>
 <label>حالة المباراة</label><select id="ms" class="f"><option value="sched">📅 مبرمجة — حفظ الموعد والملعب فقط</option><option value="done">✅ منتهية — إدخال النتيجة</option><option value="pp">⏳ مؤجلة</option><option value="ex">🚫 معفاة</option></select>
 <div id="schedBox" class="sec"><label>تاريخ المباراة</label><input id="sd" type="date"><label>التوقيت</label><input id="stm" type="time"><div class="act" style="margin:4px 0 0;justify-content:space-between;align-items:center"><small class="hint" id="tmHint" style="text-align:right;flex:1;margin:0"></small><button type="button" class="btn sm alt" id="tmDef">↺ الافتراضي</button></div>
@@ -4460,7 +4460,7 @@ function show(){
  $('gate').hidden=ok;
  $('app').hidden=false;   /* دائماً مرئي — الزائر والمسجّل */
  $('out').hidden=!ok;
- $('na').hidden=!(ok&&me.role==='admin');
+ $('na').hidden=!(ok&&me.role==='admin');if($('npg'))$('npg').hidden=!(ok&&me.role==='admin');
 if(ok){setTimeout(pushResume,2500);setTimeout(syncLocalScores,3500);if(!isVis()&&!isEntry())rcWake(lsGet(LK.r)||LIVE_RELAY)}
  msgUi();$('who').textContent=ok?(me.role==='admin'?(me.adminLevel==='assist'?'🛡️ مشرف مساعد':'👑 المشرف'):isVis()?'👁️ زائر':isEntry()?'📝 مسيّر · '+(T[me.teamId]||''):'⚽ '+(T[me.teamId]||'')):'👁️ زائر';
  draw()
@@ -5358,7 +5358,7 @@ const isAdminLike=()=>!!(me&&me.role==='admin');
 /* ---- رسم الواجهة ---- */
 function draw(){
  try{updateSeniorVisibility(); document.body.classList.toggle('sr-mode', isSenior());}catch(e){}
-try{ccUi();document.body.classList.toggle('vw',isView());document.body.classList.toggle('se',isEntry())}catch(e){}if(!me&&tab==='a')return;try{$('app').innerHTML=tab==='m'?fixtures():tab==='r'?results():tab==='s'?standings():tab==='g'?scorers():tab==='ref'?referees():admin()}catch(err){console.error('draw failed',err);$('app').innerHTML='<div class="card" style="direction:ltr;text-align:left;border:2px solid #b91c1c"><b style="color:#b91c1c">\u26a0\ufe0f Render error (tab '+tab+')</b><pre style="white-space:pre-wrap;word-break:break-word;font-size:12px;margin:8px 0 0">'+String(err&&err.message||err).replace(/</g,'&lt;')+'\n'+String(err&&err.stack||'').split('\n').slice(0,4).join('\n').replace(/</g,'&lt;')+'</pre></div>'}}
+try{ccUi();document.body.classList.toggle('vw',isView());document.body.classList.toggle('se',isEntry())}catch(e){}if(!me&&tab==='a')return;try{$('app').innerHTML=tab==='m'?fixtures():tab==='r'?results():tab==='s'?standings():tab==='g'?scorers():tab==='ref'?referees():tab==='pg'?progTab():admin()}catch(err){console.error('draw failed',err);$('app').innerHTML='<div class="card" style="direction:ltr;text-align:left;border:2px solid #b91c1c"><b style="color:#b91c1c">\u26a0\ufe0f Render error (tab '+tab+')</b><pre style="white-space:pre-wrap;word-break:break-word;font-size:12px;margin:8px 0 0">'+String(err&&err.message||err).replace(/</g,'&lt;')+'\n'+String(err&&err.stack||'').split('\n').slice(0,4).join('\n').replace(/</g,'&lt;')+'</pre></div>'}}
 const lg=id=>`<img class="lg" src="${LG[id]}" alt="">`;
 const lastRound=()=>{for(let r=maxRounds();r>=1;r--)if(pairs(r).m.some(([h,a])=>{const v=S[K(cat,r,h,a)];return v&&v.status==='confirmed'&&v.sh!==''&&v.sh!=null}))return r;return 1};
 function chips(){
@@ -5560,21 +5560,45 @@ function eastFxBody(){
   if(!eastInCat(hm)||!eastInCat(aw)){const t=[hm,aw].filter(i=>!eastInCat(i)).length===2?null:null;if(eastInCat(hm))rest.push(EAST_TEAMS[hm]);if(eastInCat(aw))rest.push(EAST_TEAMS[aw]);return}
   const k=eastFxKey(EXR,hm,aw),v=F[k]||{},has=eastHas(v);
   h+=`<div class="card mc mx2" style="--c1:31,90,52;--c2:31,90,52"><div class="mx"><div class="mxl">${eastMh(hm,aw,v)}</div>${mxPanel(v)}</div>
-  <div class="meta"><span>${mi2(v)}</span>${has?'<span class="b ok">✅ نتيجة</span>':''}</div>
+  <div class="meta"><span>${mi2(v)}</span>${has?'<span class="b ok">✅ نتيجة</span>':v.ex?'<span class="b no">🚫 معفاة</span>':v.pp?'<span class="b wt">⏳ مؤجلة</span>':''}</div>
   ${adm?`<div class="act mc-menu-items" style="margin-top:6px"><button class="btn sm" data-exe="${k}|${hm}|${aw}">✏️ ${has?'تعديل النتيجة':'الموعد / النتيجة'}</button></div>`:''}</div>`});
  if(rest.length)h+=`<div class="bye">🛌 مستريحة: ${rest.map(esc).join(' · ')}</div>`;
  return h+`<p style="font-size:12px;color:var(--mu);text-align:center">مباريات مجموعة وسط شرق تُسجَّل من المشرف ولا تؤثر تلقائياً على الترتيب اليدوي</p>`}
-function eastFxDlg(){let d=$('eastFxDlg');if(d)return d;d=document.createElement('dialog');d.id='eastFxDlg';d.style.cssText='width:min(96vw,440px);border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:16px';document.body.appendChild(d);
+function eastStadList(){const s=new Set(Object.values(STAD).filter(Boolean));Object.values(PUB.eastFx||{}).forEach(c=>Object.values(c||{}).forEach(v=>{if(v&&v.stad)s.add(v.stad)}));return[...s].sort((a,b)=>a.localeCompare(b,'ar'))}
+function eastStadOf(h){let r='';Object.values(PUB.eastFx||{}).forEach(c=>Object.entries(c||{}).forEach(([k,v])=>{const m=/^r\d+_(\d+)_\d+$/.exec(k);if(m&&+m[1]===+h&&v&&v.stad)r=v.stad}));return r}
+function eastFxDlg(){let d=$('eastFxDlg');if(d)return d;d=document.createElement('dialog');d.id='eastFxDlg';d.style.cssText='width:min(96vw,440px);max-height:92vh;overflow:auto;border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:16px';document.body.appendChild(d);
+ const g=i=>d.querySelector('#'+i),ui=()=>{const m=g('xM').value;g('xRes').hidden=m!=='done';g('xSch').hidden=m==='ex';
+  g('xHint').textContent=m==='sched'?'💡 احفظ الموعد الآن، وبعد نهاية المباراة اختر «منتهية» لإدخال النتيجة.':m==='done'?'أدخل النتيجة النهائية (يمكن تعديل الموعد أيضاً).':m==='pp'?'ستظهر المباراة كمؤجلة، ويمكنك تحديد الموعد الجديد.':'ستظهر المباراة كمعفاة.'},
+  tm=()=>{const i=defTimeInfo(cat,g('xD').value);g('xTh').textContent=i?`الافتراضي ${i.day} (${cat}): ${i.t} ${i.lb} — يمكنك تعديله.`:'اختر يوم الجمعة أو السبت ليُملأ التوقيت تلقائياً حسب الفئة.';g('xDef').hidden=!i};
+ d._ui=ui;d._tm=tm;
+ d.addEventListener('change',e=>{const t=e.target;if(t.id==='xM')ui();else if(t.id==='xD'){const x=defTime(cat,t.value);if(x&&(d._auto||!g('xT').value)){g('xT').value=x;d._auto=true}tm()}
+  else if(t.id==='xStS'){const o=t.value==='__o';g('xSt').hidden=!o;g('xSt').value=o?'':t.value;if(o)g('xSt').focus()}
+  else if(t.id==='xRfS'){const o=t.value==='__o';g('xRf').hidden=!o;g('xRf').value=o?'':t.value;if(o)g('xRf').focus()}});
+ d.addEventListener('input',e=>{if(e.target.id==='xT')d._auto=false});
  d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='xX')d.close();
-  else if(b.id==='xS'||b.id==='xC'){const k=d.dataset.k,clr=b.id==='xC';const g=i=>$('#'+i).value.trim();
-   const o=clr?{sh:'',sa:'',date:'',time:'',stad:''}:{sh:g('xH'),sa:g('xA'),date:g('xD'),time:g('xT'),stad:g('xSt')};
-   if(!clr&&(o.sh===''!==(o.sa===''))){return toast('أدخل نتيجة الفريقين معاً')}
+  else if(b.id==='xDef'){const x=defTime(cat,g('xD').value);if(x){g('xT').value=x;d._auto=true}}
+  else if(b.id==='xS'||b.id==='xC'){const k=d.dataset.k,clr=b.id==='xC',m=g('xM').value,pp=m==='pp',ex=m==='ex',done=m==='done';
+   let o;if(clr)o={sh:'',sa:'',pp:false,ex:false,date:'',time:'',stad:'',hc:false,ref:''};
+   else{const sh=g('xH').value.trim(),sa=g('xA').value.trim();if(done&&(sh===''||sa===''||+sh<0||+sa<0))return toast('⚠️ أدخل نتيجة صحيحة للمباراة المنتهية');
+    o={sh:done?String(+sh):'',sa:done?String(+sa):'',pp,ex,date:ex?'':g('xD').value,time:ex?'':g('xT').value,stad:ex?'':g('xSt').value.trim(),hc:ex?false:g('xHc').checked,ref:ex?'':g('xRf').value.trim()}}
    try{await db.collection('public').doc('eastFx').set({[cat]:{[k]:o}},{merge:true});PUB.eastFx=Object.assign({},PUB.eastFx,{[cat]:Object.assign({},eastFxAll(),{[k]:o})});toast('✅ تم الحفظ');d.close();draw()}catch(er){toast('⛔ تعذّر الحفظ')}}});return d}
 function eastFxEdit(s){const [k,h,a]=s.split('|'),v=eastFxAll()[k]||{},d=eastFxDlg();d.dataset.k=k;
- const f=(id,l,val,t,ph)=>`<label style="font-size:12.5px;font-weight:800;display:block;margin-top:8px">${l}<input id="${id}" ${t||''} value="${esc(val||'')}" placeholder="${ph||''}" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a;margin-top:3px"></label>`;
- d.innerHTML=`<h3 style="margin:0 0 4px;color:#0a2a4e">✏️ ${esc(EAST_TEAMS[h])} × ${esc(EAST_TEAMS[a])}</h3><div style="display:flex;gap:8px">${f('xH','أهداف '+EAST_TEAMS[h],v.sh,'type="number" min="0" inputmode="numeric"')}${f('xA','أهداف '+EAST_TEAMS[a],v.sa,'type="number" min="0" inputmode="numeric"')}</div><div style="display:flex;gap:8px">${f('xD','التاريخ',v.date,'type="date"')}${f('xT','الساعة',v.time,'type="time"')}</div>${f('xSt','الملعب',v.stad,'','اختياري')}
- <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="xS" style="flex:2">💾 حفظ</button><button class="btn alt" id="xC" style="flex:1;color:#8a1c2f">مسح</button><button class="btn alt" id="xX" style="flex:1;color:#10294a">إغلاق</button></div>`;d.showModal()}
+ const lb='font-size:12.5px;font-weight:800;display:block;margin-top:10px',ip='width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a;margin-top:3px',
+  has=v.sh!==undefined&&v.sh!==''&&v.sh!==null,st=v.ex?'ex':v.pp?'pp':has?'done':'sched',sl=eastStadList(),sv=v.stad||eastStadOf(h)||'',inL=sl.includes(sv),
+  rl=[...REFS].sort((x,y)=>x.localeCompare(y,'ar')),rv=v.ref||'',rin=rl.includes(rv);
+ d.innerHTML=`<h3 style="margin:0 0 4px;color:#0a2a4e">✏️ ${esc(EAST_TEAMS[h])} × ${esc(EAST_TEAMS[a])}</h3>
+ <label style="${lb}">حالة المباراة<select id="xM" style="${ip}"><option value="sched">📅 مبرمجة — حفظ الموعد والملعب فقط</option><option value="done">✅ منتهية — إدخال النتيجة</option><option value="pp">⏳ مؤجلة</option><option value="ex">🚫 معفاة</option></select></label>
+ <div id="xSch"><label style="${lb}">تاريخ المباراة<input id="xD" type="date" value="${esc(v.date||'')}" style="${ip}"></label>
+ <label style="${lb}">التوقيت<input id="xT" type="time" value="${esc(v.time||defTime(cat,v.date)||'')}" style="${ip}"></label>
+ <div style="display:flex;gap:8px;align-items:center;margin-top:4px"><small id="xTh" style="flex:1;font-size:12px;color:#5b6b85"></small><button type="button" class="btn sm alt" id="xDef" style="color:#10294a">↺ الافتراضي</button></div>
+ <label style="${lb}">الملعب<select id="xStS" style="${ip}"><option value="">— غير محدد —</option>${sl.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}<option value="__o">✍️ ملعب آخر…</option></select></label><input id="xSt" placeholder="اكتب اسم الملعب" value="${esc(sv)}" style="${ip}" ${inL||!sv?'hidden':''}>
+ <label style="display:flex;align-items:center;gap:8px;margin:10px 0;font-weight:800;font-size:14px;color:#8a1c2f"><input type="checkbox" id="xHc" ${v.hc?'checked':''} style="width:20px;height:20px"> 🔒 تُلعب دون جمهور (عقوبة)</label>
+ <label style="${lb}">⚖️ حكم المباراة<select id="xRfS" style="${ip}"><option value="">— بدون حكم / غير محدد —</option>${rl.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}<option value="__o">✍️ حكم آخر…</option></select></label><input id="xRf" placeholder="اكتب اسم الحكم" value="${esc(rv)}" style="${ip}" ${rin||!rv?'hidden':''}></div>
+ <div id="xRes"><div style="display:flex;gap:8px;align-items:flex-end"><label style="${lb};flex:1">${esc(EAST_TEAMS[h])}<input id="xH" type="number" min="0" inputmode="numeric" value="${esc(v.sh??'')}" style="${ip}"></label><b style="padding-bottom:10px">-</b><label style="${lb};flex:1">${esc(EAST_TEAMS[a])}<input id="xA" type="number" min="0" inputmode="numeric" value="${esc(v.sa??'')}" style="${ip}"></label></div></div>
+ <p id="xHint" style="font-size:12.5px;color:#5b6b85;margin:10px 0 0"></p>
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="xS" style="flex:2">💾 حفظ</button><button class="btn alt" id="xC" style="flex:1;color:#8a1c2f">مسح</button><button class="btn alt" id="xX" style="flex:1;color:#10294a">إغلاق</button></div>`;
+ d.querySelector('#xM').value=st;d.querySelector('#xStS').value=inL?sv:(sv?'__o':'');d.querySelector('#xRfS').value=rin?rv:(rv?'__o':'');d._auto=!v.time;d._ui();d._tm();d.showModal()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ev],[data-exr],[data-exe]');if(!t)return;
  if(t.dataset.ev){EV=t.dataset.ev;draw()}else if(t.dataset.exr){EXR=Math.max(1,Math.min(22,+t.dataset.exr));draw()}else if(t.dataset.exe)eastFxEdit(t.dataset.exe)});
 document.addEventListener('change',e=>{if(e.target.id==='exrs'){EXR=+e.target.value;draw()}});
@@ -6676,7 +6700,10 @@ $('br').onclick=async()=>{
 };
 
 /* ---- الملاعب والتوقيت الافتراضي ---- */
-const STAD={1:'حجوط',2:'سيدي عمر',3:'بوجبرون',4:'مراد',5:'مسلمون',6:'الداموس',7:'قوراية',8:'حجوط',9:'القليعة',10:'فجانة',11:'حجوط'};
+const STAD_Y={1:'حجوط',2:'سيدي عمر',3:'بوجبرون',4:'مراد',5:'مسلمون',6:'الداموس',7:'قوراية',8:'حجوط',9:'القليعة',10:'فجانة',11:'حجوط'};
+/* ملاعب الأكابر (15 فريقاً): ملعب كل فريق هو ملعب بلدته — مفصولة تماماً عن ملاعب الشبان */
+const STAD_S={1:'حجوط',2:'حجوط',3:'حجوط',4:'سيدي عمر',5:'القليعة',6:'الناظور',7:'بوجبرون',8:'الحطاطبة',9:'الدواودة',10:'سيدي راشد',11:'سيدي عمر',12:'القليعة',13:'الداموس',14:'الشعيبة',15:'القليعة'};
+const STAD=new Proxy({},{get:(t,k)=>(isSenior()?STAD_S:STAD_Y)[k],has:(t,k)=>k in(isSenior()?STAD_S:STAD_Y),ownKeys:()=>Reflect.ownKeys(isSenior()?STAD_S:STAD_Y),getOwnPropertyDescriptor:(t,k)=>{const m=isSenior()?STAD_S:STAD_Y;return k in m?{value:m[k],enumerable:true,configurable:true,writable:true}:undefined}});
 const DEFT={5:{U20:['09:00','صباحاً'],U17:['10:30','صباحاً'],U15:['14:00','بعد الظهر']},6:{U20:['09:00','صباحاً'],U17:['10:30','صباحاً'],U15:['12:00','زوالاً']}};
 const DAYN={5:'الجمعة',6:'السبت'};
 const defTimeInfo=(c,d)=>{if(!d)return null;const w=new Date(d+'T12:00').getDay(),r=(DEFT[w]||{})[c];return r?{t:r[0],lb:r[1],day:DAYN[w]}:null};
@@ -9982,6 +10009,89 @@ function mkPostRecap(c,r){const R=rcData(c,r);if(!R.played)return`📈 المل�
  if(R.refL[0])t+=`\n\n👨‍⚖️ الحكام: `+R.refL.map(q=>`${q.n} (${q.k} · 🟨${q.y} 🟥${q.r})`).join('، ');
  if(R.reds.length)t+=`\n🟥 المطرودون: `+R.reds.map(o=>`${o.n} (${T[o.t]})`).join('، ');
  return t+mkHT(c)}
+/* ===== 🗓️ تبويب برنامج المباريات: جدول احترافي بشعار الأكابر ===== */
+let PGR=0,PGC=null,PGN='',PGNT='',PGTK=0;
+const PG_AGE={U15:'أقل من 15 سنة',U17:'أقل من 17 سنة',U20:'أقل من 20 سنة',SENIOR:'الأكابر'},PG_CC={U20:'#6a35c9',U17:'#1f67d1',U15:'#17883f',SENIOR:'#0a2a4e'};
+const pgEastIn=(c,id)=>(eastData(c).rows||[]).some(x=>eastKey(x.n)===eastKey(EAST_TEAMS[id]));
+function pgData(r){const sen=isSenior(),P=pairs(r),cs=sen?['SENIOR']:CATS,secs={},EX=PUB.eastFx||{};
+ const add=(dk,date,grp,h,a,east,stad,c,time,pp)=>{const s=secs[dk]=secs[dk]||{dk,date,groups:{}},g=s.groups[grp]=s.groups[grp]||{name:grp,rows:{}},k=(east?'e':'w')+h+'-'+a,o=g.rows[k]=g.rows[k]||{h,a,east,stad:'',cats:[]};if(stad&&!o.stad)o.stad=stad;o.cats.push({c,time,pp})};
+ P.m.forEach(([h,a])=>cs.forEach(c=>{const v=S[K(c,r,h,a)]||{};if(v.ex)return;const pp=!!v.pp,dk=pp?'zp':(v.date||'zn');add(dk,pp?'':v.date,sen?'':'فوج وسط غرب',h,a,false,v.stad,c,pp?'':(v.time||defTime(c,v.date)||''),pp)}));
+ if(!sen)eastPairs(r).forEach(([h,a])=>CATS.forEach(c=>{if(!pgEastIn(c,h)||!pgEastIn(c,a))return;const v=((EX[c]||{})[eastFxKey(r,h,a)])||{};if(v.ex)return;const pp=!!v.pp,dk=pp?'zp':(v.date||'zn');add(dk,pp?'':v.date,'فوج وسط شرق',h,a,true,v.stad,c,pp?'':(v.time||defTime(c,v.date)||''),pp)}));
+ const ord=k=>k==='zn'?'9':k==='zp'?'99':k,list=Object.values(secs).sort((x,y)=>ord(x.dk).localeCompare(ord(y.dk)));
+ list.forEach(s=>{s.groups=Object.values(s.groups).sort((x,y)=>(x.name==='فوج وسط شرق'?0:1)-(y.name==='فوج وسط شرق'?0:1));s.groups.forEach(g=>{g.rows=Object.values(g.rows).sort((x,y)=>(x.stad||'~').localeCompare(y.stad||'~','ar')||x.h-y.h);g.rows.forEach(o=>o.cats.sort((x,y)=>(CATS.indexOf(y.c))-(CATS.indexOf(x.c))))})});
+ return{list,bye:P.bye!=null&&T[P.bye]?T[P.bye]:''}}
+function pgWrap(x,s,mw,fs){let n=fs;for(;;){x.font=F(900,n);const w=String(s).split(/\s+/),L=[];let c='';w.forEach(t=>{const q=c?c+' '+t:t;if(x.measureText(q).width>mw&&c){L.push(c);c=t}else c=q});L.push(c);if((L.length<=2&&L.every(l=>x.measureText(l).width<=mw))||n<=18)return{L,n};n-=2}}
+async function pgBuild(){const r=PGR,sen=isSenior(),D=pgData(r),W=1080,M=40,TW=W-2*M;
+ try{await preloadAppFont()}catch(e){}
+ const L=await imgOf(window.SENIOR_LOGO),ids=new Map;D.list.forEach(s=>s.groups.forEach(g=>g.rows.forEach(o=>[o.h,o.a].forEach(id=>{const nm=o.east?EAST_TEAMS[id]:T[id];ids.set((o.east?'e':'w')+id,{nm,src:o.east?eastLogo(nm):teamLogo(id)})}))));
+ const IM={};await Promise.all([...ids].map(async([k,o])=>{IM[k]=await imgOf(o.src)}));
+ const rowH=o=>Math.max(150,26+o.cats.length*46);
+ let H=470;D.list.forEach(s=>{H+=84+24;s.groups.forEach(g=>{if(g.name)H+=64+10;H+=46+8;g.rows.forEach(o=>{H+=rowH(o)+12});H+=14})});if(D.bye)H+=90;if(!D.list.length)H+=200;H+=190;
+ const k=Math.min(2,Math.sqrt(14e6/(W*H))),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const x=cv.getContext('2d');x.scale(k,k);x.direction='rtl';
+ const NV='#0a2a4e',GD='#e8b765',GD2='#f6e2b3';
+ let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#06182f');g.addColorStop(.5,'#0a2a4e');g.addColorStop(1,'#051326');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.globalAlpha=.05;x.fillStyle='#fff';for(let i=-4;i<12;i++){x.beginPath();x.moveTo(i*140,0);x.lineTo(i*140+70,0);x.lineTo(i*140-400,H);x.lineTo(i*140-470,H);x.closePath();x.fill()}x.restore();
+ if(L){x.save();x.globalAlpha=.06;const s=Math.min(900,H*.5);x.drawImage(L,W/2-s/2,H/2-s/2,s,s);x.restore()}
+ /* الرأس */
+ const hg=x.createRadialGradient(W/2,150,20,W/2,150,330);hg.addColorStop(0,'rgba(232,183,101,.28)');hg.addColorStop(1,'rgba(232,183,101,0)');x.fillStyle=hg;x.fillRect(0,0,W,420);
+ x.beginPath();x.arc(W/2,138,102,0,7);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=30;x.fill();x.shadowBlur=0;x.lineWidth=7;x.strokeStyle=GD;x.stroke();
+ if(L){x.save();x.beginPath();x.arc(W/2,138,92,0,7);x.clip();x.drawImage(L,W/2-92,46,184,184);x.restore()}
+ tx(x,window.SRT1||'البطولة الولائية لكرة القدم تيبازة',W/2,286,F(900,40),'#fff','center',W-90);
+ tx(x,sen?(window.SRT2||''):'فئة الشبان · الموسم الرياضي 2026-2027',W/2,330,F(700,26),GD,'center',W-120);
+ const ttl=PGN.trim()||('برنامج مباريات '+mkRL(r));x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=14;tx(x,ttl,W/2,398,F(900,60),'#fff','center',W-100);x.restore();
+ x.fillStyle=GD;rr(x,W/2-150,436,300,5,3);x.fill();[-1,1].forEach(d=>{x.beginPath();x.arc(W/2+d*178,438.5,6,0,7);x.fill()});
+ let y=470;
+ const band=(Y,h,txt,sub)=>{rr(x,M,Y,TW,h,h/2);const q=x.createLinearGradient(M,0,M+TW,0);q.addColorStop(0,'#b9803a');q.addColorStop(.5,'#f3d9a4');q.addColorStop(1,'#b9803a');x.fillStyle=q;x.fill();tx(x,txt,W/2,Y+h/2+2,F(900,40),NV,'center',TW-80)};
+ D.list.forEach(s=>{
+  const dl=s.dk==='zn'?'الموعد يُحدَّد لاحقاً':s.dk==='zp'?'مباريات مؤجلة':'📅 '+dAr(s.date);band(y,72,dl);y+=72+24;
+  s.groups.forEach(gp=>{
+   if(gp.name){rr(x,M+60,y,TW-120,54,27);x.fillStyle='rgba(255,255,255,.12)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(232,183,101,.7)';x.stroke();tx(x,`${mkRL(r)} · لفئة الشبان · ${gp.name}`,W/2,y+28,F(800,26),GD2,'center',TW-180);y+=64}
+   /* رأس الأعمدة */
+   rr(x,M,y,TW,42,12);x.fillStyle='rgba(255,255,255,.14)';x.fill();tx(x,'الملعب',M+TW-85,y+22,F(800,22),GD,'center');tx(x,'المقابلة',M+TW-170-280,y+22,F(800,22),GD,'center');tx(x,'الأصناف · التوقيت',M+135,y+22,F(800,22),GD,'center');y+=50;
+   gp.rows.forEach(o=>{const h=rowH(o);
+    x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=14;x.shadowOffsetY=4;rr(x,M,y,TW,h,20);x.fillStyle='#fdfaf2';x.fill();x.restore();
+    x.save();rr(x,M,y,TW,h,20);x.clip();x.fillStyle=GD;x.fillRect(M+TW-8,y,8,h);x.restore();
+    /* الملعب */
+    const sx=M+TW-8-81;tx(x,'🏟️',sx,y+h/2-26,F(700,34),'#000');const st=pgWrap(x,o.stad||'غير محدد',150,28);st.L.forEach((l,i)=>tx(x,l,sx,y+h/2+14+i*(st.n+4)-(st.L.length-1)*(st.n+4)/2,F(900,st.n),o.stad?NV:'#8a93a3','center',150));
+    /* الفريقان */
+    const cx=M+TW-170-280,side=(id,X)=>{const key=(o.east?'e':'w')+id,nm=o.east?EAST_TEAMS[id]:T[id],im=IM[key];
+     if(im){x.save();x.beginPath();x.arc(X,y+h/2-26,36,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle='#e5dcc4';x.stroke();x.clip();x.drawImage(im,X-30,y+h/2-26-30,60,60);x.restore()}else{x.beginPath();x.arc(X,y+h/2-26,36,0,7);x.fillStyle='#e9eef7';x.fill();tx(x,(nm||'?')[0],X,y+h/2-24,F(900,34),NV)}
+     const w=pgWrap(x,nm||'',250,26);w.L.forEach((l,i)=>tx(x,l,X,y+h/2+30+i*(w.n+4)-(w.L.length-1)*(w.n+4)/2+(w.L.length>1?4:0),F(900,w.n),NV,'center',255))};
+    side(o.h,cx+140);side(o.a,cx-140);
+    x.beginPath();x.arc(cx,y+h/2-14,26,0,7);x.fillStyle=NV;x.fill();tx(x,'VS',cx,y+h/2-12,F(900,22),GD,'center');
+    /* الأصناف */
+    const n=o.cats.length,cy0=y+h/2-(n*46-6)/2;o.cats.forEach((c,i)=>{const yy=cy0+i*46;rr(x,M+14,yy,242,40,20);x.fillStyle=c.pp?'#c0392b':PG_CC[c.c];x.fill();tx(x,PG_AGE[c.c],M+246,yy+21,F(800,19),'#fff','right',140);tx(x,c.pp?'مؤجلة':(c.time||'—'),M+34,yy+21,F(900,24),c.pp?'#fff':GD2,'left',90)});
+    y+=h+12});
+   y+=14})});
+ if(!D.list.length){tx(x,'لا توجد مباريات مبرمجة لهذه الجولة',W/2,y+80,F(800,36),'rgba(255,255,255,.7)','center',W-120);y+=200}
+ if(D.bye){rr(x,M,y,TW,70,20);x.fillStyle='rgba(255,255,255,.1)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(232,183,101,.6)';x.stroke();tx(x,`🛌 ${D.bye} — معفى`,W/2,y+36,F(900,32),GD2,'center',TW-60);y+=90}
+ /* التذييل */
+ x.fillStyle=GD;rr(x,W/2-150,y+10,300,4,2);x.fill();
+ tx(x,PGNT.trim()||'البرنامج قابل للتغيير حسب ما تقرّره الرابطة',W/2,y+50,F(700,24),'rgba(255,255,255,.8)','center',W-100);
+ tx(x,'الرابطة الولائية لكرة القدم تيبازة · WILAYA FOOTBALL LEAGUE TIPASA',W/2,y+92,F(800,22),GD,'center',W-80);tx(x,'esmesselmoune.onrender.com',W/2,y+128,F(700,20),'rgba(255,255,255,.55)','center');
+ return cv}
+async function pgRender(){const box=$('pgBox');if(!box)return;const tok=++PGTK;box.innerHTML='<p class="hint" style="text-align:center">⏳ جاري تصميم الجدول…</p>';
+ try{const cv=await pgBuild();if(tok!==PGTK||!$('pgBox'))return;PGC=cv;const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.88));if(tok!==PGTK||!$('pgBox'))return;const u=URL.createObjectURL(b);
+  $('pgBox').innerHTML=`<img src="${u}" alt="برنامج المباريات" style="width:100%;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.35)">`}
+ catch(e){console.log(e);if($('pgBox'))$('pgBox').innerHTML='<p class="hint" style="text-align:center">⚠️ تعذّر تصميم الجدول</p>'}}
+function progTab(){const sen=isSenior(),N=maxRounds();if(!PGR)PGR=Math.min(N,round||1);PGR=Math.max(1,Math.min(N,PGR));setTimeout(pgRender,30);
+ return `<div class="card" style="padding:12px"><h2 style="margin:0 0 8px">🗓️ برنامج المباريات</h2>
+ <div class="chips" style="margin:0 0 10px"><button class="chip" data-pgm="senior" aria-pressed="${sen}">👑 الأكابر</button><button class="chip" data-pgm="youth" aria-pressed="${!sen}">🧒 الشبان (وسط غرب + وسط شرق)</button></div>
+ <div class="rnd"><button class="btn sm" data-pgr="${PGR+1}" ${PGR>=N?'disabled':''}>›</button><select id="pgs">${Array.from({length:N},(_,i)=>`<option value="${i+1}" ${i+1===PGR?'selected':''}>الجولة ${i+1}${i>=halfRounds()?' (إياب)':' (ذهاب)'}</option>`).join('')}</select><button class="btn sm" data-pgr="${PGR-1}" ${PGR<=1?'disabled':''}>‹</button></div>
+ <input id="pgT" class="f" placeholder="عنوان مخصص (اختياري)" value="${esc(PGN)}" style="margin-top:8px"><input id="pgNt" class="f" placeholder="ملاحظة أسفل الجدول (اختياري)" value="${esc(PGNT)}" style="margin-top:6px">
+ <div class="act" style="margin:10px 0;flex-wrap:wrap"><button class="btn" id="pgShare">📤 مشاركة / حفظ الصورة</button><button class="btn alt" id="pgDl">⬇️ تحميل PNG</button><button class="btn alt" id="pgPost">📝 منشور نصي</button></div>
+ <p class="hint" style="margin:0 0 10px;text-align:right">يُبنى الجدول من مواعيد المباريات وملاعبها المسجّلة (تعديلها من بطاقة كل مباراة). تُجمَّع الأصناف تحت كل مباراة وتُرتَّب المباريات بحسب اليوم والفوج.</p>
+ <div id="pgBox"></div></div>`}
+function pgPostTxt(){const r=PGR,D=pgData(r);let t=`🗓️ ${PGN.trim()||'برنامج مباريات '+mkRL(r)}\n${window.SRT1||''}`;
+ D.list.forEach(s=>{t+=`\n\n📅 ${s.dk==='zn'?'الموعد يُحدَّد لاحقاً':s.dk==='zp'?'مباريات مؤجلة':dAr(s.date)}`;s.groups.forEach(g=>{if(g.name)t+=`\n\n🔹 ${g.name}`;g.rows.forEach(o=>{const a=o.east?EAST_TEAMS:T;t+=`\n⚽ ${a[o.h]} × ${a[o.a]}${o.stad?' — 🏟️ '+o.stad:''}\n   `+o.cats.map(c=>`${c.c==='SENIOR'?'':c.c+' '}${c.pp?'(مؤجلة)':c.time||''}`).join(' · ')})})});
+ if(D.bye)t+=`\n\n🛌 معفى: ${D.bye}`;return t+'\n\n#رابطة_تيبازة #برنامج_المباريات #كرة_القدم_الجزائرية'}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pgm],[data-pgr],#pgShare,#pgDl,#pgPost');if(!b)return;
+ if(b.dataset.pgm){window.switchLeagueMode(b.dataset.pgm);PGR=0;draw()}
+ else if(b.dataset.pgr){PGR=+b.dataset.pgr;draw()}
+ else if(b.id==='pgPost')openPost('🗓️ برنامج المباريات · منشور',pgPostTxt());
+ else if(b.id==='pgShare'||b.id==='pgDl'){if(!PGC)return toast('⏳ الجدول قيد التجهيز');const nm=`برنامج-الجولة-${PGR}.png`;if(b.id==='pgDl')await OLD.saveImg(PGC,nm);else await shareCanvas(PGC,nm,PGN||('برنامج مباريات '+mkRL(PGR)))}});
+document.addEventListener('change',e=>{if(e.target.id==='pgs'){PGR=+e.target.value;draw()}});
+document.addEventListener('input',e=>{if(e.target.id==='pgT'||e.target.id==='pgNt'){if(e.target.id==='pgT')PGN=e.target.value;else PGNT=e.target.value;clearTimeout(window.__pgt);window.__pgt=setTimeout(pgRender,500)}});
 function mkFrame(x,A,t){const _k=x.canvas.width/A.W;x.setTransform(_k,0,0,_k,0,0);x.globalAlpha=1;x.direction='rtl';x.clearRect(0,0,A.W,A.H);
  if(A.kind==='potr'){mkPotr(x,A,t);return}
  x.drawImage(A.bg,0,0);({table:isSenior()?mkTableSR:mkTable,scorers:mkScorersF,xi:mkXi,susp:mkSusp,res:mkRes,recap:mkRecap})[A.kind](x,A,t)}
