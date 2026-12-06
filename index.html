@@ -946,6 +946,130 @@ window.ndm=function(v){return String(v||'').replace(/[٠-٩]/g,function(c){retur
 window.fmM=function(m){var q=/^(\d{1,3})(?:\+(\d{1,2}))?/.exec(String(m||''));return q?(+q[1])+(q[2]?'+'+(+q[2]):''):''};
 window.msi=function(m){m=String(m==null?'':m).trim();if(/استراحة|^HT$/i.test(m))return{t:45,s:45.5,lbl:'استراحة'};var q=/^(\d+)(?:\s*\+\s*(\d+))?/.exec(m);if(!q)return{t:999,s:999,lbl:''};var b=+q[1],x=q[2]?+q[2]:0;return{t:b,s:b+x/100,lbl:b+(x?'+'+x:'')+"'"}};
 </script>
+<script>
+/* ================= 🎵 موسيقى الفيديو (إعلامية) — تُدمَج تلقائياً في كل فيديو ================= */
+(function(){
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const STYLES={
+ news:{n:'📰 إخباري — نبض',bpm:104,ch:[[110,.5],[87.31,.5],[130.81,.5],[98,.5]],min:[1,1,0,1],drums:'news'},
+ hype:{n:'🔥 حماسي — ملعب',bpm:126,ch:[[82.41],[65.41],[98],[73.42]],drums:'hype'},
+ epic:{n:'🏆 ملحمي — مجد',bpm:84,ch:[[73.42],[58.27],[87.31],[65.41]],drums:'epic'},
+ calm:{n:'🌙 هادئ — سرد',bpm:78,ch:[[65.41],[98],[110],[87.31]],drums:'calm'},
+ trap:{n:'🎧 إيقاع عصري',bpm:140,ch:[[65.41],[51.91],[77.78],[58.27]],drums:'trap'}
+};
+const CH_T={ // intervals (semitones) for chords per style: minor/major
+ news:[[0,3,7],[0,4,7],[0,4,7],[0,4,7]],hype:[[0,3,7],[0,4,7],[0,4,7],[0,4,7]],epic:[[0,3,7],[0,4,7],[0,4,7],[0,4,7]],calm:[[0,4,7],[0,4,7],[0,3,7],[0,4,7]],trap:[[0,3,7],[0,4,7],[0,4,7],[0,4,7]]};
+const hz=(r,s)=>r*Math.pow(2,s/12);
+function noiseBuf(ctx){if(ctx.__nb)return ctx.__nb;const b=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return ctx.__nb=b}
+function env(g,t,a,d,pk,end){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d+(end||0))}
+function osc(ctx,dest,type,f,t,a,d,pk,lp,det){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(det)o.detune.value=det;let n=g;if(lp){const F=ctx.createBiquadFilter();F.type='lowpass';F.frequency.value=lp;g.connect(F);n=F}env(g,t,a,d,pk);o.connect(g);n.connect(dest);o.start(t);o.stop(t+a+d+.1)}
+function kick(ctx,dest,t,v){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(dest);o.start(t);o.stop(t+.3)}
+function nz(ctx,dest,t,ft,fq,d,v){const s=ctx.createBufferSource();s.buffer=noiseBuf(ctx);const F=ctx.createBiquadFilter();F.type=ft;F.frequency.value=fq;const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(F);F.connect(g);g.connect(dest);s.start(t,Math.random()*.2);s.stop(t+d+.02)}
+function step(ctx,dest,K,st,t,sp){ // st = global 16th-step index, sp = seconds per step
+ const S=STYLES[K],bar=Math.floor(st/16),ci=bar%4,ps=st%16,root=S.ch[ci][0],iv=CH_T[K][ci],T=t;
+ const ch=iv.map(i=>hz(root*2,i));
+ if(K==='news'){
+  if(ps%4===0)kick(ctx,dest,T,.55);if(ps%8===4)nz(ctx,dest,T,'bandpass',1800,.12,.35);if(ps%2===0)nz(ctx,dest,T,'highpass',7000,.04,ps%4===2?.22:.12);
+  if(ps%2===0)osc(ctx,dest,'sawtooth',root,T,.005,.22,.2,520);
+  const a=[0,2,1,2,0,2,1,2][ps%8]??0; if(ps%2===1||ps%4===2)osc(ctx,dest,'triangle',ch[(ps>>1)%3]*2,T,.004,.16,.13);
+  if(ps===0)ch.forEach((f,i)=>osc(ctx,dest,'sawtooth',f,T,.25,sp*15,.045,900,i*5-5));
+ }else if(K==='hype'){
+  if(ps%4===0)kick(ctx,dest,T,.7);if(ps===4||ps===12)nz(ctx,dest,T,'bandpass',2200,.15,.4);if(ps%4===2)nz(ctx,dest,T,'highpass',8000,.06,.2);
+  if(ps%4===2)osc(ctx,dest,'sawtooth',root,T,.004,.2,.28,600);
+  if(ps%2===0)osc(ctx,dest,'square',ch[(ps>>1)%3]*2,T,.003,.1,.07,3000);
+  if(ps===0||ps===8)ch.forEach((f,i)=>osc(ctx,dest,'sawtooth',f,T,.01,sp*7,.05,1400,i*7-7));
+ }else if(K==='epic'){
+  if(ps===0){kick(ctx,dest,T,.8);ch.concat([hz(root,0),hz(root*2,12)]).forEach((f,i)=>osc(ctx,dest,'sawtooth',f,T,.9,sp*14,.05,1100,i*6-9))}
+  if(ps===8)kick(ctx,dest,T,.5);if(ps%4===0&&bar%2===1)osc(ctx,dest,'sine',root*1.5,T,.003,.35,.5);if(ps%2===0&&bar%4===3)nz(ctx,dest,T,'highpass',6000,.05,.1+ps*.012);
+  if(ps%4===0)osc(ctx,dest,'triangle',ch[(ps>>2)%3]*2,T,.01,.5,.12);
+ }else if(K==='calm'){
+  if(ps===0)ch.forEach((f,i)=>osc(ctx,dest,'triangle',f,T,.6,sp*15,.06,1200,i*4-4));
+  if(ps%2===0)osc(ctx,dest,'sine',ch[(ps>>1)%3]*2,T,.01,.6,.1);if(ps===0)osc(ctx,dest,'sine',root,T,.02,1.2,.28);
+ }else{ // trap
+  if(ps===0||ps===10)kick(ctx,dest,T,.7);if(ps===8)nz(ctx,dest,T,'bandpass',2000,.18,.45);
+  nz(ctx,dest,T,'highpass',9000,.03,(ps%2===0?.16:.08)+(bar%4===3&&ps>11?.1:0));
+  if(ps===0||ps===10||ps===13)osc(ctx,dest,'sine',root,T,.005,.45,.5);
+  if(ps%4===0)osc(ctx,dest,'triangle',ch[(ps>>2)%3]*2,T,.004,.2,.09);
+ }
+}
+function schedule(ctx,dest,K,from,to,state){const sp=60/STYLES[K].bpm/4;while(true){const t=state.t0+state.st*sp;if(t>=to)break;if(t>=from-0.05)step(ctx,dest,K,state.st,Math.max(t,ctx.currentTime||0)||t,sp);state.st++}}
+/* ---- الحالة والتخزين ---- */
+const M=window.MUS={ctx:null,buf:null,fname:'',
+ id:()=>LS('esm_mus')||'off',vol:()=>{const v=+LS('esm_musv');return v>=0&&v<=100&&LS('esm_musv')!==null?v:35},
+ on:()=>M.id()!=='off'&&(STYLES[M.id()]||(M.id()==='custom'&&M.buf)),
+ label:()=>{const i=M.id();return i==='off'?'بدون':i==='custom'?'🎵 '+(M.fname||'ملفي'):(STYLES[i]||{n:'بدون'}).n},
+ prime(){if(!M.ctx){try{M.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(M.ctx&&M.ctx.state==='suspended')M.ctx.resume().catch(()=>{});return M.ctx}};
+['pointerdown','touchstart','keydown'].forEach(e=>document.addEventListener(e,()=>M.prime(),{capture:true,passive:true}));
+/* IndexedDB للملف الصوتي */
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('esm_mus',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function idbSet(k,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+async function idbGet(k){const d=await idb();return new Promise((ok,no)=>{const r=d.transaction('f').objectStore('f').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function decode(ab){const c=M.prime()||new(window.AudioContext||window.webkitAudioContext)();return new Promise((ok,no)=>{const p=c.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})}
+M.loadCustom=async()=>{try{const r=await idbGet('file');if(r&&r.ab){M.fname=r.name||'ملفي';M.buf=await decode(r.ab.slice(0))}}catch(e){}};
+M.loadCustom().then(()=>M.upd&&M.upd());
+/* ---- مصدر الموسيقى: يُنشئ مساراً صوتياً (يدمج صوت الفيديو إن وُجد) ---- */
+M.mix=function(stream,aud){const c=M.prime();if(!c)return null;const dst=c.createMediaStreamDestination(),mg=c.createGain(),id=M.id();mg.gain.value=0;mg.connect(dst);
+ const srcs=[];aud.forEach(t=>{try{const s=c.createMediaStreamSource(new MediaStream([t]));s.connect(dst);srcs.push(s)}catch(e){}});
+ let timer=null,bs=null,started=false;
+ const api={track:dst.stream.getAudioTracks()[0],
+  start(){if(started)return;started=true;if(c.state==='suspended')c.resume();const now=c.currentTime,v=M.vol()/100*(id==='custom'?1:.7);mg.gain.cancelScheduledValues(now);mg.gain.setValueAtTime(0,now);mg.gain.linearRampToValueAtTime(v,now+.6);
+   if(id==='custom'&&M.buf){bs=c.createBufferSource();bs.buffer=M.buf;bs.loop=true;bs.connect(mg);bs.start(now)}
+   else if(STYLES[id]){const st={t0:now+.05,st:0};schedule(c,mg,id,now,now+1.5,st);timer=setInterval(()=>{schedule(c,mg,id,c.currentTime,c.currentTime+1.5,st)},400)}},
+  fade(d){try{const n=c.currentTime;mg.gain.cancelScheduledValues(n);mg.gain.setValueAtTime(mg.gain.value,n);mg.gain.linearRampToValueAtTime(0,n+d)}catch(e){}},
+  stop(){clearInterval(timer);try{bs&&bs.stop()}catch(e){}setTimeout(()=>{try{mg.disconnect();srcs.forEach(s=>s.disconnect())}catch(e){}},300)}};
+ return api};
+/* ---- التعديل العام على MediaRecorder ---- */
+const MR=window.MediaRecorder;
+if(MR){window.MediaRecorder=class extends MR{
+ constructor(stream,opt){let mx=null;
+  try{if(M.on()&&stream&&stream.getVideoTracks&&stream.getVideoTracks().length){const aud=stream.getAudioTracks();
+    if(aud.every(t=>!(t.getSettings&&t.getSettings().deviceId))){mx=M.mix(stream,aud);if(mx&&mx.track){aud.forEach(t=>stream.removeTrack(t));stream.addTrack(mx.track);
+     if(opt&&opt.mimeType&&!/mp4a|opus|vorbis|aac/.test(opt.mimeType)&&typeof vMime==='function'){opt=Object.assign({},opt);const mm=vMime(true);if(mm)opt.mimeType=mm}
+     else if(opt&&!opt.mimeType&&typeof vMime==='function'){}}else mx=null}}}catch(e){mx=null}
+  super(stream,opt);this.__m=mx;
+  if(mx)this.addEventListener('stop',()=>mx.stop())}
+ start(...a){this.__m&&this.__m.start();return super.start(...a)}
+ stop(){if(this.__m&&this.state==='recording'&&!this.__sp){this.__sp=1;this.__m.fade(.3);setTimeout(()=>{try{super.stop()}catch(e){}},320)}else{try{super.stop()}catch(e){}}}
+};window.MediaRecorder.isTypeSupported=MR.isTypeSupported.bind(MR)}
+/* ---- تصدير مقطع WAV ---- */
+function wav(buf){const n=buf.length,ch=buf.numberOfChannels,sr=buf.sampleRate,out=new DataView(new ArrayBuffer(44+n*2*ch));const w=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');out.setUint32(4,36+n*2*ch,true);w(8,'WAVEfmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,ch,true);out.setUint32(24,sr,true);out.setUint32(28,sr*2*ch,true);out.setUint16(32,2*ch,true);out.setUint16(34,16,true);w(36,'data');out.setUint32(40,n*2*ch,true);let o=44;const D=[];for(let c=0;c<ch;c++)D.push(buf.getChannelData(c));for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const s=Math.max(-1,Math.min(1,D[c][i]));out.setInt16(o,s<0?s*0x8000:s*0x7fff,true);o+=2}return new Blob([out],{type:'audio/wav'})}
+M.render=async(K,sec)=>{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new OC(2,44100*sec,44100),g=c.createGain();g.gain.setValueAtTime(.6,0);g.gain.setValueAtTime(.6,sec-2);g.gain.linearRampToValueAtTime(0,sec);g.connect(c.destination);schedule(c,g,K,0,sec,{t0:0,st:0});return await c.startRendering()};
+M.wavOf=async(K,sec)=>wav(await M.render(K,sec));
+/* ---- المعاينة ---- */
+let pv=null;
+M.preview=(id)=>{M.stopPv();const c=M.prime();if(!c)return;const g=c.createGain();g.gain.value=M.vol()/100*.7+.05;g.connect(c.destination);let tm=null,bs=null;
+ if(id==='custom'&&M.buf){bs=c.createBufferSource();bs.buffer=M.buf;bs.connect(g);bs.start()}
+ else if(STYLES[id]){const st={t0:c.currentTime+.05,st:0};schedule(c,g,id,c.currentTime,c.currentTime+1.5,st);tm=setInterval(()=>schedule(c,g,id,c.currentTime,c.currentTime+1.5,st),400)}
+ pv={stop(){clearInterval(tm);try{bs&&bs.stop()}catch(e){}try{g.disconnect()}catch(e){}}};setTimeout(()=>pv&&pv.stop&&M.stopPv(),14000)};
+M.stopPv=()=>{if(pv){pv.stop();pv=null}};
+/* ---- نافذة الاختيار ---- */
+M.upd=()=>{document.querySelectorAll('.musLbl').forEach(e=>e.textContent=M.label())};
+M.open=()=>{let d=document.getElementById('musDlg');if(!d){d=document.createElement('dialog');d.id='musDlg';d.style.cssText='max-width:430px;width:94%;border:1px solid var(--ln,#ddd);border-radius:22px;padding:14px;background:var(--card,#fff);color:var(--tx,#111);direction:rtl';document.body.appendChild(d);d.addEventListener('close',M.stopPv);
+  d.addEventListener('click',async ev=>{const b=ev.target.closest('[data-mu]');if(!b)return;const a=b.dataset.mu,id=b.dataset.id;
+   if(a==='pick'){SS('esm_mus',id);if(id==='custom'&&!M.buf)return d.querySelector('#musFile').click();M.upd();M.draw()}
+   else if(a==='pv'){M.preview(id)}else if(a==='st'){M.stopPv()}
+   else if(a==='dl'){b.disabled=true;const o=b.textContent;b.textContent='⏳ …';try{const bl=await M.wavOf(id,40),u=URL.createObjectURL(bl),A=document.createElement('a');A.href=u;A.download='موسيقى-'+id+'.wav';document.body.appendChild(A);A.click();A.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){alert('تعذّر التصدير')}b.textContent=o;b.disabled=false}
+   else if(a==='file')d.querySelector('#musFile').click();else if(a==='x'){M.stopPv();d.close()}});
+  d.addEventListener('input',e=>{if(e.target.id==='musVol'){SS('esm_musv',e.target.value);const l=d.querySelector('#musVl');if(l)l.textContent=e.target.value+'%'}});
+  d.addEventListener('change',async e=>{if(e.target.id!=='musFile')return;const f=e.target.files&&e.target.files[0];if(!f)return;try{const ab=await f.arrayBuffer();M.buf=await decode(ab.slice(0));M.fname=f.name.replace(/\.[^.]+$/,'');await idbSet('file',{name:M.fname,ab});SS('esm_mus','custom');M.upd();M.draw()}catch(er){alert('تعذّرت قراءة الملف الصوتي — جرّب mp3 أو m4a أو wav')}e.target.value=''})}
+ M.draw();d.showModal()};
+M.draw=()=>{const d=document.getElementById('musDlg');if(!d)return;const cur=M.id(),row=(id,n,extra)=>`<div style="display:flex;align-items:center;gap:6px;padding:8px;border:1.5px solid ${cur===id?'#1f9a4f':'var(--ln,#ddd)'};border-radius:14px;margin-top:6px;background:${cur===id?'rgba(31,154,79,.09)':'transparent'}"><button type="button" data-mu="pick" data-id="${id}" style="flex:1;text-align:right;background:none;border:0;font:inherit;font-weight:700;color:inherit;padding:4px">${cur===id?'✅ ':''}${n}</button>${extra||''}</div>`;
+ d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">🎵 موسيقى الفيديو</h3><button type="button" data-mu="x" class="btn alt sm">✕</button></div><p class="hint" style="margin:6px 0 4px;font-size:12.5px">تُدمَج تلقائياً في كل فيديو تُنشئه (النتائج، الترتيب، الهدافون، الأهداف، المقدّم…) وتتوقف معه. الاختيار محفوظ على هذا الجهاز.</p>`+
+ row('off','🔇 بدون موسيقى')+Object.keys(STYLES).map(k=>row(k,STYLES[k].n,`<button type="button" class="btn alt sm" data-mu="pv" data-id="${k}">▶</button><button type="button" class="btn alt sm" data-mu="dl" data-id="${k}" title="حفظ المقطع (40 ث) على الجهاز">⬇️</button>`)).join('')+
+ row('custom','📁 موسيقاي'+(M.fname?' — '+esc(M.fname):' (ارفع ملفاً من هاتفك)'),`${M.buf?`<button type="button" class="btn alt sm" data-mu="pv" data-id="custom">▶</button>`:''}<button type="button" class="btn alt sm" data-mu="file">${M.buf?'تغيير':'رفع'}</button>`)+
+ `<input type="file" id="musFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" hidden>
+ <label style="display:block;margin-top:12px;font-weight:700">🔊 مستوى الموسيقى: <span id="musVl">${M.vol()}%</span></label><input id="musVol" type="range" min="5" max="100" value="${M.vol()}" style="width:100%">
+ <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn alt sm" data-mu="st" style="flex:0 0 auto">⏹ إيقاف المعاينة</button><button type="button" class="btn" data-mu="x" style="flex:1">تم</button></div>`};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---- شريط الموسيقى قبل أزرار إنشاء الفيديو ---- */
+const IDS=['mkGo','gvGo','rvGo','vGo','svGo','avGo','rfoGo','rcvGo','sfvGo','tvGo','adminVideo'];
+function chips(){IDS.forEach(i=>{const b=document.getElementById(i);if(!b)return;const row=i==='adminVideo'?b:b.parentElement;if(!row||!row.parentElement)return;const p=row.previousElementSibling;if(p&&p.classList&&p.classList.contains('musRow'))return;const w=document.createElement('div');w.className='musRow';w.style.cssText='margin:8px 0';w.innerHTML='<button type="button" class="btn alt sm musOpen" style="width:100%">🎵 موسيقى الفيديو: <b class="musLbl">'+esc(M.label())+'</b> ▾</button>';row.parentElement.insertBefore(w,row)})}
+document.addEventListener('click',e=>{if(e.target.closest('.musOpen'))M.open()});
+let tk=null;new MutationObserver(()=>{if(tk)return;tk=setTimeout(()=>{tk=null;chips()},250)}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',chips);chips();
+})();
+
+</script>
 <script>window.escH=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}</script>
 <script>
 /* الخط المختار من «المظهر» — مصدر واحد لكل البطاقات والطباعة */
