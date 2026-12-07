@@ -7281,7 +7281,7 @@ async function shRefId(name,role){if(!name)return'';const ar=name,list=Object.va
  if(hit)return hit.id;try{const data={name:ar,role,phone:'',photo:'',notes:'أُضيف من ورقة المباراة',updatedAt:Date.now()},r=await db.collection('referees').add(data);REFEREES_DB[r.id]=Object.assign({id:r.id},data);return r.id}catch(e){return''}}
 async function runSheetImport(L){
  let ok=0,matched=0,total=0,fail=[];
- for(const x of L){try{
+ for(const x of L){try{const pr=[];
   const cat=x.cat,sen=shIsSen(cat),k=K(cat,x.round,x.home,x.away),kid=k.replace('|','_');
   const names=t=>((RO[t]||{})[cat]||[]).map(e=>typeof e==='string'?e:(e&&e.name)||'').filter(Boolean);
   const fix=(t,nm)=>{const ar=SH_AR[nm]||shTranslit(nm).ar,c1=shCanon(nm),c2=shCanon(ar),nl=names(t),h=nl.find(e=>{const c=shCanon(e);return c===c1||c===c2})||shBest(nl,ar);return h||ar};
@@ -7289,24 +7289,24 @@ async function runSheetImport(L){
    const pls=T0.starters.concat(T0.bench),lat=new Set(pls.map(p=>shCanon(p[1])));
    const cur=((RO[t]||{})[cat]||[]).filter(e=>!lat.has(shCanon(typeof e==='string'?e:(e&&e.name)||''))),have=new Set(cur.map(e=>shCanon(typeof e==='string'?e:(e&&e.name)||'')));
    pls.forEach(p=>{const ar=SH_AR[p[1]]||shTranslit(p[1]).ar,c=shCanon(ar);if(!have.has(c)&&!shBest(cur.map(e=>typeof e==='string'?e:(e&&e.name)||'').filter(Boolean),ar)){have.add(c);cur.push(ar)}});
-   await db.collection('rosters').doc(t+'_'+cat).set({teamId:+t,cat,roster:cur});
+   pr.push(db.collection('rosters').doc(t+'_'+cat).set({teamId:+t,cat,roster:cur}));
    RO[t]=RO[t]||{};RO[t][cat]=cur;RS[t+'_'+cat]=JSON.stringify(cur)}
   for(const t of Object.keys(x.teams)){const T0=x.teams[t];
    const pl=(p)=>{const nm=fix(t,p[1]);if(!T0.addRoster){total++;if(names(t).includes(nm))matched++}return{name:nm,num:String(p[0]),lic:p[2]||''}};
    const subs=T0.subs.map(u=>({outName:fix(t,u[2]),inName:fix(t,u[1]),minute:u[0]==='HT'?'الاستراحة':String(u[0]),reason:''}));
    subs.sort((a,b)=>msi(a.minute).s-msi(b.minute).s);
    const data={starters:T0.starters.map(p=>Object.assign(pl(p),{isGk:/g/.test(p[3]||''),isCaptain:/c/.test(p[3]||'')})),bench:T0.bench.map(p=>{const o=pl(p);if(/g/.test(p[3]||''))o.isGk=true;return o}),subs};
-   await db.collection('lineups').doc(kid+'_'+t).set({key:k,teamId:+t,home:x.home,away:x.away,data});
+   pr.push(db.collection('lineups').doc(kid+'_'+t).set({key:k,teamId:+t,home:x.home,away:x.away,data}));
    LU[k]=LU[k]||{};LU[k][t]=JSON.parse(JSON.stringify(data));LSS[kid+'_'+t]=JSON.stringify(data);pubSubs(k,t,data);
-   for(const m of T0.staff||[]){const nm=SH_AR[m[0]]||shTranslit(m[0]).ar,doc={teamId:+t,name:nm,kind:m[2],role:m[3],cat:m[2]==='coach'?cat:'',phone:'',img:'',order:Date.now()};if(sen)doc.league='senior';await db.collection('staff').doc('imp_'+m[1]).set(doc,{merge:true})}}
+   for(const m of T0.staff||[]){const nm=SH_AR[m[0]]||shTranslit(m[0]).ar,doc={teamId:+t,name:nm,kind:m[2],role:m[3],cat:m[2]==='coach'?cat:'',phone:'',img:'',order:Date.now()};if(sen)doc.league='senior';pr.push(db.collection('staff').doc('imp_'+m[1]).set(doc,{merge:true}))}}
   const F=x.F||{},gl=(t,arr)=>arr.map(g=>fix(g[2]==='عكسي'?(t===x.home?x.away:x.home):t,g[0])+(g[1]!==''&&g[1]!=null&&g[1]!=='HT'?' '+g[1]+"'":'')+(g[2]===1||g[2]==='جزاء'?' (جزاء)':(g[2]&&typeof g[2]==='string'?' ('+g[2]+')':''))).join(', '),glc=(t,arr)=>arr.map(g=>fix(t,g[0])+(g[1]!==''&&g[1]!=null&&g[1]!=='HT'?' '+g[1]+"'":'')+(g[5]?' (غير مباشرة)':'')).join(', ');
   const pens={h:x.goals.h.filter(g=>g[2]===1||g[2]==='جزاء').map(g=>g[1]),a:x.goals.a.filter(g=>g[2]===1||g[2]==='جزاء').map(g=>g[1])};
   /* الحكام: ربط بقاعدة الحكام (أو إنشاء حكم جديد) + حفظ التعيين */
-  const rr0={main:refResolve(F.ref),asst1:refResolve(F.asst1),asst2:refResolve(F.asst2),fourth:refResolve(F.fourth)},rid={main:await shRefId(rr0.main.name,'main'),asst1:await shRefId(rr0.asst1.name,'asst1'),asst2:await shRefId(rr0.asst2.name,'asst2'),fourth:await shRefId(rr0.fourth.name,'fourth')};
-  if(rid.main||rid.asst1||rid.asst2||rid.fourth){const ra={matchKey:kid,main:rid.main,asst1:rid.asst1,asst2:rid.asst2,fourth:rid.fourth,updatedAt:Date.now(),by:me.uid};await db.collection('refAssignments').doc(kid).set(ra);REFEREE_ASSIGN[kid]=ra}
+  const rr0={main:refResolve(F.ref),asst1:refResolve(F.asst1),asst2:refResolve(F.asst2),fourth:refResolve(F.fourth)},rid=await(async()=>{const[a,b,c,d]=await Promise.all([shRefId(rr0.main.name,'main'),shRefId(rr0.asst1.name,'asst1'),shRefId(rr0.asst2.name,'asst2'),shRefId(rr0.fourth.name,'fourth')]);return{main:a,asst1:b,asst2:c,fourth:d}})();
+  if(rid.main||rid.asst1||rid.asst2||rid.fourth){const ra={matchKey:kid,main:rid.main,asst1:rid.asst1,asst2:rid.asst2,fourth:rid.fourth,updatedAt:Date.now(),by:me.uid};pr.push(db.collection('refAssignments').doc(kid).set(ra));REFEREE_ASSIGN[kid]=ra}
   const d=Object.assign({},S[k]||{},{sh:x.sh,sa:x.sa,date:F.date||x.date||'',time:F.time||x.time||'',ref:rr0.main.name||F.ref||'',gh:gl(x.home,x.goals.h),ga:gl(x.away,x.goals.a),yh:glc(x.home,x.cards.yh),rh:glc(x.home,x.cards.rh),ya:glc(x.away,x.cards.ya),ra:glc(x.away,x.cards.ra),report:x.report,pens,sheet:x.id,status:'confirmed',confirmedBy:'admin'});
   if(F.stad)d.stad=F.stad;delete d._hid;delete d.pp;delete d.ex;['cyh','crh','cya','cra'].forEach(f=>delete d[f]);
-  await put(k,x.home,x.away,d);ok++
+  pr.push(put(k,x.home,x.away,d));await Promise.all(pr);ok++
  }catch(e){console.error('importSheets',e);fail.push((x.cat==='SENIOR'?'أكابر':x.cat)+' ج'+x.round+' ('+(e.code||e.message)+')')}}
  draw();
  toast(fail.length?('⚠️ تعذّر استيراد: '+fail.join(' · ')):('✅ تمّ الاستيراد'+(total?(' — '+matched+' من '+total+' لاعباً طابقوا قائمة النادي'):'')));
