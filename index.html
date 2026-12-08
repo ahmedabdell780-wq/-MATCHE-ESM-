@@ -11056,7 +11056,7 @@ function moNews(c,I,f){
   const W=MO.W;c.setTransform(MOS.sc,0,0,MOS.sc,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.globalAlpha=1;c.direction='rtl';c.textBaseline='middle';
   const bg=c.createLinearGradient(0,0,0,MO.H);bg.addColorStop(0,'#0f4378');bg.addColorStop(.38,'#0a2a4e');bg.addColorStop(1,'#050f26');c.fillStyle=bg;c.fillRect(0,0,W,MO.H);
   c.save();c.beginPath();c.rect(0,0,W,780);c.clip();const g0=c.createLinearGradient(0,0,0,780);g0.addColorStop(0,'#16508f');g0.addColorStop(1,'#0a2a4e');c.fillStyle=g0;c.fillRect(0,0,W,780);
-  if(MOS.photo){const im=MOS.photo,s=Math.max(W/im.width,780/im.height);c.drawImage(im,(W-im.width*s)/2,(780-im.height*s)/2,im.width*s,im.height*s)}else if(I.__lg){c.globalAlpha=.12;c.drawImage(I.__lg,W/2-280,390-280,560,560);c.globalAlpha=1}
+  if(MOS.photo){const im=MOS.photo,pz=MOS.pz||{z:1,x:0,y:0},s=Math.max(W/im.width,780/im.height)*pz.z;c.drawImage(im,(W-im.width*s)/2+pz.x,(780-im.height*s)/2+pz.y,im.width*s,im.height*s)}else if(I.__lg){c.globalAlpha=.12;c.drawImage(I.__lg,W/2-280,390-280,560,560);c.globalAlpha=1}
   const gf=c.createLinearGradient(0,400,0,780);gf.addColorStop(0,'rgba(5,15,38,0)');gf.addColorStop(1,'#050f26');c.fillStyle=gf;c.fillRect(0,400,W,380);
   const gt=c.createLinearGradient(0,0,0,220);gt.addColorStop(0,'rgba(5,15,38,.55)');gt.addColorStop(1,'rgba(5,15,38,0)');c.fillStyle=gt;c.fillRect(0,0,W,220);c.restore();
   if(I.__lg){const cx=W-64-66,cy=48+66;c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=22;c.fillStyle='#fffdf7';c.beginPath();c.arc(cx,cy,66,0,7);c.fill();c.restore();c.save();c.beginPath();c.arc(cx,cy,61,0,7);c.clip();c.drawImage(I.__lg,cx-61,cy-61,122,122);c.restore();c.strokeStyle='#e8b765';c.lineWidth=5;c.beginPath();c.arc(cx,cy,63,0,7);c.stroke()}
@@ -11278,7 +11278,7 @@ function moKey(c,x0,x1,y,h,col,al){if(isSenior()){_rcvKey(c,x0,x1,y,h,col,al);re
   c.save();c.fillStyle=col;c.globalAlpha=al;const w=Math.max(6,h*.55),g=h*.9;for(let x=x0;x<x1;x+=g+w){c.beginPath();c.moveTo(x+h*.6,y);c.lineTo(Math.min(x+h*.6+w,x1),y);c.lineTo(Math.min(x+w,x1),y+h);c.lineTo(x,y+h);c.closePath();c.fill()}c.restore()}
 
 function moToday(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
-MOS.f={stm:{date:moToday(),intro:'تُعلم رابطة كرة القدم لولاية تيبازة جميع الأندية والمتابعين بما يلي:'},news:{date:moToday()}};MOS.photo=null;
+MOS.f={stm:{date:moToday(),intro:'تُعلم رابطة كرة القدم لولاية تيبازة جميع الأندية والمتابعين بما يلي:'},news:{date:moToday()}};MOS.photo=null;MOS.pz={z:1,x:0,y:0};
 MOF.cmp=[['a','الفريق الأول','team'],['b','الفريق الثاني','team']];MOF.ply=[['t','النادي','team'],['p','اللاعب','player']];
 function moForm(){
   const box=$('moForm'),def=MOF[MOS.t];if(!def){box.innerHTML='';box.style.display='none';return}
@@ -11286,9 +11286,22 @@ function moForm(){
   const ids=Object.keys(T);if(MOS.t==='cmp'&&(!f.a||!f.b)){let tp=ids;try{tp=tbl(cat,lastRound()||1).map(x=>String(x.id))}catch(e){}f.a=f.a||tp[0];f.b=f.b||tp[1]||tp[0]}
   if(MOS.t==='ply'&&!f.t)f.t=ids[0];const names=MOS.t==='ply'?pCardNames(+f.t):[];if(MOS.t==='ply'&&!f.p&&names.length)f.p=names[0];
   const teams=ids.map(id=>`<option value="${id}">${esc(T[id])}</option>`).join('');
-  box.innerHTML=def.map(x=>x[2]==='team'?`<select data-mf="${x[0]}" style="${st}">${teams}</select>`:x[2]==='player'?`<select data-mf="${x[0]}" style="${st}">${names.length?'':'<option value="">— لا لاعبين مسجّلين —</option>'}${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select>`:x[2]==='t'?`<textarea data-mf="${x[0]}" rows="3" placeholder="${x[1]}" style="${st}"></textarea>`:`<input data-mf="${x[0]}" placeholder="${x[1]}" style="${st}">`).join('')+(MOS.t==='news'?`<label style="display:block;font-size:13px;font-weight:700;margin:6px 0 2px">📷 صورة الخبر (اختياري)</label><input type="file" id="moPh" accept="image/*" style="font-size:12px;width:100%">`:'');
+  box.innerHTML=def.map(x=>x[2]==='team'?`<select data-mf="${x[0]}" style="${st}">${teams}</select>`:x[2]==='player'?`<select data-mf="${x[0]}" style="${st}">${names.length?'':'<option value="">— لا لاعبين مسجّلين —</option>'}${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select>`:x[2]==='t'?`<textarea data-mf="${x[0]}" rows="3" placeholder="${x[1]}" style="${st}"></textarea>`:`<input data-mf="${x[0]}" placeholder="${x[1]}" style="${st}">`).join('')+(MOS.t==='news'?`<label style="display:block;font-size:13px;font-weight:700;margin:6px 0 2px">📷 صورة الخبر (اختياري)</label><input type="file" id="moPh" accept="image/*" style="font-size:12px;width:100%"><div id="moPz" style="margin-top:8px;padding:8px 10px;border:1.5px dashed #e8b765;border-radius:12px;font-size:12.5px;font-weight:700"><div style="display:flex;justify-content:space-between;align-items:center"><span>🔍 التحكم في الصورة</span><button type="button" id="moPr" class="btn alt sm" style="margin:0;padding:4px 10px">↺ إعادة الضبط</button></div><label style="display:flex;align-items:center;gap:8px;margin-top:6px">تكبير/تصغير<input type="range" id="moZ" dir="ltr" min="30" max="400" step="1" style="flex:1"></label><label style="display:flex;align-items:center;gap:8px;margin-top:4px">يمين ⇄ يسار<input type="range" id="moX" dir="ltr" min="-900" max="900" step="2" style="flex:1"></label><label style="display:flex;align-items:center;gap:8px;margin-top:4px">أعلى ⇅ أسفل<input type="range" id="moY" dir="ltr" min="-700" max="700" step="2" style="flex:1"></label><div style="margin-top:4px;color:#8a5a2c;font-weight:600">يمكنك أيضاً سحب الصورة بإصبعك فوق المعاينة، وتكبيرها بإصبعين.</div></div>`:'');
   box.querySelectorAll('[data-mf]').forEach(el=>{el.value=f[el.dataset.mf]==null?'':f[el.dataset.mf]});
-  const ph=$('moPh');if(ph)ph.onchange=()=>{const fl=ph.files&&ph.files[0];if(!fl){MOS.photo=null;moDraw();return}const u=URL.createObjectURL(fl),im=new Image();im.onload=()=>{MOS.photo=im;moDraw()};im.src=u}}
+  const ph=$('moPh');if(ph)ph.onchange=()=>{const fl=ph.files&&ph.files[0];if(!fl){MOS.photo=null;moPzSync();moDraw();return}const u=URL.createObjectURL(fl),im=new Image();im.onload=()=>{MOS.photo=im;MOS.pz={z:1,x:0,y:0};moPzSync();moDraw()};im.src=u};
+  const pz=$('moPz');if(pz){const ap=()=>{MOS.pz={z:(+$('moZ').value)/100,x:+$('moX').value,y:+$('moY').value};moPzDraw()};['moZ','moX','moY'].forEach(i=>$(i).oninput=ap);$('moPr').onclick=()=>{MOS.pz={z:1,x:0,y:0};moPzSync();moDraw()}}
+  moPzSync()}
+let _pzRaf=0;function moPzDraw(){if(_pzRaf)return;_pzRaf=requestAnimationFrame(()=>{_pzRaf=0;moDraw()})}
+function moPzSync(){const pz=MOS.pz||(MOS.pz={z:1,x:0,y:0}),box=$('moPz');if(box){box.style.opacity=MOS.photo?'1':'.45';box.style.pointerEvents=MOS.photo?'':'none';$('moZ').value=Math.round(pz.z*100);$('moX').value=Math.round(pz.x);$('moY').value=Math.round(pz.y)}if(MOS.cv)MOS.cv.style.touchAction=(MOS.t==='news'&&MOS.photo)?'none':''}
+/* سحب الصورة بإصبع وتكبيرها بإصبعين فوق المعاينة */
+function moPzGestures(cv){const P=new Map();let d0=0,z0=1;
+  cv.addEventListener('pointerdown',e=>{if(MOS.t!=='news'||!MOS.photo)return;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){const a=[...P.values()];d0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);z0=MOS.pz.z}e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const k=MO.W/cv.getBoundingClientRect().width,dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+   if(P.size===1){MOS.pz.x=Math.max(-900,Math.min(900,MOS.pz.x+dx*k));MOS.pz.y=Math.max(-700,Math.min(700,MOS.pz.y+dy*k))}
+   else if(P.size===2&&d0){const a=[...P.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);MOS.pz.z=Math.max(.3,Math.min(4,z0*d/d0))}
+   moPzSync();moPzDraw();e.preventDefault()});
+  const up=e=>{P.delete(e.pointerId);d0=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{if(MOS.t!=='news'||!MOS.photo)return;e.preventDefault();MOS.pz.z=Math.max(.3,Math.min(4,MOS.pz.z*(e.deltaY<0?1.06:.94)));moPzSync();moPzDraw()},{passive:false})}
 
 async function moDraw(){
   if(MOS.busy){MOS.again=true;return}MOS.busy=true;const cv=MOS.cv,c=cv.getContext('2d'),info=$('moInfo');info.textContent='⏳ جاري إنشاء الصورة…';$('moSave').disabled=true;
@@ -11325,7 +11338,7 @@ function moDlg(){
   <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:700"><span>الدقة:</span><select id="moQ" style="flex:1;padding:7px;border-radius:10px;border:1.5px solid #e8b765;font:inherit"><option value="2">مضاعفة 2160×2700 — الأوضح على فيسبوك</option><option value="1">عادية 1080×1350 — أخف</option></select></div>
   <div id="moInfo" style="margin:10px 0;font-size:13px;min-height:20px;color:#8a5a2c;font-weight:700"></div>
   <div style="display:flex;gap:8px"><button class="btn" id="moSave" style="flex:2">💾 حفظ / مشاركة الصورة</button><button class="btn alt" id="moX" style="flex:1">إغلاق</button></div>`;
-  document.body.appendChild(d);MOS.cv=$('moCv');
+  document.body.appendChild(d);MOS.cv=$('moCv');moPzGestures(MOS.cv);
   const sync=()=>{const ty=MO.T.find(x=>x[0]===$('moT').value);$('moR').style.display=ty[2]?'':'none';moForm()};
   let tm=0;d.addEventListener('input',e=>{const el=e.target.closest('[data-mf]');if(!el)return;MOS.f[MOS.t][el.dataset.mf]=el.value;if(MOS.t==='ply'&&el.dataset.mf==='t'){MOS.f.ply.p='';moForm()}clearTimeout(tm);tm=setTimeout(moDraw,350)});
   $('moT').onchange=()=>{MOS.t=$('moT').value;if(MOS.t==='rnd')MOS.r=Math.max(1,rndLast()||lastRound()||1);const nx=MOS.t==='fix'||MOS.t==='sus';if(nx&&MOS.r<=lastRound())MOS.r=Math.min(maxRounds(),lastRound()+1);if(!nx&&MOS.r>lastRound())MOS.r=Math.max(1,lastRound());$('moR').value=MOS.r;sync();moDraw()};
