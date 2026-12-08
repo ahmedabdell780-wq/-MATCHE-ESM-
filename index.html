@@ -11025,7 +11025,7 @@ function cnRank(c,lt,o){
   if(r.pl){cnPlayer(c,r.ph,r.img,W0-208,cy,60);two=cnNm(c,r.name,W0-286,cy,r.ph?410:410,r.npx||40,CN.NV);cnTx(c,r.sub||'',W0-286,cy+(two?46:32),26,'#7a5a1a','right',700,410)}
   else{cnLogo(c,r.img,W0-206,cy,58);cnTx(c,r.name,W0-282,cy-22,r.npx||42,CN.NV,'right',900,450);cnTx(c,r.sub||'',W0-282,cy+24,27,'#7a5a1a','right',700,450)}
   const bw=290,bx=x+34,bp=cnEz((lt-.7-i*.13)/.8)*(r.val/mx);c.fillStyle='#e8edf5';_rcvRR(c,bx,y+rh-34,bw,12,6);c.fill();if(bp>.01){const gr=c.createLinearGradient(bx,0,bx+bw,0);gr.addColorStop(0,'#f59a2c');gr.addColorStop(1,'#ffd067');c.fillStyle=gr;_rcvRR(c,bx,y+rh-34,Math.max(12,bw*bp),12,6);c.fill()}
-  const cu=cnEz((lt-.6-i*.13)/.9),tv=r.num!=null?String(Math.round(r.num*cu)):r.txt;cnTx(c,r.num!=null?(r.pre||'')+tv+(r.suf||''):tv,bx+bw/2,cy-14,r.vpx||78,i===0?CN.OR:'#e8861a','center',900,bw);
+  const cu=cnEz((lt-.6-i*.13)/.9),tv=r.num!=null?String(Math.round(r.num*cu)):r.txt;cnTx(c,r.num!=null?(r.pre?'\u202A'+r.pre+tv+'\u202C':tv)+(r.suf||''):tv,bx+bw/2,cy-14,r.vpx||78,i===0?CN.OR:'#e8861a','center',900,bw);
   c.restore()})}
 function cnStar(c,lt,o){
  cnPill(c,o.pill,190,cnEz(lt/.4));
@@ -11036,7 +11036,7 @@ function cnStar(c,lt,o){
  const b=cnEz((lt-.7)/.5);c.save();c.globalAlpha=b;c.translate(0,(1-b)*50);
  cnTx(c,o.name,540,985,o.name.length>18?66:82,'#fff','center',900,940);
  cnTx(c,o.team,540,1090,46,CN.GOLD,'center',900,860);c.restore();
- (o.chips||[]).forEach((k,i)=>{const q=cnEb((lt-1.1-i*.18)/.5);if(q<=0)return;const n=o.chips.length,w=(960-30*(n-1))/n,x=60+i*(w+30),y=1190;c.save();c.globalAlpha=Math.min(1,q*1.5);c.translate(0,(1-q)*80);cnCard(c,x,y,w,230,CN.OR);const cu=cnEz((lt-1.2-i*.18)/.9);cnTx(c,(k.v>0?(k.pre||''):'')+Math.round(k.v*cu)+(k.suf||''),x+w/2-6,y+100,100,CN.OR,'center',900,w-50);cnTx(c,k.l,x+w/2-6,y+186,31,CN.NV,'center',800,w-50);c.restore()})}
+ (o.chips||[]).forEach((k,i)=>{const q=cnEb((lt-1.1-i*.18)/.5);if(q<=0)return;const n=o.chips.length,w=(960-30*(n-1))/n,x=60+i*(w+30),y=1190;c.save();c.globalAlpha=Math.min(1,q*1.5);c.translate(0,(1-q)*80);cnCard(c,x,y,w,230,CN.OR);const cu=cnEz((lt-1.2-i*.18)/.9);cnTx(c,(k.v>0&&k.pre?'\u202A'+k.pre+Math.round(k.v*cu)+'\u202C':String(Math.round(k.v*cu)))+(k.suf||''),x+w/2-6,y+100,100,CN.OR,'center',900,w-50);cnTx(c,k.l,x+w/2-6,y+186,31,CN.NV,'center',800,w-50);c.restore()})}
 function cnKpiList(c,lt,o){
  cnPill(c,o.pill,190,cnEz(lt/.4));cnTitle(c,o.title,336,o.tpx||124,cnEz((lt-.1)/.4));cnSub(c,o.sub,438,46,cnEz((lt-.2)/.4));
  o.items.forEach((k,i)=>{const a=cnEb((lt-.35-i*.15)/.55);if(a<=0)return;const y=560+i*236,x=60,w=960,h=212,col=i%2?'#e8861a':CN.OR;c.save();c.translate((1-a)*620,0);c.globalAlpha=Math.min(1,a*1.6);cnCard(c,x,y,w,h,col);
@@ -11073,6 +11073,20 @@ function cnRecScene(c,lt,r,D){
   cnTx(c,r.l1,W0/2,1000,46,CN.NV,'center',900,860);cnTx(c,r.l2,W0/2,1090,40,'#a8620f','center',800,860)}
  else{cnLogo(c,r.img,W0/2,640,130);cnTx(c,r.big,W0/2,860,r.big&&r.big.length>16?60:78,CN.NV,'center',900,880);cnTx(c,r.l1,W0/2,960,40,'#6b5524','center',800,880);cnTx(c,r.l2,W0/2,1050,46,CN.OR,'center',900,880)}
  c.restore()}
+function cnTable(c,lt,o){
+ cnPill(c,'🏆 الترتيب العام',190,cnEz(lt/.4));cnTitle(c,o.title,330,o.tpx||112,cnEz((lt-.1)/.4));cnSub(c,o.sub,432,44,cnEz((lt-.2)/.4));
+ const n=o.rows.length,top=548,rh=Math.min(96,Math.floor((1840-top)/n)-6),gap=6,sen=o.sen;
+ const ha=cnEz((lt-.3)/.4);c.save();c.globalAlpha=ha;const hg=c.createLinearGradient(60,0,1020,0);hg.addColorStop(0,'#ffd067');hg.addColorStop(1,'#f59a2c');c.fillStyle=hg;_rcvRR(c,60,478,960,54,16);c.fill();
+ [['الفريق',862,'right'],['لعب',508],['فاز',436],['تعادل',366],['خسر',296],['الفارق',214],['النقاط',104]].forEach(h=>cnTx(c,h[0],h[1],506,26,CN.NV,h[2]||'center',900));c.restore();
+ o.rows.forEach((r,i)=>{const a=cnEb((lt-.45-i*.055)/.5);if(a<=0)return;const y=top+i*(rh+gap),cy=y+rh/2;c.save();c.translate((1-a)*700,0);c.globalAlpha=Math.min(1,a*1.6);
+  const lead=i===0;c.fillStyle='#fff';_rcvRR(c,60,y,960,rh,16);c.fill();if(lead){c.strokeStyle='#f2b41f';c.lineWidth=4;_rcvRR(c,62,y+2,956,rh-4,15);c.stroke()}
+  const bad=sen&&i>=n-3,bc=i<3?cnMedal[i]:bad?'#e03a3a':'#2b4a7e';c.fillStyle=bc;_rcvRR(c,946,y+rh/2-rh*.36,68,rh*.72,12);c.fill();cnTx(c,String(i+1),980,cy+2,Math.round(rh*.42),'#fff','center',900);
+  const lr=Math.min(rh*.36,32);if(r.img)cnLogo(c,r.img,904,cy,lr);
+  cnTx(c,r.name,904-lr-12,cy,Math.round(rh*.36),CN.NV,'right',900,300);
+  const cu=cnEz((lt-.7-i*.055)/.8),V=[[508,r.p],[436,r.w],[366,r.d],[296,r.l]];V.forEach(v=>cnTx(c,String(v[1]),v[0],cy+2,Math.round(rh*.38),'#243b66','center',800));
+  const gd=r.gd;cnTx(c,'\u202A'+(gd>0?'+':'')+gd+'\u202C',214,cy+2,Math.round(rh*.38),gd>0?'#1a9a4a':gd<0?'#d33':'#6b7a99','center',900);
+  cnTx(c,String(Math.round(r.pts*cu)),104,cy+2,Math.round(rh*.5),lead?CN.OR:'#e8861a','center',900);
+  c.restore()})}
 function cnScenes(L){
  const S=[],add=(k,dur,draw,hero)=>S.push({k,dur,draw,hero});const cats=L.cats;
  add('intro',5.6,(c,lt)=>{cnPill(c,'الحصيلة الشاملة · موسم 2026-2027',230,cnEz(lt/.5));cnTitle(c,'كل أرقام الموسم',420,128,cnEb((lt-.15)/.6));cnSub(c,cats.map(d=>d.name).join(' · '),540,50,cnEz((lt-.5)/.5));
@@ -11084,7 +11098,6 @@ function cnScenes(L){
   const pho=o=>D.ph&&D.ph[o.t+'|'+o.n]||null;
   if(D.G&&D.G.length)add('sco',4.8,(c,lt)=>cnRank(c,lt,{pill:'⚽ ترتيب الهدّافين',title:D.name,sub:'أفضل الهدّافين',rows:D.G.slice(0,5).map(o=>({pl:1,name:o.n,sub:cnT0(D,o.t),img:D.imgs[o.t],ph:pho(o),val:o.c,num:o.c}))}));
   if(D.sen&&D.G&&D.G.length){const g=D.G[0],ts=D.st.find(x=>x.id==g.t),sec=D.G[1];add('star',5,(c,lt)=>cnStar(c,lt,{pill:'👑 هدّاف البطولة',name:g.n,team:cnT0(D,g.t),img:D.imgs[g.t],ph:pho(g),chips:[{v:g.c,l:'هدف مسجّل'},{v:ts&&ts.gf?Math.round(g.c*100/ts.gf):0,suf:'%',l:'من أهداف فريقه'},{v:sec?g.c-sec.c:g.c,pre:'+',l:'الفارق عن الوصيف'}]}),{y:1700,r0:230,r1:230,al:.25})}
-  if(D.sen&&D.tb&&D.tb.length&&D.tb.some(x=>x.p)){const tb=D.tb.filter(x=>x.p).slice(0,5);add('std',4.6,(c,lt)=>cnRank(c,lt,{pill:'🏆 الترتيب العام',title:D.name,sub:'صدارة الجدول بعد الجولة '+D.R,rows:tb.map(x=>({name:cnT0(D,x.id),sub:`لعب ${x.p} · فاز ${x.w} · تعادل ${x.d} · خسر ${x.l}`,img:D.imgs[x.id],val:x.pts,num:x.pts,suf:' نقطة',vpx:54}))}))}
   const P=D.played;
   if(P.length){
    const att=P.slice().sort((a,b)=>b.gf-a.gf||b.gf/b.p-a.gf/a.p).slice(0,5),def=P.slice().sort((a,b)=>a.ga-b.ga||a.ga/a.p-b.ga/b.p).slice(0,5),mxd=Math.max(...def.map(s=>s.ga))+1;
@@ -11109,6 +11122,7 @@ function cnScenes(L){
    if(rd.length)add('red',4.4,(c,lt)=>cnRank(c,lt,{pill:'🟥 الأكثر طرداً',title:D.name,sub:'بطاقات حمراء',rows:rd.map(o=>({pl:1,name:o.n,sub:cnT0(D,o.t),img:D.imgs[o.t],ph:pho(o),val:o.r,num:o.r}))}));
    const fp={};D.cards.forEach(o=>{const q=fp[o.t]=fp[o.t]||{y:0,r:0};q.y+=o.y;q.r+=o.r});const fl=P.map(x=>({id:x.id,y:(fp[x.id]||{y:0}).y,r:(fp[x.id]||{r:0}).r,p:x.p})).sort((a,b)=>(a.y+3*a.r)-(b.y+3*b.r)||b.p-a.p).slice(0,5),mxf=Math.max(...fl.map(x=>x.y+3*x.r))+1;
    if(fl.length)add('fair',4.4,(c,lt)=>cnRank(c,lt,{pill:'🤝 اللعب النظيف',title:D.name,sub:'الأكثر انضباطاً (أقل بطاقات)',rows:fl.map(x=>({name:cnT0(D,x.id),sub:`🟨 ${x.y} · 🟥 ${x.r} في ${x.p} مباريات`,img:D.imgs[x.id],val:mxf-(x.y+3*x.r),num:x.y+x.r,suf:' بطاقة',vpx:54}))}))}});
+ cats.forEach(D=>{if(D.tb&&D.tb.some(x=>x.p)){const rows=D.tb.map(x=>({name:cnT0(D,x.id),img:D.imgs[x.id],p:x.p,w:x.w,d:x.d,l:x.l,gd:x.f-x.a,pts:x.pts}));add('table',3.2+rows.length*.06,(c,lt)=>cnTable(c,lt,{title:D.name,sub:'الترتيب بعد الجولة '+D.R,rows,sen:D.sen,tpx:D.name.length>6?96:112}),{y:1860,r0:140,r1:140,al:0})}});
  add('out',5.2,(c,lt)=>{cnPill(c,'تابعونا على صفحة الرابطة',270,cnEz(lt/.5));cnTitle(c,'شكراً لمتابعتكم',450,130,cnEb((lt-.15)/.6));cnSub(c,'رابطة كرة القدم لولاية تيبازة',572,52,cnEz((lt-.5)/.5));
   const a=cnEb((lt-.5)/.7);c.save();c.globalAlpha=Math.min(1,a);cnLogo(c,L.lg,W0/2,1560,150*(.6+.4*a));c.restore()},{y:1010,r0:300,r1:420,ease:1});
  return S}
@@ -11144,8 +11158,8 @@ async function cnCollect(keys,onP){
    /* صور اللاعبين */
    D.ph={};const want=[].concat(D.G.slice(0,6),D.cards.filter(o=>o.y>0).sort((a,b)=>b.y-a.y).slice(0,5),D.cards.filter(o=>o.r>0).sort((a,b)=>b.r-a.r).slice(0,5));
    await Promise.all(want.map(async o=>{const id=o.t+'|'+o.n;if(id in D.ph)return;let src=null;try{src=photoOf(o.t,o.n)}catch(e){}D.ph[id]=src?await imgOf(src):null}));
+   if(true){try{D.tb=tbl(k,D.R)}catch(e){D.tb=[]}}
    if(D.sen){
-    try{D.tb=tbl(k,D.R)}catch(e){D.tb=[]}
     const bins=[0,0,0,0,0,0];let nb=0;D.G.forEach(o=>(o.mins||[]).forEach(mn=>{const v=parseInt(mn,10);if(!(v>0))return;nb++;bins[Math.min(5,Math.floor((Math.min(v,90)-1)/15))]++}));D.bins=bins;D.nb=nb;
     const ty={pen:0,og:0,dbl:0,hat:0},hats=[];
     for(let r=1;r<=maxRounds();r++)pairs(r).m.forEach(([h,a])=>{const v=S[K(k,r,h,a)];if(!v||v.status!=='confirmed')return;[[h,'gh'],[a,'ga']].forEach(([t,key])=>{const pm={};parseG(v[key]).forEach(e=>{if(e.ty==='جزاء')ty.pen+=e.k;if(e.ty==='عكسي'){ty.og+=e.k;return}const f=full(t,e.n);pm[f]=(pm[f]||0)+e.k});Object.keys(pm).forEach(n=>{if(pm[n]>=3){ty.hat++;hats.push(n)}else if(pm[n]===2)ty.dbl++})})});
