@@ -10080,20 +10080,25 @@ function pgData(r,grp){const sen=isSenior(),P=pairs(r),cs=sen?['SENIOR']:CATS,se
  let L2=list;if(grp&&!sen){const w=grp==='E'?'فوج وسط شرق':'فوج وسط غرب';list.forEach(s=>{s.groups=s.groups.filter(g=>g.name===w)});L2=list.filter(s=>s.groups.length)}
  return{list:L2,bye:P.bye!=null&&T[P.bye]&&(sen||grp!=='E')?T[P.bye]:''}}
 function pgWrap(x,s,mw,fs){let n=fs;for(;;){x.font=F(900,n);const w=String(s).split(/\s+/),L=[];let c='';w.forEach(t=>{const q=c?c+' '+t:t;if(x.measureText(q).width>mw&&c){L.push(c);c=t}else c=q});L.push(c);if((L.length<=2&&L.every(l=>x.measureText(l).width<=mw))||n<=18)return{L,n};n-=2}}
+/* رسم صورة بجودة عالية: احتواء بالنسب الأصلية + تصغير تدريجي (نصفي) لتفادي التسنّن */
+function pgDraw(x,im,cx,cy,w,h){if(!im)return;const k=Math.abs(x.getTransform().a)||1,nw=im.naturalWidth||im.width,nh=im.naturalHeight||im.height;if(!nw||!nh)return;
+ const r=Math.min(w/nw,h/nh),dw=nw*r,dh=nh*r;let src=im,sw=nw,sh=nh;
+ while(sw>dw*k*2&&sw>8){sw=Math.max(1,Math.round(sw/2));sh=Math.max(1,Math.round(sh/2));const c=document.createElement('canvas');c.width=sw;c.height=sh;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(src,0,0,sw,sh);src=c}
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(src,cx-dw/2,cy-dh/2,dw,dh)}
 async function pgBuild(gx){const GG=gx||PGG,r=PGR,sen=isSenior(),D=pgData(r,sen?null:GG),W=1080,M=40,TW=W-2*M;
  try{await preloadAppFont()}catch(e){}
  const L=await imgOf(window.SENIOR_LOGO),ids=new Map;D.list.forEach(s=>s.groups.forEach(g=>g.rows.forEach(o=>[o.h,o.a].forEach(id=>{const nm=o.east?EAST_TEAMS[id]:T[id];ids.set((o.east?'e':'w')+id,{nm,src:o.east?eastLogo(nm):teamLogo(id)})}))));
  const IM={};await Promise.all([...ids].map(async([k,o])=>{IM[k]=await imgOf(o.src)}));
- const rowH=o=>Math.max(150,26+o.cats.length*46);
+ const rowH=o=>Math.max(sen?164:150,26+o.cats.length*46);
  let H=510;D.list.forEach(s=>{H+=84+24;s.groups.forEach(g=>{if(g.name)H+=64+10;H+=46+8;g.rows.forEach(o=>{H+=rowH(o)+12});H+=14})});if(D.bye)H+=90;if(!D.list.length)H+=200;H+=190;
- const k=Math.min(3,Math.sqrt(16e6/(W*H))),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const x=cv.getContext('2d');x.scale(k,k);x.direction='rtl';
+ const k=Math.min(3,Math.sqrt(16e6/(W*H))),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const x=cv.getContext('2d');x.scale(k,k);x.direction='rtl';x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';try{x.textRendering='geometricPrecision'}catch(e){}
  const NV='#0f2744',GD='#b98a3e',GD2='#0f2744',MU='#64748b',LN='#e2e8f0';
  x.fillStyle='#f4f6fa';x.fillRect(0,0,W,H);
  if(L){x.save();x.globalAlpha=.05;const s=Math.min(900,H*.5);x.drawImage(L,W/2-s/2,H/2-s/2,s,s);x.restore()}
  /* الرأس */
  x.fillStyle=NV;x.fillRect(0,0,W,300);x.fillStyle=GD;x.fillRect(0,300,W,5);
  x.beginPath();x.arc(W/2,138,102,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=6;x.strokeStyle=GD;x.stroke();
- if(L){x.save();x.beginPath();x.arc(W/2,138,92,0,7);x.clip();x.drawImage(L,W/2-92,46,184,184);x.restore()}
+ if(L){x.save();x.beginPath();x.arc(W/2,138,92,0,7);x.clip();pgDraw(x,L,W/2,138,184,184);x.restore()}
  tx(x,window.SRT1||'البطولة الولائية لكرة القدم تيبازة',W/2,350,F(900,36),NV,'center',W-90);
  tx(x,sen?(window.SRT2||''):'فئة الشبان · '+(GG==='E'?'فوج وسط شرق':'فوج وسط غرب')+' · الموسم 2026-2027',W/2,392,F(700,25),MU,'center',W-120);
  const ttl=PGN.trim()||('برنامج مباريات '+mkRL(r));tx(x,ttl,W/2,462,F(900,56),NV,'center',W-100);
@@ -10104,7 +10109,7 @@ async function pgBuild(gx){const GG=gx||PGG,r=PGR,sen=isSenior(),D=pgData(r,sen?
   s.groups.forEach(gp=>{
    if(gp.name){rr(x,M+60,y,TW-120,54,27);x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle=LN;x.stroke();tx(x,`${mkRL(r)} · لفئة الشبان · ${gp.name}`,W/2,y+28,F(800,26),NV,'center',TW-180);y+=64}
    /* رأس الأعمدة */
-   rr(x,M,y,TW,42,12);x.fillStyle='#e6ebf3';x.fill();tx(x,'الملعب',M+TW-85,y+22,F(800,22),MU,'center');tx(x,'المقابلة',M+TW-170-280,y+22,F(800,22),MU,'center');tx(x,'الأصناف · التوقيت',M+135,y+22,F(800,22),MU,'center');y+=50;
+   rr(x,M,y,TW,42,12);x.fillStyle='#e6ebf3';x.fill();tx(x,'الملعب',M+TW-85,y+22,F(800,22),MU,'center');tx(x,'المقابلة',M+TW-170-280,y+22,F(800,22),MU,'center');tx(x,sen?'التوقيت':'الأصناف · التوقيت',M+135,y+22,F(800,22),MU,'center');y+=50;
    gp.rows.forEach(o=>{const h=rowH(o);
     x.save();x.shadowColor='rgba(15,39,68,.12)';x.shadowBlur=14;x.shadowOffsetY=3;rr(x,M,y,TW,h,20);x.fillStyle='#fff';x.fill();x.restore();
     x.save();rr(x,M,y,TW,h,20);x.clip();x.fillStyle=NV;x.fillRect(M+TW-8,y,8,h);x.restore();
@@ -10112,12 +10117,12 @@ async function pgBuild(gx){const GG=gx||PGG,r=PGR,sen=isSenior(),D=pgData(r,sen?
     const sx=M+TW-8-81;tx(x,'🏟️',sx,y+h/2-26,F(700,34),'#000');const st=pgWrap(x,o.stad||'غير محدد',150,28);st.L.forEach((l,i)=>tx(x,l,sx,y+h/2+14+i*(st.n+4)-(st.L.length-1)*(st.n+4)/2,F(900,st.n),o.stad?NV:'#8a93a3','center',150));
     /* الفريقان */
     const cx=M+TW-170-280,side=(id,X)=>{const key=(o.east?'e':'w')+id,nm=o.east?EAST_TEAMS[id]:T[id],im=IM[key];
-     if(im){x.save();x.beginPath();x.arc(X,y+h/2-26,36,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle=LN;x.stroke();x.clip();x.drawImage(im,X-30,y+h/2-26-30,60,60);x.restore()}else{x.beginPath();x.arc(X,y+h/2-26,36,0,7);x.fillStyle='#e9eef7';x.fill();tx(x,(nm||'?')[0],X,y+h/2-24,F(900,34),NV)}
-     const w=pgWrap(x,nm||'',250,26);w.L.forEach((l,i)=>tx(x,l,X,y+h/2+30+i*(w.n+4)-(w.L.length-1)*(w.n+4)/2+(w.L.length>1?4:0),F(900,w.n),NV,'center',255))};
+     if(im){x.save();x.beginPath();x.arc(X,y+h/2-26,38,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle=LN;x.stroke();x.clip();pgDraw(x,im,X,y+h/2-26,62,62);x.restore()}else{x.beginPath();x.arc(X,y+h/2-26,36,0,7);x.fillStyle='#e9eef7';x.fill();tx(x,(nm||'?')[0],X,y+h/2-24,F(900,34),NV)}
+     const w=pgWrap(x,nm||'',250,30);w.L.forEach((l,i)=>tx(x,l,X,y+h/2+30+i*(w.n+4)-(w.L.length-1)*(w.n+4)/2+(w.L.length>1?4:0),F(900,w.n),NV,'center',255))};
     side(o.h,cx+140);side(o.a,cx-140);
     x.beginPath();x.arc(cx,y+h/2-14,26,0,7);x.fillStyle=NV;x.fill();tx(x,'VS',cx,y+h/2-12,F(900,22),'#fff','center');
     /* الأصناف */
-    const n=o.cats.length,cy0=y+h/2-(n*46-6)/2;o.cats.forEach((c,i)=>{const yy=cy0+i*46;rr(x,M+14,yy,242,40,20);x.fillStyle=c.pp?'#fde8e6':'#eef2f8';x.fill();x.lineWidth=1.5;x.strokeStyle=c.pp?'#f3b6b0':'#d5deec';x.stroke();tx(x,PG_AGE[c.c],M+246,yy+21,F(800,19),c.pp?'#b42318':MU,'right',140);tx(x,c.pp?'مؤجلة':(c.time||'—'),M+34,yy+21,F(900,24),c.pp?'#b42318':NV,'left',90)});
+    const n=o.cats.length,cy0=y+h/2-(n*46-6)/2;o.cats.forEach((c,i)=>{if(sen&&n===1){const pp=c.pp,ph=64,yy2=y+h/2-ph/2;rr(x,M+14,yy2,242,ph,32);x.fillStyle=pp?'#fde8e6':'#eef2f8';x.fill();x.lineWidth=2;x.strokeStyle=pp?'#f3b6b0':'#d5deec';x.stroke();tx(x,pp?'مؤجلة':(c.time||'—'),M+135,yy2+ph/2+2,F(900,38),pp?'#b42318':NV,'center',210);return}const yy=cy0+i*46;rr(x,M+14,yy,242,40,20);x.fillStyle=c.pp?'#fde8e6':'#eef2f8';x.fill();x.lineWidth=1.5;x.strokeStyle=c.pp?'#f3b6b0':'#d5deec';x.stroke();tx(x,PG_AGE[c.c],M+246,yy+21,F(800,19),c.pp?'#b42318':MU,'right',140);tx(x,c.pp?'مؤجلة':(c.time||'—'),M+34,yy+21,F(900,24),c.pp?'#b42318':NV,'left',90)});
     y+=h+12});
    y+=14})});
  if(!D.list.length){tx(x,'لا توجد مباريات مبرمجة لهذه الجولة',W/2,y+80,F(800,36),MU,'center',W-120);y+=200}
@@ -10130,7 +10135,7 @@ async function pgBuild(gx){const GG=gx||PGG,r=PGR,sen=isSenior(),D=pgData(r,sen?
 async function pgRender(){const tok=++PGTK,gs=isSenior()?['S']:['W','E'];
  for(const g of gs){const box=$('pgBox_'+g);if(box)box.innerHTML='<p class="hint" style="text-align:center">⏳ جاري تصميم الجدول…</p>'}
  PGCs={};
- for(const g of gs){try{const cv=await pgBuild(g==='S'?undefined:g);if(tok!==PGTK||!$('pgBox_'+g))return;PGCs[g]=cv;const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(tok!==PGTK||!$('pgBox_'+g))return;
+ for(const g of gs){try{const cv=await pgBuild(g==='S'?undefined:g);if(tok!==PGTK||!$('pgBox_'+g))return;PGCs[g]=cv;const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.96));if(tok!==PGTK||!$('pgBox_'+g))return;
   $('pgBox_'+g).innerHTML=`<img src="${URL.createObjectURL(b)}" alt="برنامج المباريات" style="width:100%;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.25)">`}
   catch(e){console.log(e);if($('pgBox_'+g))$('pgBox_'+g).innerHTML='<p class="hint" style="text-align:center">⚠️ تعذّر تصميم الجدول</p>'}}}
 const pgNm=g=>`برنامج-الجولة-${PGR}${g==='E'?'-وسط-شرق':g==='W'?'-وسط-غرب':''}.png`,pgLb=g=>g==='E'?'وسط شرق':g==='W'?'وسط غرب':'الأكابر';
