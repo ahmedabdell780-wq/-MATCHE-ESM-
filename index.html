@@ -5485,16 +5485,17 @@ const EAST_DEF={
   {n:'اتحاد الرياضي الناظور',p:6,w:1,d:2,l:3,f:5,a:9,pts:5},{n:'مشعل سيدي أعمر',p:6,w:1,d:0,l:5,f:13,a:24,pts:3},
   {n:'نجمة حالولة الساحلية الحطاطبة (2)',p:6,w:0,d:0,l:6,f:8,a:19,pts:0},{n:'آفاق خميستي',p:6,w:0,d:0,l:6,f:1,a:25,pts:0}]}};
 EAST_DEF.U15.rows[10].n='نجمة حالولة الساحلية الحطاطبة';
-const eastData=c=>(PUB.east&&PUB.east[c])||EAST_DEF[c]||{rows:[]};
+const eastData=c=>Object.assign({rows:[]},EAST_DEF[c]||{},(PUB.east&&PUB.east[c])||{});
 const eastKey=n=>nrm(String(n||''));
 const eastNk=n=>nrm(String(n||'')).replace(/بلدي[هة]/g,'').replace(/(^|\s)ال/g,'$1').replace(/\s+/g,'');
 let _eastKn=null;const eastKnown=()=>{if(_eastKn)return _eastKn;_eastKn={};const Ts=window.T_SENIOR||{},L=window.LG_SENIOR||{};Object.keys(Ts).forEach(i=>{if(L[i])_eastKn[eastNk(Ts[i])]=L[i]});return _eastKn};
 const eastLogo=n=>((PUB.eastLogos||{})[eastKey(n)])||eastKnown()[eastNk(n)]||'';
-function eastRows(c,upTo){const d=eastData(c),base=+d.rnd||0,F=(PUB.eastFx&&PUB.eastFx[c])||{},lim=upTo==null?22:upTo;
- const rows=(d.rows||[]).map((r,i)=>({...r,i,p:+r.p||0,w:+r.w||0,d:+r.d||0,l:+r.l||0,f:+r.f||0,a:+r.a||0,pts:+r.pts||0})),idx={};rows.forEach(r=>idx[eastKey(r.n)]=r);
- for(let r=base+1;r<=lim;r++)eastPairs(r).forEach(([h,a])=>{const v=F[eastFxKey(r,h,a)];if(!eastHas(v))return;const H=idx[eastKey(EAST_TEAMS[h])],A=idx[eastKey(EAST_TEAMS[a])];if(!H||!A)return;const sh=+v.sh,sa=+v.sa;H.p++;A.p++;H.f+=sh;H.a+=sa;A.f+=sa;A.a+=sh;if(sh>sa){H.w++;H.pts+=3;A.l++}else if(sh<sa){A.w++;A.pts+=3;H.l++}else{H.d++;A.d++;H.pts++;A.pts++}});
+function eastRows(c,upTo){const d=eastData(c),base=+d.rnd||0,F=(PUB.eastFx&&PUB.eastFx[c])||{},lim=upTo==null?22:upTo,useBase=!d.full&&(upTo==null||upTo>=base);
+ const rows=(d.rows||[]).map((r,i)=>useBase?{...r,i,p:+r.p||0,w:+r.w||0,d:+r.d||0,l:+r.l||0,f:+r.f||0,a:+r.a||0,pts:+r.pts||0}:{n:r.n,i,p:0,w:0,d:0,l:0,f:0,a:0,pts:0}),idx={};rows.forEach(r=>idx[eastKey(r.n)]=r);
+ for(let r=useBase?base+1:1;r<=lim;r++)eastPairs(r).forEach(([h,a])=>{const v=F[eastFxKey(r,h,a)];if(!eastHas(v))return;const H=idx[eastKey(EAST_TEAMS[h])],A=idx[eastKey(EAST_TEAMS[a])];if(!H||!A)return;const sh=+v.sh,sa=+v.sa;H.p++;A.p++;H.f+=sh;H.a+=sa;A.f+=sa;A.a+=sh;if(sh>sa){H.w++;H.pts+=3;A.l++}else if(sh<sa){A.w++;A.pts+=3;H.l++}else{H.d++;A.d++;H.pts++;A.pts++}});
+ (d.pen||[]).forEach(p=>{if((+p.from||1)>lim)return;const R=idx[eastKey(p.n)];if(R){R.pts-=(+p.pts||0);R.pen=(R.pen||0)+(+p.pts||0)}});
  rows.forEach(r=>r.diff=r.f-r.a);return rows.sort((x,y)=>y.pts-x.pts||y.diff-x.diff||y.f-x.f||x.i-y.i)}
-function eastCur(c){const d=eastData(c),base=+d.rnd||0,F=(PUB.eastFx&&PUB.eastFx[c])||{},has=k=>eastHas(F[k]),inC=id=>(d.rows||[]).some(r=>eastKey(r.n)===eastKey(EAST_TEAMS[id]));let last=base;for(let r=base+1;r<=22;r++){const ps=eastPairs(r).filter(([h,a])=>inC(h)&&inC(a));if(ps.length&&ps.some(([h,a])=>has(eastFxKey(r,h,a))))last=r;else break}return last}
+function eastCur(c){const d=eastData(c),base=d.full?0:(+d.rnd||0),F=(PUB.eastFx&&PUB.eastFx[c])||{},has=k=>eastHas(F[k]),inC=id=>(d.rows||[]).some(r=>eastKey(r.n)===eastKey(EAST_TEAMS[id]));let last=base;for(let r=base+1;r<=22;r++){const ps=eastPairs(r).filter(([h,a])=>inC(h)&&inC(a));if(ps.length&&ps.some(([h,a])=>has(eastFxKey(r,h,a))))last=r;else break}return last}
 let EUP=null,EUPc='';
 const eastSgn=n=>'\u200E'+(n>0?'+'+n:String(n));
 const eastIni=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('');
@@ -5503,20 +5504,22 @@ const eastLg=(n,sz)=>{const u=eastLogo(n);return u?`<img src="${u}" alt="" style
 function grpChips(){return `<div class="chips" style="margin:-4px 0 10px">${[['W','وسط غرب'],['E','وسط شرق']].map(([g,l])=>`<button class="chip" data-grp="${g}" aria-pressed="${GRP===g}">🧭 ${l}</button>`).join('')}</div>`}
 function eastView(){if(EV==='m')return chips()+grpChips()+evTabs()+eastFxBody();return eastTblView()}
 function eastTblView(){
- const d=eastData(cat),base=+d.rnd||0;if(EUPc!==cat||EUP==null||EUP<base){EUP=eastCur(cat);EUPc=cat}
+ const d=eastData(cat),base=+d.rnd||0;if(EUPc!==cat||EUP==null){EUP=Math.max(1,eastCur(cat));EUPc=cat}
  const rows=eastRows(cat,EUP),n=rows.length,adm=me&&me.role==='admin',rc=i=>i==0?'g1':i==1?'g2':i==2?'g3':i>=n-3?'lo':'',lgE=nm=>{const up=(PUB.eastLogos||{})[eastKey(nm)],u=eastLogo(nm);return u&&!up?`<img class="lg" src="${u}" alt="">`:eastLg(nm,30)};
- return chips()+grpChips()+evTabs()+`${adm?'<button class="btn alt" data-eedit="1" style="width:100%;margin-bottom:8px">✏️ تعديل الترتيب الأساسي والشعارات (وسط شرق)</button>':''}${rows.length?'<button class="btn alt" data-eimg="1" style="width:100%;margin-bottom:10px">📤 بطاقة الترتيب (وسط شرق)</button>':''}
- <div class="rnd"><select id="eus">${Array.from({length:22-Math.max(base,1)+1},(_,i)=>Math.max(base,1)+i).map(k=>`<option value="${k}" ${k===EUP?'selected':''}>بعد الجولة ${k}</option>`).join('')}</select></div>
+ return chips()+grpChips()+evTabs()+`${adm?'<button class="btn alt" data-eedit="1" style="width:100%;margin-bottom:8px">✏️ تعديل الترتيب الأساسي والشعارات (وسط شرق)</button>':''}${rows.length?'<button class="btn alt" data-eimg="1" style="width:100%;margin-bottom:10px">📷 حفظ الترتيب كصورة</button>':''}${me?'<button class="btn alt" data-mo="1" style="width:100%;margin-bottom:10px">🪪 منشور بهوية فئة الشبان</button>':''}${adm?'<button class="btn alt" data-epen="1" style="width:100%;margin-bottom:10px">⚖️ عقوبات النقاط (خصم نقاط)</button>':''}${rows.length?'<div class="act" style="margin:0 0 10px;flex-wrap:wrap"><button class="btn alt sm" data-etxt="1">📝 منشور الترتيب</button></div>':''}
+ <div class="rnd"><select id="eus">${Array.from({length:22},(_,i)=>i+1).map(k=>`<option value="${k}" ${k===EUP?'selected':''}>بعد الجولة ${k}</option>`).join('')}</select></div>
  <div class="tophd"><div class="yr">2026<br>2027</div><div class="ttl"><b>الترتيب</b><span>${esc(cat)} · مجموعة وسط شرق</span></div><img class="lgimg" src="${LEAGUE_YOUTH||LEAGUE}" alt=""></div>
- <div class="subl">بعد نهاية الجولة ${String(EUP).padStart(2,'0')}${d.date&&EUP===base?' · '+esc(d.date):''}</div>
+ <div class="subl">بعد نهاية الجولة ${String(EUP).padStart(2,'0')}${d.date&&EUP===base&&!d.full?' · '+esc(d.date):''}</div>
+ ${!d.full&&EUP<base?`<div style="margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff6dd;border:1.5px solid #e8b765;color:#6a4a10;font-size:13px;font-weight:800;line-height:1.7">ℹ️ الترتيب هنا محسوب من النتائج المسجَّلة للجولات 1–${EUP} فقط (لا يوجد ترتيب أساسي قبل الجولة ${base}).${adm?'<br><small style="font-weight:600">سجّل نتائج هذه الجولات من «المباريات والنتائج» ← ثم اختر هنا الجولة المطلوبة. وللاعتماد على النتائج في كل الجولات فعّل خيار «احسب من النتائج» في نافذة التعديل.</small>':''}</div>`:''}
  ${rows.length?`<div class="thd"><span>#</span><span>الفريق</span><span>لعب</span><span>فاز</span><span>تعادل</span><span>خسر</span><span>نقاط</span></div>
  ${rows.map((r,i)=>`<div class="tr"><span class="rk ${rc(i)}">${i+1}</span><span class="nm">${lgE(r.n)}<span>${esc(r.n)}${r.note?`<br><small style="font-weight:500;opacity:.7">${esc(r.note)}</small>`:''}</span></span><b class="c">${r.p}</b><b class="c">${r.w}</b><b class="c">${r.d}</b><b class="c">${r.l}</b><b class="c p">${r.pts}</b></div>`).join('')}
+ ${(d.pen||[]).filter(p=>(+p.from||1)<=EUP).map(p=>`<div style="margin:6px 0;padding:8px 12px;border-radius:12px;background:#fdeaee;border:1.5px solid #e23b3b66;color:#8a1c2f;font-size:12.5px;font-weight:700">⚖️ خصم ${esc(p.pts)} ${+p.pts===1?'نقطة':'نقاط'} من ${esc(p.n)}${p.note?' — '+esc(p.note):''}</div>`).join('')}
  <div class="lgd"><span style="background:#1a1f5e">المتصدر</span><span style="background:#22a84a">المركزان 2 و3</span><span style="background:#0f6b3a">المراكز الوسطى</span><span style="background:#e31e24">المراكز الأخيرة</span></div>`:'<div class="card" style="text-align:center;color:var(--mu)">لا توجد بيانات بعد — يُدخل المشرف الترتيب الأساسي</div>'}
  <div class="foot">الرابطة الولائية لكرة القدم تيبازة · ESM<small>esmesselmoune.onrender.com</small></div>
- <p style="font-size:12px;color:var(--mu);text-align:center">الترتيب بالنقاط ثم فارق الأهداف ثم الأهداف المسجلة · يُحدَّث تلقائياً من نتائج «المباريات والنتائج» بعد الجولة الأساسية${base?' ('+base+')':''}</p>`}
+ <p style="font-size:12px;color:var(--mu);text-align:center">الترتيب بالنقاط ثم فارق الأهداف ثم الأهداف المسجلة · يُحدَّث تلقائياً من نتائج «المباريات والنتائج»${d.full?' (محسوب من الجولة 1)':base?' بعد الجولة الأساسية ('+base+')':''}</p>`}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='eus'){EUP=+e.target.value;draw()}});
-function eastSpec(){const rows=eastRows(cat,EUP==null?eastCur(cat):EUP),d=eastData(cat),nt=rows.filter(r=>r.note).map(r=>r.n+' '+r.note).join(' · ');
- return{ic:'🏆',title:'ترتيب '+cat+' · وسط شرق',sub:'بعد الجولة '+(EUP==null?eastCur(cat):EUP)+((EUP==null?eastCur(cat):EUP)===(+d.rnd||0)&&d.date?' · '+d.date:''),cols:['#','الفريق','لعب','فاز','تعادل','خسر','له','عليه','±','نقاط'],rows:rows.map((r,i)=>[i+1,{img:eastLogo(r.n),txt:r.n,ini:eastIni(r.n)},r.p,r.w,r.d,r.l,r.f,r.a,eastSgn(r.diff),r.pts]),note:nt}}
+function eastSpec(){const up0=EUP==null?eastCur(cat):EUP,rows=eastRows(cat,up0),d=eastData(cat),nt=rows.filter(r=>r.note&&(d.full?false:up0>=(+d.rnd||0))).map(r=>r.n+' '+r.note).concat((d.pen||[]).filter(p=>(+p.from||1)<=up0).map(p=>'خصم '+p.pts+' نقاط من '+p.n)).join(' · ');
+ return{ic:'🏆',title:'ترتيب '+cat+' · وسط شرق',sub:'بعد الجولة '+(EUP==null?eastCur(cat):EUP)+((EUP==null?eastCur(cat):EUP)===(+d.rnd||0)&&d.date&&!d.full?' · '+d.date:''),cols:['#','الفريق','لعب','فاز','تعادل','خسر','له','عليه','±','نقاط'],rows:rows.map((r,i)=>[i+1,{img:eastLogo(r.n),txt:r.n,ini:eastIni(r.n)},r.p,r.w,r.d,r.l,r.f,r.a,eastSgn(r.diff),r.pts]),note:nt}}
 /* رفع شعار فريق (للمشرف) */
 function eastPick(name,done){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{
   const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
@@ -5536,22 +5539,38 @@ function eastDlg(){let d=$('eastDlg');if(d)return d;d=document.createElement('di
   else if(b.dataset.elg!==undefined){const n=EDT.rows[+b.dataset.elg].n;if(!n.trim())return toast('اكتب اسم الفريق أولاً');eastPick(n,()=>eastEdit(true))}
   else if(b.dataset.eld!==undefined){const n=EDT.rows[+b.dataset.eld].n;eastLogoDel(n,()=>eastEdit(true))}
   else if(b.id==='eSave'){const rows=EDT.rows.filter(r=>String(r.n).trim()).map(r=>({n:String(r.n).trim(),p:+r.p||0,w:+r.w||0,d:+r.d||0,l:+r.l||0,f:+r.f||0,a:+r.a||0,pts:+r.pts||0,note:String(r.note||'').trim()}));
-   const o={rows,rnd:+$('eRnd').value||0,date:$('eDate').value.trim()};
-   try{await db.collection('public').doc('east').set({[cat]:o},{merge:true});PUB.east=Object.assign({},PUB.east,{[cat]:o});toast('✅ حُفظ ترتيب وسط شرق');d.close();draw()}catch(er){toast('⛔ تعذّر الحفظ — تحقق من قواعد Firebase')}}});return d}
-function eastEdit(keep){const d=eastDlg();if(!keep||!EDT){const s=eastData(cat);EDT={rows:JSON.parse(JSON.stringify(s.rows||[])),rnd:s.rnd||'',date:s.date||''}}
+   const o={rows,rnd:+$('eRnd').value||0,date:$('eDate').value.trim(),full:!!$('eFull').checked};
+   try{await db.collection('public').doc('east').set({[cat]:o},{merge:true});PUB.east=Object.assign({},PUB.east,{[cat]:Object.assign({},(PUB.east||{})[cat]||{},o)});EUP=null;toast('✅ حُفظ ترتيب وسط شرق');d.close();draw()}catch(er){toast('⛔ تعذّر الحفظ — تحقق من قواعد Firebase')}}});return d}
+function eastEdit(keep){const d=eastDlg();if(!keep||!EDT){const s=eastData(cat);EDT={rows:JSON.parse(JSON.stringify(s.rows||[])),rnd:s.rnd||'',date:s.date||'',full:!!s.full}}
  const inp=(i,k,w,t)=>`<input data-ei="${i}" data-ek="${k}" ${t==='t'?'':'type="number" inputmode="numeric"'} value="${esc(String(EDT.rows[i][k]??''))}" style="width:${String(w).includes('%')?w:w+'px'};box-sizing:border-box;padding:6px 3px;border-radius:8px;border:1.5px solid #e8d9b0;font:inherit;text-align:center;background:#fff;color:#10294a">`;
  d.innerHTML=`<h3 style="margin:0 0 6px;color:#0a2a4e">✏️ ترتيب وسط شرق · ${esc(cat)}</h3><p style="font-size:12px;color:#6a5a3a;margin:0 0 8px">هذا هو الترتيب الأساسي (حتى «بعد الجولة»)؛ ما يُسجَّل بعدها في «المباريات والنتائج» يُضاف إليه تلقائياً. عدّل الأرقام كما في جدول الرابطة. تُحسب «لعب» و«النقاط» تلقائياً عند تغيير فاز/تعادل/خسر ويمكنك تعديلها يدوياً (للعقوبات مثلاً).</p>
  <div style="display:flex;gap:8px;margin-bottom:8px"><label style="flex:1;font-size:12px;font-weight:800">بعد الجولة<input id="eRnd" type="number" value="${esc(String(EDT.rnd||''))}" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a"></label><label style="flex:2;font-size:12px;font-weight:800">تاريخ الترتيب<input id="eDate" value="${esc(EDT.date||'')}" placeholder="2026/11/23" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a"></label></div>
+ <label style="display:flex;align-items:flex-start;gap:8px;margin:0 0 8px;padding:8px;border-radius:10px;background:#fff6dd;border:1.5px solid #e8b765;font-size:12.5px;font-weight:700;line-height:1.6"><input type="checkbox" id="eFull" ${EDT.full?'checked':''} style="width:20px;height:20px;flex:none"><span>🆕 احسب الترتيب من نتائج «المباريات والنتائج» ابتداءً من الجولة 1 (يتجاهل هذا الترتيب الأساسي). فعّله بعد إدخال نتائج الجولات الأولى كلها.</span></label>
  ${EDT.rows.map((r,i)=>`<div style="border:1.5px solid #e8d9b0;border-radius:12px;padding:8px;margin:6px 0"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><span style="flex:none">${eastLg(r.n,34)}</span>${inp(i,'n',150,'t').replace('width:150px','flex:1;min-width:0')}<button class="btn sm" data-elg="${i}" style="padding:4px 8px">🖼️</button>${eastLogo(r.n)?`<button class="btn alt sm" data-eld="${i}" style="padding:4px 8px;color:#10294a">↺</button>`:''}<button class="btn sm" data-edel="${i}" style="background:#8a1c2f;padding:4px 8px">🗑️</button></div>
  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:10.5px;color:#6a5a3a;text-align:center"><span>لعب</span><span>فاز</span><span>تعادل</span><span>خسر</span><span>له</span><span>عليه</span><span>نقاط</span>${['p','w','d','l','f','a','pts'].map(k=>inp(i,k,'100%')).join('')}</div>
  <input data-ei="${i}" data-ek="note" value="${esc(r.note||'')}" placeholder="ملاحظة (مثال: ناقص مباراة (-1))" style="width:100%;box-sizing:border-box;margin-top:6px;padding:6px;border-radius:8px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a"></div>`).join('')}
  <button class="btn alt" id="eAdd" style="width:100%;margin:6px 0;color:#10294a">➕ إضافة فريق</button><div style="display:flex;gap:8px"><button class="btn" id="eSave" style="flex:2">💾 حفظ</button><button class="btn alt" id="eX" style="flex:1;color:#10294a">إغلاق</button></div>`;
  if(!d.open)d.showModal()}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-grp],[data-eedit],[data-eimg]');if(!t)return;
- if(t.dataset.grp){GRP=t.dataset.grp;draw()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-grp],[data-eedit],[data-eimg],[data-epen],[data-etxt]');if(!t)return;
+ if(t.dataset.epen)eastPen();
+ else if(t.dataset.etxt){const up0=EUP==null?eastCur(cat):EUP,rows=eastRows(cat,up0);openPost('📝 منشور الترتيب',`🏆 ترتيب ${cat} · مجموعة وسط شرق\n📌 بعد الجولة ${up0}\n\n`+rows.map((r,i)=>`${i+1}. ${r.n} — ${r.pts} نقطة (${r.p} مباريات · ${r.w}ف ${r.d}ت ${r.l}خ · ${eastSgn(r.diff)})`).join('\n')+`\n\n#رابطة_تيبازة #${cat}`)}
+ else if(t.dataset.grp){GRP=t.dataset.grp;draw()}
  else if(t.dataset.eedit){EDT=null;eastEdit()}
  else if(t.dataset.eimg){pstImage('east',eastSpec()).catch(er=>{console.log(er);toast('⚠️ تعذّر إنشاء الصورة')})}});
 
+
+/* ⚖️ عقوبات النقاط — وسط شرق */
+function eastPen(){let d=$('eastPenDlg');if(!d){d=document.createElement('dialog');d.id='eastPenDlg';d.style.cssText='width:min(98vw,460px);max-height:92vh;overflow:auto;border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:14px';document.body.appendChild(d);
+  d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const L=d._L;
+   if(b.id==='epX')d.close();else if(b.id==='epAdd'){L.push({n:(eastRows(cat)[0]||{}).n||'',pts:1,from:1,note:''});eastPen()}
+   else if(b.dataset.epd!==undefined){L.splice(+b.dataset.epd,1);eastPen()}
+   else if(b.id==='epS'){const pen=L.filter(p=>p.n&&+p.pts>0).map(p=>({n:p.n,pts:+p.pts,from:+p.from||1,note:String(p.note||'').trim()}));
+    try{await db.collection('public').doc('east').set({[cat]:{pen}},{merge:true});PUB.east=Object.assign({},PUB.east,{[cat]:Object.assign({},(PUB.east||{})[cat]||{},{pen})});toast('✅ حُفظت العقوبات');d.close();draw()}catch(er){toast('⛔ تعذّر الحفظ')}}});
+  d.addEventListener('input',e=>{const t=e.target,i=t.dataset.epi;if(i===undefined)return;d._L[+i][t.dataset.epk]=t.value});}
+ if(!d.open||!d._L)d._L=JSON.parse(JSON.stringify(eastData(cat).pen||[]));const L=d._L,names=(eastData(cat).rows||[]).map(r=>r.n),ip='box-sizing:border-box;padding:6px;border-radius:8px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a';
+ d.innerHTML=`<h3 style="margin:0 0 6px;color:#0a2a4e">⚖️ عقوبات النقاط · ${esc(cat)} · وسط شرق</h3><p style="font-size:12px;color:#6a5a3a;margin:0 0 8px">تُخصم النقاط من الفريق ابتداءً من الجولة المحددة، وتظهر ملاحظة تحت الجدول. إن كانت العقوبة محسوبة أصلاً في الترتيب الأساسي فلا تُضفها هنا.</p>
+ ${L.map((p,i)=>`<div style="border:1.5px solid #e8d9b0;border-radius:12px;padding:8px;margin:6px 0"><select data-epi="${i}" data-epk="n" style="${ip};width:100%">${names.map(n=>`<option ${n===p.n?'selected':''}>${esc(n)}</option>`).join('')}</select><div style="display:flex;gap:6px;margin-top:6px"><label style="flex:1;font-size:11.5px">نقاط الخصم<input data-epi="${i}" data-epk="pts" type="number" min="1" value="${esc(String(p.pts))}" style="${ip};width:100%"></label><label style="flex:1;font-size:11.5px">من الجولة<input data-epi="${i}" data-epk="from" type="number" min="1" max="22" value="${esc(String(p.from))}" style="${ip};width:100%"></label><button class="btn sm" data-epd="${i}" style="background:#8a1c2f;align-self:flex-end">🗑️</button></div><input data-epi="${i}" data-epk="note" placeholder="السبب (اختياري)" value="${esc(p.note||'')}" style="${ip};width:100%;margin-top:6px"></div>`).join('')||'<p style="text-align:center;color:#6a5a3a">لا توجد عقوبات</p>'}
+ <button class="btn alt" id="epAdd" style="width:100%;margin:6px 0;color:#10294a">➕ إضافة عقوبة</button><div style="display:flex;gap:8px"><button class="btn" id="epS" style="flex:2">💾 حفظ</button><button class="btn alt" id="epX" style="flex:1;color:#10294a">إغلاق</button></div>`;if(!d.open)d.showModal()}
 /* ===== 📅 رزنامة مجموعة وسط شرق (12 فريقاً · 22 جولة) ===== */
 let EV='t',EXR=0;
 const EAST_TEAMS={1:'شباب رياضي بوهارون',2:'نجمة حالولة الساحلية الحطاطبة',3:'شباب رياضي الشعيبة',4:'آفاق خميستي',5:'نجمة القليعة',6:'اتحاد الرياضي الناظور',7:'نادي الرياضي الدواودة',8:'وداد رائد الحطاطبة',9:'غالي سيدي راشد',10:'رائد القليعة',11:'مشعل سيدي أعمر',12:'شباب أمن تيبازة'};
@@ -5578,7 +5597,7 @@ function eastFxBody(){
   <div class="meta"><span>${mi2(v)}</span>${has?'<span class="b ok">✅ نتيجة</span>':v.ex?'<span class="b no">🚫 معفاة</span>':v.pp?'<span class="b wt">⏳ مؤجلة</span>':''}</div>
   ${adm?`<div class="act mc-menu-items" style="margin-top:6px"><button class="btn sm" data-exe="${k}|${hm}|${aw}">✏️ ${has?'تعديل النتيجة':'الموعد / النتيجة'}</button></div>`:''}</div>`});
  if(rest.length)h+=`<div class="bye">🛌 مستريحة: ${rest.map(esc).join(' · ')}</div>`;
- return h+`<p style="font-size:12px;color:var(--mu);text-align:center">مباريات مجموعة وسط شرق تُسجَّل من المشرف ولا تؤثر تلقائياً على الترتيب اليدوي</p>`}
+ return h+`<p style="font-size:12px;color:var(--mu);text-align:center">مباريات مجموعة وسط شرق تُسجَّل من المشرف وتُحتسب نتائجها تلقائياً في «الترتيب»</p>`}
 function eastStadList(){const s=new Set(Object.values(STAD).filter(Boolean));Object.values(PUB.eastFx||{}).forEach(c=>Object.values(c||{}).forEach(v=>{if(v&&v.stad)s.add(v.stad)}));return[...s].sort((a,b)=>a.localeCompare(b,'ar'))}
 function eastStadOf(h){let r='';Object.values(PUB.eastFx||{}).forEach(c=>Object.entries(c||{}).forEach(([k,v])=>{const m=/^r\d+_(\d+)_\d+$/.exec(k);if(m&&+m[1]===+h&&v&&v.stad)r=v.stad}));return r}
 function eastFxDlg(){let d=$('eastFxDlg');if(d)return d;d=document.createElement('dialog');d.id='eastFxDlg';d.style.cssText='width:min(96vw,440px);max-height:92vh;overflow:auto;border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:16px';document.body.appendChild(d);
