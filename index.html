@@ -5375,6 +5375,7 @@ const isAdminLike=()=>!!(me&&me.role==='admin');
 
 /* ---- رسم الواجهة ---- */
 function draw(){
+ if(window.__drawHold>0){window.__drawPend=1;return}
  try{ycSync()}catch(e){console.error('ycSync',e)}
  try{ovApply()}catch(e){}
  try{updateSeniorVisibility(); document.body.classList.toggle('sr-mode', isSenior());}catch(e){}
@@ -7222,21 +7223,37 @@ async function shLoadOcr(){if(shOcrLib)return shOcrLib;
 function shPrep(cv){const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,0);const im=x.getImageData(0,0,o.width,o.height),d=im.data;let lo=255,hi=0;const g=new Uint8Array(d.length/4);for(let i=0,j=0;i<d.length;i+=4,j++){const v=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)|0;g[j]=v;if(v<lo)lo=v;if(v>hi)hi=v}
  const sp=Math.max(40,hi-lo);for(let i=0,j=0;i<d.length;i+=4,j++){let v=Math.max(0,Math.min(255,((g[j]-lo)*255/sp)|0));v=v>205?255:v;d[i]=d[i+1]=d[i+2]=v}x.putImageData(im,0,0);return o}
 /* تنظيف نتائج OCR في أقسام التبديلات/البطاقات/الأهداف: إسقاط رموز الأيقونات وإعادة قراءة خانة الدقيقة بالأرقام فقط */
-async function shOcrFix(items,W,recFn){
+async function shOcrFix(items,W,recFn,batchFn){
  const hd=items.filter(i=>/^changement/i.test(shNz(i.str))||/^carton/i.test(shNz(i.str))||/^buts?$/i.test(shNz(i.str))),y0=hd.length?Math.min(...hd.map(i=>i.y))-4:null;if(y0===null)return items;
- const out=[],half=W/2;
+ const out=[],half=W/2,need=[];
  for(const it of items){if(it.y<y0){out.push(it);continue}
   const sd=(it.x+it.x2)/2>=half?1:0,loc=((it.x+it.x2)/2-sd*half)/half,s=it.str,short=s.length<=3,num=/^\d{1,3}(\s*\+\s*\d+)?$/.test(s);
   if(short&&!num&&loc>0.9){continue}
-  if(short&&!num&&loc<0.215&&!/^(HT|MT)$/i.test(s)){let r='';try{r=recFn?await recFn(it):''}catch(e){}if(/^\d{1,3}(\+\d{1,2})?$/.test(r)&&parseInt(r)<=125)out.push(Object.assign({},it,{str:r+"'"}));continue}
+  if(short&&!num&&loc<0.215&&!/^(HT|MT)$/i.test(s)){const ph={__ph:it,i:need.length};need.push(it);out.push(ph);continue}
   out.push(it)}
- return out}
-async function shOcrCanvas(cv,W){const T=await shLoadOcr(),w=await T.createWorker('fra');
- try{try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})}catch(e){}
+ let rs=null;if(batchFn&&need.length>1){try{rs=await batchFn(need)}catch(e){rs=null}}
+ const res=[];
+ for(let n=0;n<need.length;n++){let r=rs&&rs[n]!=null?rs[n]:null;if(r===null){try{r=recFn?await recFn(need[n]):''}catch(e){r=''}}res.push(r)}
+ const fin=[];for(const o of out){if(o&&o.__ph){const r=res[o.i];if(/^\d{1,3}(\+\d{1,2})?$/.test(r)&&parseInt(r)<=125)fin.push(Object.assign({},o.__ph,{str:r+"'"}))}else fin.push(o)}
+ return fin}
+let shOcrWP=null,shOcrIdle=null;
+function shGetWorker(){clearTimeout(shOcrIdle);if(!shOcrWP){shOcrWP=(async()=>{const T=await shLoadOcr(),w=await T.createWorker('fra');try{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'})}catch(e){}return w})();shOcrWP.catch(()=>{shOcrWP=null})}return shOcrWP}
+function shOcrDone(){clearTimeout(shOcrIdle);shOcrIdle=setTimeout(async()=>{const p=shOcrWP;shOcrWP=null;try{(await p).terminate()}catch(e){}},120000)}
+/* تحميل مسبق للمكتبات أثناء اختيار الملف حتى لا ينتظر المستخدم بعده */
+let shWarmed=false;
+function shWarm(){if(shWarmed||!me||me.role!=='admin')return;shWarmed=true;try{shLoadPdfJs().catch(()=>{});shGetWorker().catch(()=>{})}catch(e){}}
+document.addEventListener('pointerdown',e=>{const t=e.target&&e.target.closest&&e.target.closest('#shPdf,label[for="shPdf"],#shPaste');if(t)shWarm()},true);
+async function shOcrCanvas(cv,W){const w=await shGetWorker();
+ try{try{await w.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'',preserve_interword_spaces:'1'})}catch(e){}
   const src=shPrep(cv),r=await w.recognize(src,{},{tsv:true,text:true});let items=shTsvItems(r.data.tsv,W/cv.width);
-  const k=cv.width/W,rec=async it=>{const l=Math.max(0,Math.round(it.x*k)-12),t=Math.max(0,Math.round((it.y-7)*k)),ww=Math.round((it.x2-it.x)*k)+24,hh=Math.round(14*k)+6,c=document.createElement('canvas'),S=4;c.width=ww*S+60;c.height=hh*S+60;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(src,l,t,ww,hh,30,30,ww*S,hh*S);
-   await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789+'});const q=await w.recognize(c);return String(q.data.text||'').replace(/\s/g,'')};
-  items=await shOcrFix(items,W,rec);return items}finally{try{await w.terminate()}catch(e){}}}
+  const k=cv.width/W,crop=(it,S)=>{const l=Math.max(0,Math.round(it.x*k)-12),t=Math.max(0,Math.round((it.y-7)*k)),ww=Math.round((it.x2-it.x)*k)+24,hh=Math.round(14*k)+6,c=document.createElement('canvas');c.width=ww*S+60;c.height=hh*S+60;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(src,l,t,ww,hh,30,30,ww*S,hh*S);return c},
+   dig=async()=>{try{await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789+'})}catch(e){}},
+   rec=async it=>{await dig();const q=await w.recognize(crop(it,4));return String(q.data.text||'').replace(/\s/g,'')},
+   /* قراءة كل خانات الدقائق دفعة واحدة: نرصّها في صورة واحدة بدل استدعاء OCR لكل خانة */
+   batch=async list=>{const cs=list.map(it=>crop(it,3)),Wd=Math.max(...cs.map(c=>c.width)),Ht=cs.reduce((a,c)=>a+c.height,0),big=document.createElement('canvas');big.width=Wd;big.height=Ht;const g=big.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,Wd,Ht);let y=0;cs.forEach(c=>{g.drawImage(c,0,y);y+=c.height});
+    try{await w.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'0123456789+'})}catch(e){}
+    const q=await w.recognize(big),ln=String(q.data.text||'').split('\n').map(t=>t.replace(/\s/g,'')).filter(Boolean);return ln.length===list.length?ln:null};
+  items=await shOcrFix(items,W,rec,batch);return items}finally{try{await w.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''})}catch(e){}shOcrDone()}}
 async function shPdfPages(file){
  const lib=await shLoadPdfJs(),pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n),vp1=pg.getViewport({scale:1}),tc=await pg.getTextContent();
@@ -7350,9 +7367,12 @@ document.addEventListener('click',async e=>{
 /* ---------- الكتابة في التطبيق ---------- */
 async function shRefId(name,role){if(!name)return'';const ar=name,list=Object.values(REFEREES_DB||{});let hit=list.find(r=>shCanon(r.name)===shCanon(ar));if(!hit){const nm=shBest(list.map(r=>r.name),ar);if(nm)hit=list.find(r=>r.name===nm)}
  if(hit)return hit.id;try{const data={name:ar,role,phone:'',photo:'',notes:'أُضيف من ورقة المباراة',updatedAt:Date.now()},r=await db.collection('referees').add(data);REFEREES_DB[r.id]=Object.assign({id:r.id},data);return r.id}catch(e){return''}}
+function shRefIdB(name,role,bs){if(!name)return'';const list=Object.values(REFEREES_DB||{});let hit=list.find(r=>shCanon(r.name)===shCanon(name));if(!hit){const nm=shBest(list.map(r=>r.name),name);if(nm)hit=list.find(r=>r.name===nm)}
+ if(hit)return hit.id;const data={name,role,phone:'',photo:'',notes:'أُضيف من ورقة المباراة',updatedAt:Date.now()},id=db.collection('referees').doc().id;bs.push(['referees',id,data]);REFEREES_DB[id]=Object.assign({id},data);return id}
 async function runSheetImport(L){
- let ok=0,matched=0,total=0,fail=[];
- for(const x of L){try{const pr=[];
+ let ok=0,matched=0,total=0,fail=[];const commits=[];window.__drawHold=(window.__drawHold||0)+1;
+ try{
+ for(const x of L){try{const bs=[];
   const cat=x.cat,sen=shIsSen(cat),k=K(cat,x.round,x.home,x.away),kid=k.replace('|','_');
   const names=t=>((RO[t]||{})[cat]||[]).map(e=>typeof e==='string'?e:(e&&e.name)||'').filter(Boolean);
   const fix=(t,nm)=>{const ar=SH_AR[nm]||shTranslit(nm).ar,c1=shCanon(nm),c2=shCanon(ar),nl=names(t),h=nl.find(e=>{const c=shCanon(e);return c===c1||c===c2})||shBest(nl,ar);return h||ar};
@@ -7360,29 +7380,37 @@ async function runSheetImport(L){
    const pls=T0.starters.concat(T0.bench),lat=new Set(pls.map(p=>shCanon(p[1])));
    const cur=((RO[t]||{})[cat]||[]).filter(e=>!lat.has(shCanon(typeof e==='string'?e:(e&&e.name)||''))),have=new Set(cur.map(e=>shCanon(typeof e==='string'?e:(e&&e.name)||'')));
    pls.forEach(p=>{const ar=SH_AR[p[1]]||shTranslit(p[1]).ar,c=shCanon(ar);if(!have.has(c)&&!shBest(cur.map(e=>typeof e==='string'?e:(e&&e.name)||'').filter(Boolean),ar)){have.add(c);cur.push(ar)}});
-   pr.push(db.collection('rosters').doc(t+'_'+cat).set({teamId:+t,cat,roster:cur}));
+   bs.push(['rosters',t+'_'+cat,{teamId:+t,cat,roster:cur}]);
    RO[t]=RO[t]||{};RO[t][cat]=cur;RS[t+'_'+cat]=JSON.stringify(cur)}
   for(const t of Object.keys(x.teams)){const T0=x.teams[t];
    const pl=(p)=>{const nm=fix(t,p[1]);if(!T0.addRoster){total++;if(names(t).includes(nm))matched++}return{name:nm,num:String(p[0]),lic:p[2]||''}};
    const subs=T0.subs.map(u=>({outName:fix(t,u[2]),inName:fix(t,u[1]),minute:u[0]==='HT'?'الاستراحة':String(u[0]),reason:''}));
    subs.sort((a,b)=>msi(a.minute).s-msi(b.minute).s);
    const data={starters:T0.starters.map(p=>Object.assign(pl(p),{isGk:/g/.test(p[3]||''),isCaptain:/c/.test(p[3]||'')})),bench:T0.bench.map(p=>{const o=pl(p);if(/g/.test(p[3]||''))o.isGk=true;return o}),subs};
-   pr.push(db.collection('lineups').doc(kid+'_'+t).set({key:k,teamId:+t,home:x.home,away:x.away,data}));
+   bs.push(['lineups',kid+'_'+t,{key:k,teamId:+t,home:x.home,away:x.away,data}]);
    LU[k]=LU[k]||{};LU[k][t]=JSON.parse(JSON.stringify(data));LSS[kid+'_'+t]=JSON.stringify(data);pubSubs(k,t,data);
-   for(const m of T0.staff||[]){const nm=SH_AR[m[0]]||shTranslit(m[0]).ar,doc={teamId:+t,name:nm,kind:m[2],role:m[3],cat:m[2]==='coach'?cat:'',phone:'',img:'',order:Date.now()};if(sen)doc.league='senior';pr.push(db.collection('staff').doc('imp_'+m[1]).set(doc,{merge:true}))}}
+   for(const m of T0.staff||[]){const nm=SH_AR[m[0]]||shTranslit(m[0]).ar,doc={teamId:+t,name:nm,kind:m[2],role:m[3],cat:m[2]==='coach'?cat:'',phone:'',img:'',order:Date.now()};if(sen)doc.league='senior';bs.push(['staff','imp_'+m[1],doc,{merge:true}])}}
   const F=x.F||{},gl=(t,arr)=>arr.map(g=>fix(g[2]==='عكسي'?(t===x.home?x.away:x.home):t,g[0])+(g[1]!==''&&g[1]!=null&&g[1]!=='HT'?' '+g[1]+"'":'')+(g[2]===1||g[2]==='جزاء'?' (جزاء)':(g[2]&&typeof g[2]==='string'?' ('+g[2]+')':''))).join(', '),glc=(t,arr)=>arr.map(g=>fix(t,g[0])+(g[1]!==''&&g[1]!=null&&g[1]!=='HT'?' '+g[1]+"'":'')+(g[5]?' (غير مباشرة)':'')).join(', ');
   const pens={h:x.goals.h.filter(g=>g[2]===1||g[2]==='جزاء').map(g=>g[1]),a:x.goals.a.filter(g=>g[2]===1||g[2]==='جزاء').map(g=>g[1])};
   /* الحكام: ربط بقاعدة الحكام (أو إنشاء حكم جديد) + حفظ التعيين */
-  const rr0={main:refResolve(F.ref),asst1:refResolve(F.asst1),asst2:refResolve(F.asst2),fourth:refResolve(F.fourth)},rid=await(async()=>{const[a,b,c,d]=await Promise.all([shRefId(rr0.main.name,'main'),shRefId(rr0.asst1.name,'asst1'),shRefId(rr0.asst2.name,'asst2'),shRefId(rr0.fourth.name,'fourth')]);return{main:a,asst1:b,asst2:c,fourth:d}})();
-  if(rid.main||rid.asst1||rid.asst2||rid.fourth){const ra={matchKey:kid,main:rid.main,asst1:rid.asst1,asst2:rid.asst2,fourth:rid.fourth,updatedAt:Date.now(),by:me.uid};pr.push(db.collection('refAssignments').doc(kid).set(ra));REFEREE_ASSIGN[kid]=ra}
+  const rr0={main:refResolve(F.ref),asst1:refResolve(F.asst1),asst2:refResolve(F.asst2),fourth:refResolve(F.fourth)},rid={main:shRefIdB(rr0.main.name,'main',bs),asst1:shRefIdB(rr0.asst1.name,'asst1',bs),asst2:shRefIdB(rr0.asst2.name,'asst2',bs),fourth:shRefIdB(rr0.fourth.name,'fourth',bs)};
+  if(rid.main||rid.asst1||rid.asst2||rid.fourth){const ra={matchKey:kid,main:rid.main,asst1:rid.asst1,asst2:rid.asst2,fourth:rid.fourth,updatedAt:Date.now(),by:me.uid};bs.push(['refAssignments',kid,ra]);REFEREE_ASSIGN[kid]=ra}
   const d=Object.assign({},S[k]||{},{sh:x.sh,sa:x.sa,date:F.date||x.date||'',time:F.time||x.time||'',ref:rr0.main.name||F.ref||'',gh:gl(x.home,x.goals.h),ga:gl(x.away,x.goals.a),yh:glc(x.home,x.cards.yh),rh:glc(x.home,x.cards.rh),ya:glc(x.away,x.cards.ya),ra:glc(x.away,x.cards.ra),report:x.report,pens,sheet:x.id,status:'confirmed',confirmedBy:'admin'});
   if(F.stad)d.stad=F.stad;delete d._hid;delete d.pp;delete d.ex;['cyh','crh','cya','cra'].forEach(f=>delete d[f]);
-  pr.push(put(k,x.home,x.away,d));await Promise.all(pr);ok++
+  S[k]=Object.assign({},S[k],d);bs.push(['scores',kid,{key:k,home:x.home,away:x.away,data:d,by:me.uid,updatedAt:Date.now()}]);
+  const lbl=(x.cat==='SENIOR'?'أكابر':x.cat)+' ج'+x.round;
+  /* كل مستندات المباراة في طلب واحد (دفعة) بدل عشرة طلبات منفصلة */
+  commits.push((async()=>{const b=db.batch();bs.forEach(o=>{const r=db.collection(o[0]).doc(o[1]);o[3]?b.set(r,o[2],o[3]):b.set(r,o[2])});await b.commit();ok++})().catch(e=>{console.error('importCommit',e);fail.push(lbl+' ('+(e.code||e.message)+')')}))
  }catch(e){console.error('importSheets',e);fail.push((x.cat==='SENIOR'?'أكابر':x.cat)+' ج'+x.round+' ('+(e.code||e.message)+')')}}
- draw();
+ /* النتيجة تظهر فوراً من الذاكرة ثم ننتظر تأكيد الخادم */
+ window.__drawHold--;draw();window.__drawHold++;
+ if(commits.length)toast('⏳ جاري الحفظ على الخادم…');
+ await Promise.all(commits);
+ }finally{window.__drawHold--;if(!(window.__drawHold>0)){window.__drawHold=0;draw()}}
  toast(fail.length?('⚠️ تعذّر استيراد: '+fail.join(' · ')):('✅ تمّ الاستيراد'+(total?(' — '+matched+' من '+total+' لاعباً طابقوا قائمة النادي'):'')));
  return{ok,fail}
 }
+
 
 
 /* أسماء تحتاج مراجعة: لا هي في القاموس ولا في قائمة النادي */
