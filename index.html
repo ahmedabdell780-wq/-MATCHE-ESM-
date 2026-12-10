@@ -11375,9 +11375,9 @@ function bsDraw(){const d=document.getElementById('bsDlg');d.innerHTML=`<div sty
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bs]');if(b){e.preventDefault();bsOpen()}});
 
 /* ===== 🛡️ إدارة شعارات الفرق: معالجة تلقائية (مربع + خلفية بيضاء) + تغيير أي شعار ===== */
-const LGO={orig:{},nrm:{},srcE:{},pend:{},ready:false,busy:false};
+const LGO={orig:{},nrm:{},bdg:{},ovb:{},srcE:{},pend:{},ready:false,busy:false};
 const lgoKeyOk=k=>/^[SY]\d+$/.test(k);
-async function lgoNorm(src,size,q){
+async function lgoNorm(src,size,q,cvOut){
  const im=await imgOf(src);if(!im)return src;size=size||256;
  const w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height;if(!w0||!h0)return src;
  const k=Math.min(1,360/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k));
@@ -11403,27 +11403,32 @@ async function lgoNorm(src,size,q){
  /* إن كان الشعار مستطيلاً يملأ زواياه نصغّره ليبقى داخل الدائرة ولا تقصّ الحاوية الدائرية أطرافه */
  {const cw=Math.max(2,Math.round(Math.min(bw,bh)*.16));let fill=0,tot=0;[[x0,y0],[x1-cw+1,y0],[x0,y1-cw+1],[x1-cw+1,y1-cw+1]].forEach(([cx,cy])=>{for(let yy=cy;yy<cy+cw;yy++)for(let xx=cx;xx<cx+cw;xx++){const i=(yy*w+xx)*4;tot++;if(d[i]<238||d[i+1]<238||d[i+2]<238)fill++}});
   if(tot&&fill/tot>.4)sc=Math.min(sc,S*.88/Math.hypot(bw,bh))}
+ /* ملاءمة دائرية مبنية على أبعد بكسل من المحتوى: لا يُقصّ أي جزء من الشعار داخل الدائرة */
+ {const cx0=(x0+x1)/2,cy0=(y0+y1)/2;let rm=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=(y*w+x)*4;if(d[i]<238||d[i+1]<238||d[i+2]<238){const r=Math.hypot(x-cx0,y-cy0);if(r>rm)rm=r}}if(rm>0)sc=Math.min(sc,S*.465/rm)}
  const o=document.createElement('canvas');o.width=o.height=S;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);g.imageSmoothingQuality='high';
  g.drawImage(cv,x0,y0,bw,bh,(S-bw*sc)/2,(S-bh*sc)/2,bw*sc,bh*sc);
- return o.toDataURL('image/jpeg',q||.9)}
+ return cvOut?o:o.toDataURL('image/jpeg',q||.9)}
+/* شارة دائرية بيضاء بزوايا شفافة (PNG): تظهر دائرية في كل مكان حتى داخل حاويات مربعة */
+async function lgoBadge(src,size){const o=await lgoNorm(src,size||256,.9,true);if(!o||typeof o==='string'||!o.getContext)return src;const b=document.createElement('canvas');b.width=b.height=o.width;const g=b.getContext('2d');g.imageSmoothingQuality='high';g.beginPath();g.arc(o.width/2,o.height/2,o.width/2,0,Math.PI*2);g.clip();g.drawImage(o,0,0);return b.toDataURL('image/png')}
+(function(){try{const st=document.createElement('style');st.id='lgoRound';st.textContent='.tm-logo,.tm-club-chip img,.tm-m-team img,.tlm-team img,.ipbar img,.sn-banner img,.lg,.lgimg{border-radius:50%!important;background:transparent}';document.head.appendChild(st)}catch(e){}})();
 function lgoKeys(){const o=[];Object.keys(window.T_SENIOR||{}).forEach(i=>o.push('S'+i));const W=(YC&&YC.W&&YC.W.T)||{};const yt=Object.keys(W).length?W:(window.T_YOUTH||{});Object.keys(yt).filter(i=>+i<100).forEach(i=>o.push('Y'+i));Object.keys(EAST_TEAMS).forEach(i=>o.push('Y'+(100+ +i)));return o}
 function lgoName(k){const id=k.slice(1);if(k[0]==='S')return(window.T_SENIOR||{})[id]||('فريق '+id);if(+id>=100)return EAST_TEAMS[+id-100]||('فريق '+id);const W=(YC&&YC.W&&YC.W.T)||{};return W[id]||(window.T_YOUTH||{})[id]||('فريق '+id)}
 function lgoRawMap(k){const id=k.slice(1);if(k[0]==='S')return(window.LG_SENIOR||{})[id]||'';if(+id>=100)return(window.LG_YOUTH||{})[id]||'';return(window.__DEF_RAW||{})[id]||(window.LG_YOUTH||{})[id]||''}
-function lgoEff(k){const OV=(typeof PUB!=='undefined'&&PUB.teamLogos)||{};return OV[k]||LGO.nrm[k]||LGO.orig[k]||''}
+function lgoEff(k){const OV=(typeof PUB!=='undefined'&&PUB.teamLogos)||{};return (OV[k]&&(LGO.ovb[OV[k]]||OV[k]))||LGO.bdg[k]||LGO.nrm[k]||LGO.orig[k]||''}
 /* تطبيق الشعارات الفعلية على الخرائط في مكانها (تُستدعى مع كل رسم) */
 function ovApply(){
  const OV=(typeof PUB!=='undefined'&&PUB.teamLogos)||{},sen=isSenior();
  for(const k of lgoKeys()){const id=k.slice(1),east=+id>=100;
   if(east&&!OV[k]){let src='';try{src=eastLogo(EAST_TEAMS[+id-100])||''}catch(e){}
-   if(src&&/^data:image/.test(src)&&LGO.srcE[k]!==src&&!LGO.pend[k]){LGO.pend[k]=1;lgoNorm(src).then(o=>{LGO.nrm[k]=o;LGO.srcE[k]=src;delete LGO.pend[k];try{draw()}catch(e){}}).catch(()=>{LGO.srcE[k]=src;delete LGO.pend[k]})}}
-  const v=OV[k]||(east&&LGO.srcE[k]?LGO.nrm[k]:(!east?LGO.nrm[k]:''));if(!v)continue;
+   if(src&&/^data:image/.test(src)&&LGO.srcE[k]!==src&&!LGO.pend[k]){LGO.pend[k]=1;lgoBadge(src).then(o=>{LGO.nrm[k]=o;LGO.srcE[k]=src;delete LGO.pend[k];try{draw()}catch(e){}}).catch(()=>{LGO.srcE[k]=src;delete LGO.pend[k]})}}
+  let v=''; const raw=OV[k]; if(raw){v=LGO.ovb[raw]||raw; if(!LGO.ovb[raw]&&/^data:image/.test(raw)&&!LGO.pend['o'+k]){LGO.pend['o'+k]=1;lgoBadge(raw).then(b=>{LGO.ovb[raw]=b;delete LGO.pend['o'+k];ovApply();try{draw()}catch(e){}}).catch(()=>{delete LGO.pend['o'+k]})}} else v=(east&&LGO.srcE[k]?LGO.nrm[k]:(!east?(LGO.bdg[k]||LGO.nrm[k]):''));if(!v)continue;
   if(k[0]==='S'){if(window.LG_SENIOR)window.LG_SENIOR[id]=v;if(sen&&id in LG)LG[id]=v}
   else{if(!east){if(window.__DEF_RAW)window.__DEF_RAW[id]=v;if(window.LG_YOUTH&&(id in window.LG_YOUTH))window.LG_YOUTH[id]=v;if(YC&&YC.W&&YC.W.LG)YC.W.LG[id]=v}
    else if(window.LG_YOUTH&&(id in window.LG_YOUTH))window.LG_YOUTH[id]=v;
    if(!sen&&(id in LG))LG[id]=v}}}
 async function lgoInit(){
  if(LGO.ready||LGO.busy)return;LGO.busy=true;
- try{for(const k of lgoKeys()){if(+k.slice(1)>=100)continue;const src=lgoRawMap(k);if(src&&/^data:image/.test(src)&&!LGO.orig[k]){LGO.orig[k]=src;try{LGO.nrm[k]=await lgoNorm(src)}catch(e){LGO.nrm[k]=src}}}
+ try{for(const k of lgoKeys()){if(+k.slice(1)>=100)continue;const src=lgoRawMap(k);if(src&&/^data:image/.test(src)&&!LGO.orig[k]){LGO.orig[k]=src;try{LGO.nrm[k]=await lgoNorm(src);LGO.bdg[k]=await lgoBadge(src)}catch(e){LGO.nrm[k]=src}}}
   LGO.ready=true;ovApply();try{draw()}catch(e){}}finally{LGO.busy=false}}
 function lgoPick(k){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{toast('⏳ جاري معالجة الشعار…');
@@ -11435,9 +11440,9 @@ async function lgoReset(k){try{await db.collection('public').doc('teamLogos').se
 function lgoPage(){
  try{lgoInit()}catch(e){}
  const OV=(typeof PUB!=='undefined'&&PUB.teamLogos)||{},grp=(t,ks)=>`<div style="font-weight:900;margin:14px 0 6px;font-size:15px">${t}</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${ks.map(k=>{const v=lgoEff(k)||lgoRawMap(k),ov=!!OV[k];return`<div style="border:1.5px solid #e8b765;border-radius:12px;padding:8px;text-align:center;background:#fff"><div style="width:84px;height:84px;margin:0 auto 6px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden">${v?`<img src="${v}" alt="" style="width:100%;height:100%;object-fit:contain">`:'<span style="color:#9ca3af;font-size:12px">لا يوجد</span>'}</div><div style="font-size:12.5px;font-weight:800;min-height:34px;line-height:1.35">${esc(lgoName(k))}</div><div style="display:flex;gap:4px;justify-content:center;margin-top:4px"><button class="btn sm" data-lgo="pick" data-k="${k}">🖼️ تغيير</button>${ov?`<button class="btn sm alt" data-lgo="reset" data-k="${k}" title="العودة للشعار الأصلي">↩️</button>`:''}</div>${ov?'<div style="font-size:11px;color:#0f6b3a;margin-top:3px">✓ شعار مخصَّص</div>':''}</div>`}).join('')}</div>`,ks=lgoKeys();
- return`<div class="lgW"><div class="lgT1">🛡️ شعارات الفرق</div><p class="hint" style="text-align:center;margin:4px 0 8px">كل شعار يُقصّ تلقائياً ويُوضع في مربع بخلفية بيضاء. اضغط «تغيير» واختر أي صورة من هاتفك وسيُطبَّق في كل التطبيق والصور والفيديو.</p>${grp('👑 فرق الأكابر',ks.filter(k=>k[0]==='S'))}${grp('⚽ الشبان — وسط غرب',ks.filter(k=>k[0]==='Y'&&+k.slice(1)<100))}${grp('⚽ الشبان — وسط شرق',ks.filter(k=>k[0]==='Y'&&+k.slice(1)>=100))}</div>`}
+ return`<div class="lgW"><div class="lgT1">🛡️ شعارات الفرق</div><p class="hint" style="text-align:center;margin:4px 0 8px">كل شعار يُقصّ تلقائياً ويُوضع في دائرة بيضاء نظيفة تظهر بنفس الشكل في كل التطبيق والصور والفيديو. اضغط «تغيير» واختر أي صورة من هاتفك وسيُطبَّق في كل التطبيق والصور والفيديو.</p>${grp('👑 فرق الأكابر',ks.filter(k=>k[0]==='S'))}${grp('⚽ الشبان — وسط غرب',ks.filter(k=>k[0]==='Y'&&+k.slice(1)<100))}${grp('⚽ الشبان — وسط شرق',ks.filter(k=>k[0]==='Y'&&+k.slice(1)>=100))}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lgo]');if(!b)return;if(!me||me.role!=='admin')return toast('⛔ للمشرف فقط');const k=b.dataset.k;if(!lgoKeyOk(k))return;b.dataset.lgo==='pick'?lgoPick(k):lgoReset(k)});
-setTimeout(()=>{try{lgoInit()}catch(e){}},1200);
+setTimeout(()=>{try{lgoInit()}catch(e){}},150);
 
 const CN_KEYS=[['SENIOR','الأكابر',true],['U15','U15',false],['U17','U17',false],['U20','U20',false]];
 async function cnCollect(keys,onP){
