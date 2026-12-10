@@ -1129,6 +1129,7 @@ document.addEventListener('DOMContentLoaded',chips);chips();
 .mrow .lg{box-sizing:border-box;padding:3px;object-fit:contain!important}
 .crest img{object-fit:contain!important}
 .crest.ec img{width:100%;height:100%;border-radius:50%;background:#fff;padding:5px;box-sizing:border-box;filter:none}
+.crest img{border-radius:50%!important;background:#fff!important;filter:none!important}
 .lg,.lgimg,.glogo img,.ipbar img,.sn-banner img,.tm-m-team img,.tm-club-chip img,.tlm-team img{object-fit:contain!important;image-rendering:auto}
 </style>
 <style id="rf2css">
@@ -11346,7 +11347,7 @@ function bsDraw(){const d=document.getElementById('bsDlg');d.innerHTML=`<div sty
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bs]');if(b){e.preventDefault();bsOpen()}});
 
 /* ===== 🛡️ إدارة شعارات الفرق: معالجة تلقائية (مربع + خلفية بيضاء) + تغيير أي شعار ===== */
-const LGO={orig:{},nrm:{},ready:false,busy:false};
+const LGO={orig:{},nrm:{},srcE:{},pend:{},ready:false,busy:false};
 const lgoKeyOk=k=>/^[SY]\d+$/.test(k);
 async function lgoNorm(src,size,q){
  const im=await imgOf(src);if(!im)return src;size=size||256;
@@ -11370,7 +11371,10 @@ async function lgoNorm(src,size,q){
  /* حدود المحتوى (غير الأبيض) */
  let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i]<238||d[i+1]<238||d[i+2]<238){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
  if(x1<0){x0=0;y0=0;x1=w-1;y1=h-1}
- const bw=x1-x0+1,bh=y1-y0+1,pad=0.05,S=size,inner=S*(1-2*pad),sc=Math.min(inner/bw,inner/bh);
+ const bw=x1-x0+1,bh=y1-y0+1,pad=0.05,S=size,inner=S*(1-2*pad);let sc=Math.min(inner/bw,inner/bh);
+ /* إن كان الشعار مستطيلاً يملأ زواياه نصغّره ليبقى داخل الدائرة ولا تقصّ الحاوية الدائرية أطرافه */
+ {const cw=Math.max(2,Math.round(Math.min(bw,bh)*.16));let fill=0,tot=0;[[x0,y0],[x1-cw+1,y0],[x0,y1-cw+1],[x1-cw+1,y1-cw+1]].forEach(([cx,cy])=>{for(let yy=cy;yy<cy+cw;yy++)for(let xx=cx;xx<cx+cw;xx++){const i=(yy*w+xx)*4;tot++;if(d[i]<238||d[i+1]<238||d[i+2]<238)fill++}});
+  if(tot&&fill/tot>.4)sc=Math.min(sc,S*.88/Math.hypot(bw,bh))}
  const o=document.createElement('canvas');o.width=o.height=S;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);g.imageSmoothingQuality='high';
  g.drawImage(cv,x0,y0,bw,bh,(S-bw*sc)/2,(S-bh*sc)/2,bw*sc,bh*sc);
  return o.toDataURL('image/jpeg',q||.9)}
@@ -11381,12 +11385,14 @@ function lgoEff(k){const OV=(typeof PUB!=='undefined'&&PUB.teamLogos)||{};return
 /* تطبيق الشعارات الفعلية على الخرائط في مكانها (تُستدعى مع كل رسم) */
 function ovApply(){
  const OV=(typeof PUB!=='undefined'&&PUB.teamLogos)||{},sen=isSenior();
- for(const k of lgoKeys()){const id=k.slice(1),v=OV[k]||LGO.nrm[k];if(!v)continue;
+ for(const k of lgoKeys()){const id=k.slice(1),east=+id>=100;
+  if(east&&!OV[k]){let src='';try{src=eastLogo(EAST_TEAMS[+id-100])||''}catch(e){}
+   if(src&&/^data:image/.test(src)&&LGO.srcE[k]!==src&&!LGO.pend[k]){LGO.pend[k]=1;lgoNorm(src).then(o=>{LGO.nrm[k]=o;LGO.srcE[k]=src;delete LGO.pend[k];try{draw()}catch(e){}}).catch(()=>{LGO.srcE[k]=src;delete LGO.pend[k]})}}
+  const v=OV[k]||(east&&LGO.srcE[k]?LGO.nrm[k]:(!east?LGO.nrm[k]:''));if(!v)continue;
   if(k[0]==='S'){if(window.LG_SENIOR)window.LG_SENIOR[id]=v;if(sen&&id in LG)LG[id]=v}
-  else{if(+id<100){if(window.__DEF_RAW)window.__DEF_RAW[id]=v;if(window.LG_YOUTH&&(id in window.LG_YOUTH))window.LG_YOUTH[id]=v;if(YC&&YC.W&&YC.W.LG)YC.W.LG[id]=v}
-   else if(OV[k]){if(window.LG_YOUTH&&(id in window.LG_YOUTH))window.LG_YOUTH[id]=v}
-   if(!sen&&(id in LG))LG[id]=v}}
- /* إعادة الأصلي عند حذف التخصيص: تمّ ضمنياً لأن v يعود إلى LGO.nrm */}
+  else{if(!east){if(window.__DEF_RAW)window.__DEF_RAW[id]=v;if(window.LG_YOUTH&&(id in window.LG_YOUTH))window.LG_YOUTH[id]=v;if(YC&&YC.W&&YC.W.LG)YC.W.LG[id]=v}
+   else if(window.LG_YOUTH&&(id in window.LG_YOUTH))window.LG_YOUTH[id]=v;
+   if(!sen&&(id in LG))LG[id]=v}}}
 async function lgoInit(){
  if(LGO.ready||LGO.busy)return;LGO.busy=true;
  try{for(const k of lgoKeys()){if(+k.slice(1)>=100)continue;const src=lgoRawMap(k);if(src&&/^data:image/.test(src)&&!LGO.orig[k]){LGO.orig[k]=src;try{LGO.nrm[k]=await lgoNorm(src)}catch(e){LGO.nrm[k]=src}}}
