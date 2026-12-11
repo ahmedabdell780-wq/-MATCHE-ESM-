@@ -1199,7 +1199,7 @@ document.addEventListener('DOMContentLoaded',chips);chips();
 </div>
 <div id="liveBar" hidden></div>
 <main id="app"></main>
-<nav id="nav"><button data-t="m" aria-pressed="true"><span class="ic">⚽</span><span class="lb">المباريات</span></button><button data-t="r" aria-pressed="false"><span class="ic">📋</span><span class="lb">النتائج</span></button><button data-t="s" aria-pressed="false"><span class="ic">🏆</span><span class="lb">الترتيب</span></button><button data-t="g" aria-pressed="false"><span class="ic">🥅</span><span class="lb">الهدافون</span></button><button data-t="ref" id="nref" aria-pressed="false" hidden><span class="ic">🏅</span><span class="lb">الحكام</span></button><button data-t="lg" id="nlg" aria-pressed="false" hidden><span class="ic">🏛️</span><span class="lb">الرابطة</span></button><button data-t="pg" id="npg" aria-pressed="false" hidden><span class="ic">🗓️</span><span class="lb">البرنامج</span></button><button data-t="a" id="na" aria-pressed="false" hidden><span class="ic">👑</span><span class="lb">الإدارة</span></button></nav>
+<nav id="nav"><button data-t="m" aria-pressed="true"><span class="ic">⚽</span><span class="lb">المباريات</span></button><button data-t="r" aria-pressed="false"><span class="ic">📋</span><span class="lb">النتائج</span></button><button data-t="s" aria-pressed="false"><span class="ic">🏆</span><span class="lb">الترتيب</span></button><button data-t="g" aria-pressed="false"><span class="ic">🥅</span><span class="lb">الهدافون</span></button><button data-t="ref" id="nref" aria-pressed="false" hidden><span class="ic">🏅</span><span class="lb">الحكام</span></button><button data-t="lg" id="nlg" aria-pressed="false" hidden><span class="ic">🏛️</span><span class="lb">الرابطة</span></button><button data-t="pg" id="npg" aria-pressed="false" hidden><span class="ic">🗓️</span><span class="lb">البرنامج</span></button><button data-t="a" id="na" aria-pressed="false" hidden><span class="ic">👑</span><span class="lb">الإدارة</span></button><button id="nmore" type="button" aria-pressed="false" aria-label="المزيد"><span class="ic">☰</span><span class="lb">المزيد</span></button></nav>
 <dialog id="dg"><h2 id="dt" style="margin-top:0"></h2>
 <label>حالة المباراة</label><select id="ms" class="f"><option value="sched">📅 مبرمجة — حفظ الموعد والملعب فقط</option><option value="done">✅ منتهية — إدخال النتيجة</option><option value="pp">⏳ مؤجلة</option><option value="ex">🚫 معفاة</option></select>
 <div id="schedBox" class="sec"><label>تاريخ المباراة</label><input id="sd" type="date"><label>التوقيت</label><input id="stm" type="time"><div class="act" style="margin:4px 0 0;justify-content:space-between;align-items:center"><small class="hint" id="tmHint" style="text-align:right;flex:1;margin:0"></small><button type="button" class="btn sm alt" id="tmDef">↺ الافتراضي</button></div>
@@ -5412,7 +5412,7 @@ const lg=id=>`<img class="lg" src="${LG[id]}" alt="">`;
 const lastRound=()=>{for(let r=maxRounds();r>=1;r--)if(pairs(r).m.some(([h,a])=>{const v=S[K(cat,r,h,a)];return v&&v.status==='confirmed'&&v.sh!==''&&v.sh!=null}))return r;return 1};
 function chips(){
   if(isSenior()){
-    return `<div class="sn-banner"><img src="${window.SENIOR_LOGO_M}" alt=""><div class="sn-t"><b>${window.SRT1}</b><span>${window.SRT2}</span><em>15 فريقاً · 30 جولة</em></div></div><div style="display:flex;justify-content:center;margin:-2px 0 10px"><button class="btn alt sm" data-md="auto">🖼️ بطاقة بتصميم «ماتش داي» للتحميل</button> <button class="btn alt sm" data-bs="1" style="margin-inline-start:6px">📊 إحصائيات الجولة</button></div>`;
+    return `<div class="sn-banner"><img src="${window.SENIOR_LOGO_M}" alt=""><div class="sn-t"><b>${window.SRT1}</b><span>${window.SRT2}</span><em>15 فريقاً · 30 جولة</em></div></div><div class="snbtn" style="display:flex;justify-content:center;margin:-2px 0 10px"><button class="btn alt sm" data-md="auto">🖼️ بطاقة بتصميم «ماتش داي» للتحميل</button> <button class="btn alt sm" data-bs="1" style="margin-inline-start:6px">📊 إحصائيات الجولة</button></div>`;
   }
   return `<div class="chips">${CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}</div>`+grpChips();
 }
@@ -5963,7 +5963,7 @@ function scorers(){
  const podH=pod.map((o,k)=>o?`<div class="scp p${pi[k]+1}" data-pcard="${o.t}|${esc(o.n)}"><div class="scpl">${LG[o.t]?lg(o.t):''}</div><b class="scpn">${esc(o.n)}</b><small>${esc(T[o.t]||'')}</small><div class="scpg">${o.c}<span>⚽</span></div><div class="scpb">${pi[k]+1}</div></div>`:'<div class="scp"></div>').join('');
  const rowN=(i,o)=>`<div class="scr${isMine(o.t)?' me':''}" data-pcard="${o.t}|${esc(o.n)}"><span class="scrk">${i+1}</span><span class="scrl">${LG[o.t]?lg(o.t):''}</span><span class="scrn"><b>${esc(o.n)}</b><small>${esc(T[o.t]||'')}</small><i style="width:${Math.max(8,Math.round(o.c/mx*100))}%"></i></span><span class="scrg">${o.c}<em>⚽</em></span></div>`;
  let h=chips()+gsw()+`<div class="schd"><div><small>${esc(catName())}</small><b>🥅 ترتيب الهدافين</b></div><div class="schs"><span><b>${G.length}</b>هدّاف</span><span><b>${tot}</b>هدف</span></div></div>`
-  +`<div class="scac"><button class="btn sm" data-sc="g">📤 بطاقة</button><button class="btn sm" data-mk="scorers">🎞️ فيديو</button><button class="btn sm gd" data-sfv="1">🎬 الشامل</button></div><div class="scac" style="grid-template-columns:1fr;margin-top:-2px"><button class="btn sm" data-cnv="1" style="background:linear-gradient(135deg,#0b2150,#1f4f94);color:#fff;border:2px solid #d4a72c">🎥 الفيديو السينمائي الشامل · أكابر + شبان (9:16)</button></div><details class="scmore"><summary>⋯ المزيد من الخيارات والنشر</summary><div class="scac2"><button class="btn alt sm" data-rcv="1">📈 سباق الهدّافين</button><button class="btn alt sm" data-mo="1">🪪 منشور بهوية الأكابر</button><button class="btn alt sm" data-pg="1">📝 منشور الهدافين</button></div></details><details class="scmore"><summary>🪪 استعراض بطاقة أي لاعب</summary>${pCardPickerHtml()}</details>`
+  +`<button type="button" class="shfab" data-shsh="1">📤 نشر</button><div class="shdim" id="shDim" hidden></div><div class="shsheet" id="shSheet" hidden><h4>📤 نشر وتصدير</h4><div class="shgrid"><button class="shtile" data-sc="g"><i>📤</i>بطاقة</button><button class="shtile" data-mk="scorers"><i>🎞️</i>فيديو</button><button class="shtile" data-sfv="1"><i>🎬</i>الشامل</button><button class="shtile" data-cnv="1"><i>🎥</i>سينمائي 9:16</button><button class="shtile" data-rcv="1"><i>📈</i>سباق الهدّافين</button><button class="shtile" data-mo="1"><i>🪪</i>منشور بهوية الأكابر</button><button class="shtile" data-pg="1"><i>📝</i>منشور الهدافين</button><button class="shtile" data-md="auto"><i>🖼️</i>ماتش داي</button><button class="shtile" data-bs="1"><i>📊</i>إحصائيات الجولة</button></div><details class="scmore"><summary>🪪 استعراض بطاقة أي لاعب</summary>${pCardPickerHtml()}</details></div>`
   +(G.length?`<div class="scpod">${podH}</div>`+G.slice(3,30).map((o,k)=>rowN(k+3,o)).join(''):'<div class="card" style="text-align:center;color:var(--mu)">لا يوجد هدافون مسجلون بعد</div>');
  if(C.length)h+=`<div class="rh" style="margin-top:14px">🟨🟥 بطاقات فريقنا</div>`+C.map(o=>`<div class="card u"><b>${esc(o.n)}</b><span>🟨 ${o.y} · 🟥 ${o.r}</span></div>`).join('');
  return h
@@ -13572,7 +13572,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#adminPv'))open()});
  const setc=c=>{if(RV.run)return;RV.col=c;try{localStorage.setItem('rv-col',c)}catch(e){}sync();if(RV.blob)rvReset();if(typeof rvAs!=='undefined'&&rvAs){const cv=document.getElementById('rvc');try{rvFrame(cv.getContext('2d'),rvAs,rvTiming(rvAs.rows.length).total)}catch(e){}}};
  d.addEventListener('click',e=>{const b=e.target.closest('[data-rcol]');if(b)setc(b.dataset.rcol)});
  d.addEventListener('input',e=>{if(e.target.id==='rvColC')setc(e.target.value)});
- sync();new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']})})();
+ sync();let _t=0;new MutationObserver(()=>{if(_t)return;_t=setTimeout(()=>{_t=0;sync()},60)}).observe(d,{attributes:true,attributeFilter:['open']})})();
 </script>
 <script>
 /* ===== فيديو المباراة — تصميم بطولة الأكابر (أزرق ليلي · ذهب · مياندر · أعمدة إيونية · أمواج) بخلفية متحركة ===== */
@@ -13800,5 +13800,49 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 })();
 </script>
 
+<style>
+/* ===== تصميم التبويبات الجديد ===== */
+nav button.mv{display:none!important}
+.snbtn:has(+ .gsw){display:none!important}
+nav button#nmore{position:relative}
+.gsw{display:flex!important;overflow-x:auto;gap:8px!important;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 6px;margin-inline:-2px}
+.gsw::-webkit-scrollbar{display:none}
+.gsw button{flex:0 0 auto!important;flex-direction:row!important;white-space:nowrap;padding:9px 16px!important;border-radius:999px!important;font-size:13px!important;scroll-snap-align:center;gap:6px!important}
+.gsw button[aria-pressed=true]{box-shadow:0 3px 10px rgba(242,138,30,.35)}
+.shfab{position:fixed;inset-inline-start:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:6;border:0;border-radius:999px;padding:13px 20px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#f28a1e,#e0700a);color:#fff;box-shadow:0 8px 22px rgba(242,138,30,.55);cursor:pointer}
+.shdim,.mrdim{position:fixed;inset:0;background:rgba(8,16,36,.5);z-index:40;animation:shf .2s}
+.shsheet,.mrsheet{position:fixed;inset-inline:0;bottom:0;z-index:41;background:var(--card);color:var(--tx);border-radius:26px 26px 0 0;padding:12px 16px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 34px rgba(0,0,0,.3);max-height:82vh;overflow:auto;animation:shu .25s ease-out}
+.shsheet:before,.mrsheet:before{content:'';display:block;width:50px;height:5px;border-radius:5px;background:var(--ln);margin:0 auto 12px}
+.shsheet h4,.mrsheet h4{font-size:17px;margin:0 0 12px}
+.shgrid,.mrgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.shtile,.mrtile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px solid var(--ln);background:var(--bg,var(--card));color:var(--tx);border-radius:18px;padding:14px 4px;font-weight:800;font-size:13px;line-height:1.3;cursor:pointer;text-align:center}
+.shtile i,.mrtile i{font-style:normal;font-size:27px}
+.mrtile .badge-pill{top:6px;left:auto;right:10px;transform:none}
+@keyframes shu{from{transform:translateY(100%)}to{transform:none}}@keyframes shf{from{opacity:0}to{opacity:1}}
+</style>
+<script>
+/* ===== شريط سفلي مبسّط + لوحة «المزيد» + لوحة «نشر» ===== */
+(function(){
+const MV=['r','ref','pg','a'],nav=()=>document.getElementById('nav');
+function sync(){const n=nav();if(!n)return;MV.forEach(t=>{const b=n.querySelector('button[data-t="'+t+'"]');if(b)b.classList.add('mv')});
+ const m=document.getElementById('nmore');if(!m)return;const on=MV.some(t=>{const b=n.querySelector('button[data-t="'+t+'"]');return b&&b.getAttribute('aria-pressed')==='true'});
+ if(m.getAttribute('aria-pressed')!==String(on))m.setAttribute('aria-pressed',on);
+ const src=document.querySelector('#na .badge-pill'),mine=m.querySelector('.badge-pill');
+ if(src){if(!mine){const p=document.createElement('span');p.className='badge-pill';m.appendChild(p)}const q=m.querySelector('.badge-pill');if(q.textContent!==src.textContent)q.textContent=src.textContent}else if(mine)mine.remove()}
+function close(){['mrDim','mrSheet'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()})}
+function open(){close();const n=nav(),tiles=MV.map(t=>n.querySelector('button[data-t="'+t+'"]')).filter(b=>b&&!b.hidden).map(b=>{const bd=b.querySelector('.badge-pill');return `<button type="button" class="mrtile" data-mt="${b.dataset.t}"><i>${b.querySelector('.ic').textContent}</i>${b.querySelector('.lb').textContent}${bd?`<span class="badge-pill">${bd.textContent}</span>`:''}</button>`}).join('');
+ document.body.insertAdjacentHTML('beforeend',`<div class="mrdim" id="mrDim"></div><div class="mrsheet" id="mrSheet"><h4>☰ المزيد</h4><div class="mrgrid">${tiles}</div></div>`)}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+ if(t.closest('#nmore')){e.preventDefault();e.stopPropagation();document.getElementById('mrSheet')?close():open();return}
+ if(t.closest('#mrDim')){close();return}
+ const mt=t.closest('.mrtile');if(mt){e.stopPropagation();const b=nav().querySelector('button[data-t="'+mt.dataset.mt+'"]');close();if(b)b.click();return}
+ if(t.closest('[data-shsh]')){const a=document.getElementById('shSheet'),d=document.getElementById('shDim');if(a){a.hidden=!a.hidden;d.hidden=a.hidden}return}
+ if(t.closest('#shDim')){document.getElementById('shSheet').hidden=true;t.closest('#shDim').hidden=true;return}
+ if(t.closest('.shtile')){setTimeout(()=>{const a=document.getElementById('shSheet'),d=document.getElementById('shDim');if(a){a.hidden=true;d.hidden=true}},80);return}
+ if(t.closest('[data-gs]'))setTimeout(()=>{const x=document.querySelector('.gsw button[aria-pressed="true"]');if(x&&x.scrollIntoView)x.scrollIntoView({inline:'center',block:'nearest'})},60)},true);
+let _t=0;new MutationObserver(()=>{if(_t)return;_t=setTimeout(()=>{_t=0;sync()},60)}).observe(document.getElementById('nav')||document.body,{subtree:true,attributes:true,childList:true,attributeFilter:['aria-pressed','hidden','class']});
+sync();setTimeout(sync,500);
+})();
+</script>
 </body>
 </html>
