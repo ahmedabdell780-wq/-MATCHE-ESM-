@@ -12692,7 +12692,7 @@ async function scResultY(k,ct,r,h,a,v){
  c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=24;c.shadowOffsetY=8;c.beginPath();c.arc(W-165,165,125,0,7);c.fillStyle='#fff';c.fill();c.restore();
  c.lineWidth=7;c.strokeStyle=OR;c.beginPath();c.arc(W-165,165,125,0,7);c.stroke();
  if(lg0){const q=206,kk=Math.min(q/lg0.width,q/lg0.height);c.save();c.beginPath();c.arc(W-165,165,118,0,7);c.clip();c.drawImage(lg0,W-165-lg0.width*kk/2,165-lg0.height*kk/2,lg0.width*kk,lg0.height*kk);c.restore()}
- const GN=(typeof GRP!=='undefined'&&GRP==='E')?'وسط شرق':'وسط غرب',T2='الجولة '+r+(r>11?' (إياب)':' (ذهاب)'),tw=W-420;
+ const GN=(window.GRPN?GRPN().includes('شرق'):(typeof GRP!=='undefined'&&GRP==='E'))?'وسط شرق':'وسط غرب',T2='الجولة '+r+(r>11?' (إياب)':' (ذهاب)'),tw=W-420;
  drawText(c,ct,W-330,112,fit(c,ct,tw,150,900),900,'#ffffff','right');
  c.font='900 40px '+FF;const gw=Math.min(tw,c.measureText('📍 '+GN).width+60);scRR(c,W-330-gw,170,gw,66,33);c.fillStyle='#fff';c.fill();drawText(c,'📍 '+GN,W-330-gw/2,204,fit(c,'📍 '+GN,gw-30,40,900),900,CC.p);
  drawText(c,'الفئات الشبانية · '+T2,W-330,276,fit(c,'الفئات الشبانية · '+T2,tw,32,800),800,'#f7efd6','right');
@@ -12734,8 +12734,8 @@ async function scResult(k){
  const m=/^(?:([A-Z0-9]+)\|)?(\d+):(\d+)-(\d+)$/.exec(k);if(!m)throw new Error('key');
  const ct=m[1]||'U15',r=+m[2],h=+m[3],a=+m[4],v=S[k]||{};
  if(v.sh===undefined||v.sh===''||v.sh==null)throw new Error('noresult');
- if(!isSenior())return scResultY(k,ct,r,h,a,v);
- const W=1080,H=1350,[cv,c]=await scBase(W,H,isSenior()?SRT1:'مباريات رابطة تيبازة',(isSenior()?'قسم شرفي "أكابر"':ct)+' · الجولة '+r+(r>(isSenior()?15:11)?' (إياب)':' (ذهاب)'));
+ if(ct!=='SENIOR')return scResultY(k,ct,r,h,a,v);
+ const W=1080,H=1350,[cv,c]=await scBase(W,H,window.SRT1||'البطولة الولائية لكرة القدم تيبازة','قسم شرفي "أكابر"'+' · الجولة '+r+(r>15?' (إياب)':' (ذهاب)'));
  scRR(c,40,372,W-80,690,34);c.fillStyle='rgba(255,255,255,.09)';c.fill();c.lineWidth=2;c.strokeStyle='rgba(242,182,50,.55)';c.stroke();
  const[ih,ia]=await Promise.all([scImg(scCrestSrc(h)),scImg(scCrestSrc(a))]);
  const xh=822,xa=258,cy=520,CR=112;scCrest(c,ih,xh,cy,CR);scCrest(c,ia,xa,cy,CR);
@@ -12801,7 +12801,7 @@ async function scTable(){
  if(isSenior())srDecoLight(c,W,H,lg0);else{stripes(0,0,1);stripes(W,H,-1)}
  /* الرأس: اسم الرابطة + الشعار */
  {const _t=isSenior()?SRT1:'رابطة تيبازة لكرة القدم';drawText(c,_t,W-262,86,fit(c,_t,520,46,900),900,GR,'right');}
- drawText(c,isSenior()?SRT2:'الفئات الشبانية · الموسم 2026/2027',W-262,140,28,700,'#6b7a6e','right');
+ drawText(c,isSenior()?SRT2:'الفئات الشبانية · '+cat+' · '+((window.GRPN?GRPN().includes('شرق'):(typeof GRP!=='undefined'&&GRP==='E'))?'📍 وسط شرق':'📍 وسط غرب'),W-262,140,28,800,'#6b7a6e','right');
  const badge=(im,cx,cy,r,ring)=>{c.save();c.shadowColor='rgba(0,0,0,.20)';c.shadowBlur=16;c.shadowOffsetY=5;c.beginPath();c.arc(cx,cy,r,0,7);c.fillStyle='#fff';c.fill();c.restore();c.lineWidth=ring;c.strokeStyle=isSenior()?'#e8b765':LN;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();if(im){const q=r*1.62,k=Math.min(q/im.width,q/im.height);c.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k)}};
  badge(lg0,W-116,112,84,6);
  /* شريط العنوان + دائرة رقم الجولة */
@@ -12847,7 +12847,7 @@ async function scScorers(){
  OLD.load(S);OLD.state({cat,team:me?(me.role==='admin'?5:me.teamId):5,rosters:RO||{}});
  const G=(OLD.tallies()[0]||[]).slice(0,10);if(!G.length)throw new Error('noscorers');
  const rh=100,W=1080,H=410+G.length*rh+190;
- const[cv,c]=await scBase(W,H,'هدّافو الرابطة · '+cat,'ترتيب الهدافين');
+ const[cv,c]=await scBase(W,H,'هدّافو الرابطة · '+cat+(isSenior()?'':' · '+((window.GRPN?GRPN().includes('شرق'):(typeof GRP!=='undefined'&&GRP==='E'))?'وسط شرق':'وسط غرب')),'ترتيب الهدافين');
  const ims=await Promise.all(G.map(o=>scImg(scCrestSrc(o.t))));
  G.forEach((o,i)=>{
   const y=410+i*rh;scRR(c,36,y-40,W-72,rh-12,18);c.fillStyle=i%2?'rgba(255,255,255,.05)':'rgba(255,255,255,.10)';c.fill();
