@@ -12730,7 +12730,8 @@ async function scResultY(k,ct,r,h,a,v){
  c.fillStyle=CC.p;c.fillRect(0,H-70,W,70);c.fillStyle=OR;c.fillRect(0,H-74,W,6);drawText(c,'تابع كل المباريات والنتائج · '+location.host,W/2,H-34,26,700,'#fff');
  return{cv,name:'نتيجة-'+T[h]+'-'+T[a]+'-'+ct+'-ج'+r+'.png',text:'📋 '+T[h]+' '+v.sh+' - '+v.sa+' '+T[a]+' · '+ct+' · الجولة '+r+'\n'+location.origin}
 }
-async function scResult(k){
+async function scResult(k){const ps=PS.s;if(/^SENIOR\|/.test(k))PS.s='blue';try{return await scResult0(k)}finally{PS.s=ps}}
+async function scResult0(k){
  const m=/^(?:([A-Z0-9]+)\|)?(\d+):(\d+)-(\d+)$/.exec(k);if(!m)throw new Error('key');
  const ct=m[1]||'U15',r=+m[2],h=+m[3],a=+m[4],v=S[k]||{};
  if(v.sh===undefined||v.sh===''||v.sh==null)throw new Error('noresult');
