@@ -313,6 +313,13 @@ service cloud.firestore {
     }
 
     // ===== سجل دخول الحسابات (يقرأه المشرف فقط) =====
+    // سجلّ التعديلات: يكتبه أي حساب يملك صلاحية الكتابة باسمه، ويقرؤه المشرف فقط، ولا يُعدَّل ولا يُحذف
+    match /audit/{id} {
+      allow read: if isAdmin();
+      allow create: if (isAdmin() || canWrite()) && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
     match /activity/{uid} {
       allow read: if isAdmin();
       allow create, update: if isManager() && request.auth.uid == uid
@@ -328,6 +335,10 @@ service cloud.firestore {
     match /referees/{id} {
       allow read: if signedIn();
       allow write: if isAdmin();
+    }
+    // ===== تبويب الرابطة: برنامج المنافسة وجدول الغرامات (للمشرف فقط) =====
+    match /leagueDocs/{id} {
+      allow read, write: if isAdmin();
     }
     match /refAssignments/{id} {
       allow read: if signedIn();
