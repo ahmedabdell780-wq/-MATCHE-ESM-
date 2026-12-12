@@ -1513,10 +1513,11 @@ document.addEventListener('DOMContentLoaded',chips);chips();
 <dialog id="lpd"><h2 style="margin-top:0">🎽 ملصق تشكيلة المدرب</h2>
 <label>الفريق</label><div class="chips" id="lpSide"></div>
 <label>المدرب (تظهر صورته من «الطاقم الفني والإداري»)</label><select class="f" id="lpCoach"></select>
-<label>🖼 صورة الملصق (تحلّ محل صورة المدرب — اختياري)</label>
-<div class="act" style="margin:0 0 6px"><button type="button" class="btn alt sm" id="lpImgPick" style="flex:1">📷 اختيار / تغيير الصورة</button><button type="button" class="btn alt sm" id="lpImgDel" hidden>🗑 إزالة</button></div>
+<label>🖼 صورة المدرب على الملصق (غيّرها كما تشاء — تُحفظ لكل فريق)</label>
+<div class="act" style="margin:0 0 6px"><button type="button" class="btn alt sm" id="lpImgPick" style="flex:1">📷 تغيير صورة المدرب</button><button type="button" class="btn alt sm" id="lpImgDel" hidden>🗑 إزالة</button></div>
 <input type="file" id="lpImgFile" accept="image/*" hidden><img id="lpImgPrev" alt="" hidden style="display:block;max-width:100%;max-height:120px;margin:0 auto 8px;border-radius:12px;border:1px solid var(--ln)">
-<label>لون الخلفية</label><div class="swatches" id="lpCol"></div>
+<label>نمط الملصق</label><div class="chips" id="lpMode"></div>
+<label>لون الخلفية / اللون المميّز</label><div class="swatches" id="lpCol"></div>
 <label>خطة اللعب (للتشكيلة على الملعب)</label><select class="f" id="lpForm"></select>
 <details id="lpOrd" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">↕ ترتيب اللاعبين على المراكز (اختياري)</summary><div id="lpOrdList" style="margin-top:8px;max-height:36vh;overflow:auto"></div></details>
 <p class="hint" id="lpInfo" style="text-align:right;margin:8px 0"></p>
@@ -8822,6 +8823,9 @@ $('gear').addEventListener('click',()=>setTimeout(pushUi,50));
 let lpCur=null;
 const lpCoaches=t=>{try{return staffOf(t).filter(m=>m.kind==='coach')}catch(e){return[]}};
 const shortNm=n=>String(n||'').trim().split(/\s+/).slice(0,2).join(' ');
+let lpLight=true;try{lpLight=localStorage.getItem('esm-lp-light')!=='0'}catch(e){}
+const lpMix=(c,k)=>c.map(v=>Math.round(v+(255-v)*k)),lpDk=(c,k)=>c.map(v=>Math.round(v*k)),rgbS=a=>`rgb(${a[0]},${a[1]},${a[2]})`;
+const lpPal=c=>lpLight?{L:1,tx:rgbS(lpDk(c,.3)),sub:rgbS(lpDk(c,.62)),gold:'#b87400',acc:rgbS(lpDk(c,.85)),bar:rgbS(lpDk(c,.62))}:{L:0,tx:'#fff',sub:'rgba(255,255,255,.85)',gold:'#ffd54a',acc:'#fff',bar:'rgba(8,10,14,.92)'};
 const LPCOL=[['','تلقائي'],['#b3141c','أحمر'],['#0f6b3a','أخضر'],['#1d3f8f','أزرق'],['#111827','أسود'],['#7a1f8f','بنفسجي']];
 function lpSt(L){
  const t=L.side==='h'?L.h:L.a,lu=((LU[L.key]||{})[t])||{};
@@ -8853,6 +8857,7 @@ $('lpForm').innerHTML=FORMS.map(f=>`<option ${f===lpForm?'selected':''}>${f}</op
  const st=lpSt(L),ord=lpOrder(L,st),lb=posLabels(lpForm);
  $('lpOrdList').innerHTML=st.length===11?ord.map((si,k)=>`<div class="u card" style="padding:6px 8px;margin-bottom:4px"><span class="b ok" style="min-width:76px;text-align:center">${lb[k]||''}</span><b style="flex:1;font-size:13px">${esc(shortNm(st[si].n))}</b><span style="white-space:nowrap"><button type="button" class="btn sm alt" data-lpu="${k}">▲</button> <button type="button" class="btn sm alt" data-lpd="${k}">▼</button></span></div>`).join(''):'<div class="hint">تحتاج 11 لاعباً لعرض الخطة على الملعب.</div>';
  {const ci=lpImgGet(t),pv=$('lpImgPrev');pv.hidden=!ci;if(ci)pv.src=ci;else pv.removeAttribute('src');$('lpImgDel').hidden=!ci}
+ $('lpMode').innerHTML=[['1','☀️ فاتح'],['0','🌙 داكن']].map(([k,l])=>`<button type="button" class="chip" data-lpm="${k}" aria-pressed="${(k==='1')===lpLight}">${l}</button>`).join('');
  $('lpCol').innerHTML=LPCOL.map(([c,l])=>`<button type="button" class="sw" data-lpc="${c}" title="${l}" aria-pressed="${L.col===c}" style="background:${c||'conic-gradient(#b3141c,#0f6b3a,#1d3f8f,#b3141c)'}"></button>`).join('')
 }
 function featherDraw(x,im,X,Y,w,h,top,fr,fb,ft,fl){
@@ -8864,6 +8869,10 @@ function featherDraw(x,im,X,Y,w,h,top,fr,fb,ft,fl){
 }
 function hexRgb(h){h=String(h).replace('#','');const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);return[n>>16&255,n>>8&255,n&255]}
 async function lpBase(x,W,H,c){
+ if(lpLight){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,rgba(lpMix(c,.94),1));g.addColorStop(1,rgba(lpMix(c,.82),1));x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.fillStyle=rgba(c,.14);for(let yy=40;yy<H;yy+=34)for(let xx=40+(yy/34%2)*17;xx<W;xx+=34){x.beginPath();x.arc(xx,yy,2.4,0,7);x.fill()}x.restore();
+  x.save();x.translate(W*.72,H*.46);x.rotate(-.35);x.strokeStyle=rgba(c,.1);x.lineWidth=4;x.strokeRect(-330,-250,660,500);x.beginPath();x.arc(0,0,120,0,7);x.stroke();x.restore();
+  x.strokeStyle=rgba(lpDk(c,.8),.45);x.lineWidth=3;rr(x,22,22,W-44,H-44,64);x.stroke();return}
  const d=(k)=>c.map(v=>Math.round(v*k));
  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,rgba(d(.95),1));g.addColorStop(1,rgba(d(.42),1));x.fillStyle=g;x.fillRect(0,0,W,H);
  g=x.createRadialGradient(W*.7,H*.35,50,W*.7,H*.35,W*.9);g.addColorStop(0,rgba(c,.35));g.addColorStop(1,rgba(c,0));x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -8871,11 +8880,12 @@ async function lpBase(x,W,H,c){
  x.save();x.translate(W*.72,H*.46);x.rotate(-.35);x.strokeStyle='rgba(255,255,255,.13)';x.lineWidth=4;x.strokeRect(-330,-250,660,500);x.strokeRect(-330,-120,150,240);x.beginPath();x.arc(0,0,120,0,7);x.stroke();x.restore();
  x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;rr(x,22,22,W-44,H-44,64);x.stroke()
 }
-async function lpHead(x,W,t,Lg){
+async function lpHead(x,W,t,Lg,c){
+ const P=lpPal(c||[20,100,60]);
  const lt=await imgOf(OLD.DEF[t]);
  x.beginPath();x.arc(W-150,118,82,0,7);x.fillStyle='rgba(255,255,255,.96)';x.fill();if(lt)x.drawImage(lt,W-150-62,118-62,124,124);
- if(Lg){x.save();x.beginPath();x.arc(W/2,110,64,0,7);x.clip();x.drawImage(Lg,W/2-64,46,128,128);x.restore();x.beginPath();x.arc(W/2,110,64,0,7);x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.9)';x.stroke()}
- tx(x,isSenior()?SRT1:'رابطة تيبازة لكرة القدم',W/2,205,F(800,30),'#fff');tx(x,isSenior()?SRT2:'الفئات الشبانية · موسم 2026/2027',W/2,243,F(700,24),'#7CFFB2')
+ if(Lg){x.save();x.beginPath();x.arc(W/2,110,64,0,7);x.clip();x.drawImage(Lg,W/2-64,46,128,128);x.restore();x.beginPath();x.arc(W/2,110,64,0,7);x.lineWidth=4;x.strokeStyle=P.L?rgba(c,.8):'rgba(255,255,255,.9)';x.stroke()}
+ tx(x,isSenior()?SRT1:'رابطة تيبازة لكرة القدم',W/2,205,F(800,30),P.tx);tx(x,isSenior()?SRT2:'الفئات الشبانية · موسم 2026/2027',W/2,243,F(700,24),P.L?P.sub:'#7CFFB2')
 }
 async function posterLineup(L){
  const t=L.side==='h'?L.h:L.a,opp=L.side==='h'?L.a:L.h,v=S[L.key]||{};
@@ -8884,27 +8894,30 @@ async function posterLineup(L){
  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.direction='rtl';x.scale(2,2);x.imageSmoothingQuality='high';
  const c=L.col?hexRgb(L.col):await tcol(t),co=STAFF[L.coach],Lg=await imgOf(typeof LEAGUE!=='undefined'?LEAGUE:null);
  const [cim,l1,l2,...pims]=await Promise.all([imgOf(lpImgGet(t)||(co&&co.img)),imgOf(OLD.DEF[t]),imgOf(OLD.DEF[opp]),...st.map(s=>imgOf(photoOf(t,s.n)))]);
- await lpBase(x,W,H,c);await lpHead(x,W,t,Lg);
+ const P=lpPal(c);await lpBase(x,W,H,c);await lpHead(x,W,t,Lg,c);
  if(cim)featherDraw(x,cim,24,250,620,1000,.04,.38,.28,.09);else if(l1){x.save();x.globalAlpha=.2;x.drawImage(l1,40,420,520,520);x.restore()}
  // اللوحة اليمنى
- const PX=480,PY=290,PW=560,PH=850;x.save();rr(x,PX,PY,PW,PH,44);x.fillStyle='rgba(255,255,255,.1)';x.fill();x.restore();
- rr(x,PX+30,PY+22,PW-60,92,26);x.fillStyle='rgba(8,10,14,.92)';x.fill();tx(x,'تشكيلة '+T[t],PX+PW/2,PY+69,F(900,48),'#fff','center',PW-110);
+ const PX=480,PY=290,PW=560,PH=850;x.save();if(P.L){x.shadowColor='rgba(20,83,45,.25)';x.shadowBlur=34;x.shadowOffsetY=12}rr(x,PX,PY,PW,PH,44);x.fillStyle=P.L?'#fff':'rgba(255,255,255,.1)';x.fill();x.restore();
+ rr(x,PX+30,PY+22,PW-60,92,26);x.fillStyle=P.bar;x.fill();tx(x,'تشكيلة '+T[t],PX+PW/2,PY+69,F(900,48),'#fff','center',PW-110);
  const RY=PY+138,RH=56;
  st.forEach((s,i)=>{const cy=RY+i*RH+RH/2,im=pims[i];
-  if(im){x.save();x.beginPath();x.arc(PX+78,cy,22,0,7);x.clip();cover(x,im,PX+56,cy-22,44,44,.2);x.restore();x.beginPath();x.arc(PX+78,cy,22,0,7);x.lineWidth=2.5;x.strokeStyle='rgba(255,255,255,.9)';x.stroke()}
-  else{x.beginPath();x.arc(PX+78,cy,22,0,7);x.fillStyle='rgba(255,255,255,.12)';x.fill();tx(x,(s.n||'?')[0],PX+78,cy+1,F(800,24),'rgba(255,255,255,.7)')}
-  tx(x,String(s.num||i+1),PX+PW-38,cy,F(900,40),s.cap?'#ffd54a':'#fff','right');
-  tx(x,'-',PX+PW-116,cy,F(800,34),'rgba(255,255,255,.8)');
-  tx(x,shortNm(s.n)+(s.gk?' 🧤':'')+(s.cap?' ©':''),PX+PW-146,cy,F(800,37),'#fff','right',PW-146-130)});
- if(co)tx(x,'المدرب '+shortNm(co.name),PX+PW/2,PY+PH-48,F(900,50),'#ffd54a','center',PW-60);
+  if(im){x.save();x.beginPath();x.arc(PX+78,cy,22,0,7);x.clip();cover(x,im,PX+56,cy-22,44,44,.2);x.restore();x.beginPath();x.arc(PX+78,cy,22,0,7);x.lineWidth=P.L?3:2.5;x.strokeStyle=P.L?P.acc:'rgba(255,255,255,.9)';x.stroke()}
+  else{x.beginPath();x.arc(PX+78,cy,22,0,7);x.fillStyle=P.L?rgba(c,.16):'rgba(255,255,255,.12)';x.fill();tx(x,(s.n||'?')[0],PX+78,cy+1,F(800,24),P.L?P.sub:'rgba(255,255,255,.7)')}
+  if(P.L){x.save();rr(x,PX+PW-66,cy-24,48,48,13);x.fillStyle=s.cap?'#f6b73c':rgba(lpMix(c,.86),1);x.fill();x.restore();if(i<st.length-1){x.save();x.setLineDash([6,6]);x.strokeStyle=rgba(c,.25);x.lineWidth=1.5;x.beginPath();x.moveTo(PX+30,cy+RH/2);x.lineTo(PX+PW-30,cy+RH/2);x.stroke();x.restore()}}
+  tx(x,String(s.num||i+1),P.L?PX+PW-42:PX+PW-38,cy,F(900,P.L?30:40),P.L?(s.cap?'#fff':P.tx):(s.cap?'#ffd54a':'#fff'),P.L?'center':'right');
+  if(!P.L)tx(x,'-',PX+PW-116,cy,F(800,34),'rgba(255,255,255,.8)');
+  tx(x,shortNm(s.n)+(s.gk?' 🧤':'')+(s.cap?' ©':''),P.L?PX+PW-84:PX+PW-146,cy,F(800,37),P.tx,'right',P.L?PW-84-90:PW-146-130)});
+ if(co&&!P.L)tx(x,'المدرب '+shortNm(co.name),PX+PW/2,PY+PH-48,F(900,50),'#ffd54a','center',PW-60);
+ if(co&&P.L){x.save();x.shadowColor='rgba(20,83,45,.3)';x.shadowBlur=24;x.shadowOffsetY=8;rr(x,100,812,340,92,28);x.fillStyle='#fff';x.fill();x.restore();tx(x,'المدرب',270,838,F(800,24),P.gold);tx(x,shortNm(co.name),270,880,F(900,40),P.tx,'center',310)}
  // بطاقة المواجهة
  const BX=44,BY=930,LW=140;
+ if(P.L){x.save();x.shadowColor='rgba(20,83,45,.28)';x.shadowBlur=26;x.shadowOffsetY=8;rr(x,28,BY-18,448,284,32);x.fillStyle='rgba(255,255,255,.95)';x.fill();x.restore()}
  [[l2,BX,opp],[l1,BX+268,t]].forEach(([im,X0])=>{x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=20;rr(x,X0,BY,LW,112,22);x.fillStyle='#fff';x.fill();x.restore();if(im)x.drawImage(im,X0+20,BY+8,100,96)});
- tx(x,'VS',BX+204+0,BY+36,F(900,52),'#fff');tx(x,dtm(v,L.cat),BX+204,BY+84,F(900,36),'#ffd54a');
+ tx(x,'VS',BX+204+0,BY+36,F(900,52),P.tx);tx(x,dtm(v,L.cat),BX+204,BY+84,F(900,36),P.gold);
  [[BX+LW/2,opp],[BX+268+LW/2,t]].forEach(([X0,id])=>{rr(x,X0-LW/2,BY+122,LW,46,23);x.fillStyle='rgba(8,10,14,.62)';x.fill();tx(x,T[id],X0,BY+146,F(800,22),'#fff','center',LW-16)});
- tx(x,(v.date?dAr(v.date):'الموعد يُعلن لاحقاً')+(v.stad?' · ملعب '+v.stad:''),BX+204,BY+200,F(700,24),'#fff','center',420);
-  if(v.ref)tx(x,'⚖️ الحكم: '+v.ref,BX+204,BY+236,F(700,22),'rgba(255,255,255,.85)','center',420);
- tx(x,`${catNm(L.cat)} · الجولة ${L.round} · ${L.round<=(isSenior()?15:11)?'ذهاب':'إياب'}`,PX+PW/2,PY+PH+44,F(700,28),'rgba(255,255,255,.85)');
+ tx(x,(v.date?dAr(v.date):'الموعد يُعلن لاحقاً')+(v.stad?' · ملعب '+v.stad:''),BX+204,BY+200,F(700,24),P.tx,'center',420);
+  if(v.ref)tx(x,'⚖️ الحكم: '+v.ref,BX+204,BY+236,F(700,22),P.sub,'center',420);
+ tx(x,`${catNm(L.cat)} · الجولة ${L.round} · ${L.round<=(isSenior()?15:11)?'ذهاب':'إياب'}`,PX+PW/2,PY+PH+44,F(700,28),P.sub);
  await footer(x,W,H,Lg);
  await OLD.saveImg(cv,'تشكيلة-'+T[t]+'-'+L.cat+'.png')
 }
@@ -8915,20 +8928,20 @@ async function posterPitch(L){
  toast('⏳ جاري تصميم الخطة على الملعب…');
  const bn=(((LU[L.key]||{})[t]||{}).bench||[]).filter(b=>b&&b.name),BN=bn.length>0,ord=lpOrder(L,st).map(i=>st[i]),ln=fLines(lpForm),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.direction='rtl';x.scale(2,2);x.imageSmoothingQuality='high';
  const c=L.col?hexRgb(L.col):await tcol(t),co=STAFF[L.coach],Lg=await imgOf(typeof LEAGUE!=='undefined'?LEAGUE:null);
- const [l1,cim,...pims]=await Promise.all([imgOf(OLD.DEF[t]),imgOf(co&&co.img),...ord.map(s=>imgOf(photoOf(t,s.n)))]);
+ const [l1,cim,...pims]=await Promise.all([imgOf(OLD.DEF[t]),imgOf(lpImgGet(t)||(co&&co.img)),...ord.map(s=>imgOf(photoOf(t,s.n)))]);
  const bims=await Promise.all(bn.slice(0,9).map(b=>imgOf(photoOf(t,b.name))));
- await lpBase(x,W,H,c);
+ const PL=lpPal(c);await lpBase(x,W,H,c);
  // ترويسة
  x.beginPath();x.arc(W-120,120,72,0,7);x.fillStyle='rgba(255,255,255,.96)';x.fill();if(l1)x.drawImage(l1,W-120-54,120-54,108,108);
  if(Lg){x.save();x.beginPath();x.arc(120,120,72,0,7);x.clip();x.drawImage(Lg,48,48,144,144);x.restore();x.beginPath();x.arc(120,120,72,0,7);x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.9)';x.stroke()}
- x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=18;tx(x,T[t],W/2,118,F(900,92),'#fff','center',640);x.restore();
+ x.save();if(!PL.L){x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=18}tx(x,T[t],W/2,118,F(900,92),PL.tx,'center',640);x.restore();
  rr(x,W/2-250,178,500,56,28);const gp=x.createLinearGradient(0,178,0,234);gp.addColorStop(0,'#e5262e');gp.addColorStop(1,'#a50f16');x.fillStyle=gp;x.fill();x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.9)';x.stroke();
  tx(x,'التشكيلة الأساسية · '+lpForm,W/2,207,F(900,30),'#fff','center',470);
  // الملعب بمنظور
  const Y0=290,Y1=1190,XT=BN?[165,640]:[210,870],XB=BN?[30,775]:[40,1040];
  const P=(u,v)=>{const xl=XT[0]+(XB[0]-XT[0])*v,xr=XT[1]+(XB[1]-XT[1])*v;return[xl+(xr-xl)*u,Y0+(Y1-Y0)*v]};
  const quad=(u0,v0,u1,v1)=>[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)];
- poly(x,quad(0,0,1,1));let g=x.createLinearGradient(0,Y0,0,Y1);g.addColorStop(0,'rgba(10,20,14,.55)');g.addColorStop(1,'rgba(4,10,7,.7)');x.fillStyle=g;x.fill();
+ poly(x,quad(0,0,1,1));let g=x.createLinearGradient(0,Y0,0,Y1);if(PL.L){g.addColorStop(0,'rgba(38,150,84,.92)');g.addColorStop(1,'rgba(22,112,62,.96)')}else{g.addColorStop(0,'rgba(10,20,14,.55)');g.addColorStop(1,'rgba(4,10,7,.7)')}x.fillStyle=g;x.fill();
  for(let k=0;k<8;k+=2){poly(x,quad(0,k/8,1,(k+1)/8));x.fillStyle='rgba(255,255,255,.045)';x.fill()}
  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=4;x.lineJoin='round';
  const ln2=(a,b)=>{x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()};
@@ -8957,19 +8970,19 @@ async function posterPitch(L){
   x.beginPath();x.arc(cx+PWd/2-20,py+20,17,0,7);x.fillStyle='#fff';x.fill();if(l1)x.drawImage(l1,cx+PWd/2-20-13,py+20-13,26,26)});
  // لوحة الاحتياط على الجانب
  if(BN){
-  const BX=808,BW=232;x.save();rr(x,BX,Y0,BW,Y1-Y0,30);x.fillStyle='rgba(8,10,14,.45)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.3)';x.stroke();x.restore();
-  rr(x,BX+18,Y0+16,BW-36,56,18);x.fillStyle='rgba(255,255,255,.95)';x.fill();tx(x,'الاحتياط',BX+BW/2,Y0+45,F(900,30),'#161a22');
+  const BX=808,BW=232;x.save();rr(x,BX,Y0,BW,Y1-Y0,30);x.fillStyle=PL.L?'rgba(255,255,255,.9)':'rgba(8,10,14,.45)';x.fill();x.lineWidth=2;x.strokeStyle=PL.L?rgba(c,.35):'rgba(255,255,255,.3)';x.stroke();x.restore();
+  rr(x,BX+18,Y0+16,BW-36,56,18);x.fillStyle='rgba(255,255,255,.95)';x.fill();if(PL.L){x.save();rr(x,BX+18,Y0+16,BW-36,56,18);x.fillStyle=PL.bar;x.fill();x.restore();tx(x,'الاحتياط',BX+BW/2,Y0+45,F(900,30),'#fff')}else tx(x,'الاحتياط',BX+BW/2,Y0+45,F(900,30),'#161a22');
   const show=bn.slice(0,9),RHb=Math.min(88,(Y1-Y0-120)/Math.max(show.length,1));
   show.forEach((b,i)=>{const cy=Y0+112+i*RHb+RHb/2,im=bims[i],ax=BX+BW-46;
    x.save();x.beginPath();x.arc(ax,cy,30,0,7);x.clip();if(im)cover(x,im,ax-30,cy-30,60,60,.18);else{x.fillStyle=rgba(c,.9);x.fillRect(ax-30,cy-30,60,60);tx(x,String(b.num||''),ax,cy+1,F(900,28),'#fff')}x.restore();
    x.beginPath();x.arc(ax,cy,30,0,7);x.lineWidth=3;x.strokeStyle='#fff';x.stroke();
    if(im&&b.num){x.beginPath();x.arc(ax-22,cy-22,14,0,7);x.fillStyle=rgba(c,1);x.fill();x.lineWidth=2;x.strokeStyle='#fff';x.stroke();tx(x,String(b.num),ax-22,cy-21,F(900,15),'#fff')}
-   tx(x,shortNm(b.name),ax-44,cy,F(800,22),'#fff','right',BW-120)});
-  if(bn.length>9)tx(x,'+'+(bn.length-9)+' آخرون',BX+BW/2,Y1-24,F(700,20),'rgba(255,255,255,.7)')}
+   tx(x,shortNm(b.name),ax-44,cy,F(800,22),PL.tx,'right',BW-120)});
+  if(bn.length>9)tx(x,'+'+(bn.length-9)+' آخرون',BX+BW/2,Y1-24,F(700,20),PL.L?PL.sub:'rgba(255,255,255,.7)')}
  // المدرب
  if(co){x.save();x.beginPath();x.arc(104,1112,50,0,7);x.clip();if(cim)cover(x,cim,54,1062,100,100,.1);else{x.fillStyle='rgba(255,255,255,.2)';x.fillRect(54,1062,100,100)}x.restore();x.beginPath();x.arc(104,1112,50,0,7);x.lineWidth=4;x.strokeStyle='#fff';x.stroke();
   rr(x,40,1160,216,44,22);x.fillStyle='rgba(8,10,14,.75)';x.fill();tx(x,'المدرب '+shortNm(co.name),148,1183,F(800,22),'#fff','center',196)}
- tx(x,`${catNm(L.cat)} · الجولة ${L.round}`,W-130,1180,F(700,24),'rgba(255,255,255,.85)');
+ tx(x,`${catNm(L.cat)} · الجولة ${L.round}`,W-130,1180,F(700,24),PL.sub);
  await footer(x,W,H,Lg);
  await OLD.saveImg(cv,'خطة-'+lpForm+'-'+T[t]+'.png')
 }
@@ -8979,17 +8992,18 @@ async function posterCoachCard(L){
  toast('⏳ جاري تصميم بطاقة المدرب…');
  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.direction='rtl';x.scale(2,2);x.imageSmoothingQuality='high';
  const c=L.col?hexRgb(L.col):await tcol(t),Lg=await imgOf(typeof LEAGUE!=='undefined'?LEAGUE:null),[cim,l1]=await Promise.all([imgOf(lpImgGet(t)||co.img),imgOf(OLD.DEF[t])]);
- await lpBase(x,W,H,c);await lpHead(x,W,t,Lg);
+ const P=lpPal(c);await lpBase(x,W,H,c);await lpHead(x,W,t,Lg,c);
  if(cim)featherDraw(x,cim,70,270,940,980,.02,.14,.24,.07,.14);
- rr(x,70,1010,940,190,36);x.fillStyle='rgba(8,10,14,.78)';x.fill();x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.35)';x.stroke();
- tx(x,co.name,W/2,1070,F(900,70),'#fff','center',860);
- tx(x,(co.role||'مدرب')+(co.cat&&co.cat!=='ALL'?' · '+co.cat:''),W/2,1138,F(800,38),'#ffd54a','center',860);
+ x.save();if(P.L){x.shadowColor='rgba(20,83,45,.3)';x.shadowBlur=30;x.shadowOffsetY=10}rr(x,70,1010,940,190,36);x.fillStyle=P.L?'#fff':'rgba(8,10,14,.78)';x.fill();x.restore();rr(x,70,1010,940,190,36);x.lineWidth=3;x.strokeStyle=P.L?rgba(c,.3):'rgba(255,255,255,.35)';x.stroke();
+ tx(x,co.name,W/2,1070,F(900,70),P.tx,'center',860);
+ tx(x,(co.role||'مدرب')+(co.cat&&co.cat!=='ALL'?' · '+co.cat:''),W/2,1138,F(800,38),P.gold,'center',860);
  if(l1){x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=20;x.beginPath();x.arc(150,1090,0,0,7);x.restore()}
  await footer(x,W,H,Lg);
  await OLD.saveImg(cv,'المدرب-'+co.name+'.png')
 }
 $('lpd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!lpCur)return;
  if(b.dataset.lps){lpCur.side=b.dataset.lps;lpCur.coach='';lpCur.ord=null;drawLp()}
+ else if(b.dataset.lpm!==undefined){lpLight=b.dataset.lpm==='1';try{localStorage.setItem('esm-lp-light',lpLight?'1':'0')}catch(e){}drawLp()}
  else if(b.dataset.lpc!==undefined){lpCur.col=b.dataset.lpc;drawLp()}
  else if(b.dataset.lpu!==undefined||b.dataset.lpd!==undefined){const k=+(b.dataset.lpu??b.dataset.lpd),j=b.dataset.lpu!==undefined?k-1:k+1,o=lpCur.ord;if(o&&j>=0&&j<o.length){[o[k],o[j]]=[o[j],o[k]];drawLp();$('lpOrd').open=true}}
  else if(b.id==='lpPitch'){const L=Object.assign({},lpCur);$('lpd').close();OLD.load(S);OLD.state({cat:L.cat,rosters:RO});posterPitch(L)}
