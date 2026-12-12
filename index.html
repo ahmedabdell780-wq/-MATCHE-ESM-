@@ -3470,7 +3470,7 @@ async function generateAdminPosterCanvas(u, cCat, opt) {
   const topH = 260;
   const rowH = 68;
   const tblH = 70 + n * (rowH + 6);
-  const statsH = 210;
+  const statsH = 245;
   const footH = 140;
   const H = topH + tblH + statsH + footH;
 
@@ -3674,7 +3674,7 @@ async function generateAdminPosterCanvas(u, cCat, opt) {
   // بطاقات الإحصاءات الأربعة بالأسفل
   const statsY = curY + 20;
   const cardW = 260;
-  const cardH = 135;
+  const cardH = 170;
   const cardGap = 20;
   const startCardX = 50;
 
@@ -3685,6 +3685,19 @@ async function generateAdminPosterCanvas(u, cCat, opt) {
     rr(c, x, statsY, cardW, cardH, 16);
     c.fill();
     c.stroke();
+    if (pic && pic.kind === 'photo' && pic.img) {
+      const TF = "'Times New Roman',Times,'Liberation Serif',serif";
+      const fitT = (t, px, mw) => { c.font = '700 ' + px + 'px ' + TF; while (c.measureText(t).width > mw && px > 14) { px--; c.font = '700 ' + px + 'px ' + TF; } return px; };
+      const drawT = (t, X, Y, px, col, mw) => { fitT(t, px, mw); c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl'; c.fillText(t, X, Y); };
+      drawT(lbl, x + cardW / 2, statsY + 30, 27, '#475569', cardW - 20);
+      const bx = x + 12, by = statsY + 48, bw = 104, bh = 108, im = pic.img, k = Math.min(bw / im.width, bh / im.height), dw = im.width * k, dh = im.height * k;
+      c.drawImage(im, bx + (bw - dw) / 2, by + (bh - dh) / 2, dw, dh);
+      const tcx = x + 12 + bw + (cardW - 24 - bw) / 2 + 2;
+      drawT(val, tcx, statsY + 84, 76, '#0f172a', 120);
+      drawT(subHtml, tcx, statsY + 138, 31, '#0f172a', cardW - bw - 30);
+      return;
+    }
+    c.save(); c.translate(0, 17);
     tx(c, lbl, x + cardW/2, statsY + 32, 21, '#64748b', 'center', 800);
     tx(c, val, x + (pic ? 172 : cardW/2), statsY + 78, 46, '#0f172a', 'center', 900);
     tx(c, subHtml, x + cardW/2, statsY + 112, 20, '#334155', 'center', 800);
@@ -3702,6 +3715,7 @@ async function generateAdminPosterCanvas(u, cCat, opt) {
         drawLogo(c, pic.img, cx, cy + 6, 56);
       }
     }
+    c.restore();
   };
   const scPhoto = (topScorer && typeof opt.photo === 'function') ? await loadSrc(opt.photo(topScorer.n, topScorer.t)) : null;
   const attImg = att ? await img(att.id) : null;
