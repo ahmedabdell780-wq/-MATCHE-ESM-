@@ -1084,7 +1084,7 @@ document.addEventListener('DOMContentLoaded',chips);chips();
 <script>
 /* الخط المختار من «المظهر» — مصدر واحد لكل البطاقات والطباعة */
 (function(){
- var L=['Tajawal','Cairo','Almarai','Noto Kufi Arabic','Amiri','Changa'];
+ var L=['Tajawal','Cairo','Almarai','Noto Kufi Arabic','Amiri','Changa','Cairo Bold','Times New Roman'];
   /* ===== خط العناوين في الصور والفيديوهات (العناوين الكبيرة فقط؛ بقية الكتابة بخط النص) ===== */
   window.ESM_HEAD_FONTS=[['','نفس خط النص'],['Lalezar','لالزار (ثقيل)'],['Aref Ruqaa','عارف رقعة (خط يدوي)'],['Reem Kufi','ريم كوفي'],['Rakkas','رقاص'],['Changa','شانغا']];
   window.ESM_SINGLE_W=['Lalezar','Rakkas'];
@@ -1112,6 +1112,12 @@ document.addEventListener('DOMContentLoaded',chips);chips();
    if(d&&d.set){var RE=/^(\s*(?:(?:italic|oblique)\s+)?)(?:bold|bolder|[5-9]00)(\s+[\d.]+px\s+["']?(?:Lalezar|Rakkas)\b)/i;
     Object.defineProperty(P,'font',{get:d.get,set:function(v){try{if(typeof v==='string')v=v.replace(RE,'$1400$2')}catch(e){}d.set.call(this,v)},configurable:true,enumerable:d.enumerable})}
   }catch(e){}})();
+ /* «Cairo Bold»: خط Cairo بوزن عريض ثابت في كل الأوزان (يُبنى من ملف Google Fonts وزن 700) */
+ (function(){try{fetch('https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap').then(function(r){return r.text()}).then(function(css){
+   css=css.replace(/font-family:\s*['"]?Cairo['"]?/g,"font-family:'Cairo Bold'").replace(/font-weight:\s*700/g,'font-weight:100 900');
+   var st=document.createElement('style');st.id='cairoBoldFace';st.textContent=css;document.head.appendChild(st);
+   try{document.fonts.load('700 30px "Cairo Bold"','الوفاق 0123')}catch(e){}
+  }).catch(function(){})}catch(e){}})();
  window.appFont=function(){
   var f='';
   try{f=(document.body&&document.body.style.fontFamily||'').split(',')[0].replace(/["']/g,'').trim()}catch(e){}
@@ -2479,7 +2485,7 @@ function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'
 function defDate(r,ct){const st=store.startAll||'2026-10-17',d=new Date(st+'T12:00');d.setDate(d.getDate()+7*(r-1));return ymd(d)}
 const FN=()=>'"'+(FONTS.includes(store.font)?store.font:'Tajawal')+'"';
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function fnt(c,sz,wt){c.font=(wt||700)+' '+sz+'px '+FN()+',Tahoma,sans-serif'}
+function fnt(c,sz,wt){c.font=(wt||700)+' '+sz+'px '+FN()+',Tajawal,Tahoma,sans-serif'}
 function tx(c,s,x,y,sz,col,al,wt,dir){fnt(c,sz,wt);c.fillStyle=col;c.textAlign=al||'center';c.textBaseline='middle';c.direction=dir||'rtl';c.fillText(s,x,y)}
 function fit(c,s,max,sz,wt){let z=sz;fnt(c,z,wt);while(c.measureText(s).width>max&&z>18){z-=2;fnt(c,z,wt)}return z}
 function nm(c,s,cx,cy,max,col,sz){const w=s.split(' ');fnt(c,sz,900);if(c.measureText(s).width<=max||w.length<2){tx(c,s,cx,cy,fit(c,s,max,sz,900),col,'center',900);return}
@@ -2735,7 +2741,7 @@ async function shot(k,r,x){try{await Promise.all(['500','700','900'].map(w=>docu
  if(cv){await brand(cv);await saveImg(cv,n+'.png')}}catch(e){alert('تعذر إنشاء الصورة')}}
 function drawSquad(c,L,base){base=base||925;if(!L.length)return false;const S={1:[[540,690]],2:[[400,660],[690,660]],3:[[540,690],[330,590],[750,590]],4:[[430,680],[650,680],[240,570],[840,570]],5:[[540,690],[330,610],[750,610],[170,520],[910,520]]}[L.length];
  L.map((cv,i)=>({cv,x:S[i][0],h:S[i][1]})).sort((a,b)=>a.h-b.h).forEach(o=>{let h=o.h,w=h*o.cv.width/o.cv.height;if(w>440){w=440;h=w*o.cv.height/o.cv.width}{const gg=c.createRadialGradient(o.x,base-h*.5,10,o.x,base-h*.5,h*.6);gg.addColorStop(0,'rgba(255,214,60,.28)');gg.addColorStop(1,'rgba(255,214,60,0)');c.fillStyle=gg;c.fillRect(o.x-h,base-h*1.2,h*2,h*1.4);c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.ellipse(o.x,base,w*.42,18,0,0,7);c.fill()}c.save();c.shadowColor='rgba(0,0,0,.65)';c.shadowBlur=35;c.drawImage(o.cv,o.x-w/2,base-h,w,h);c.restore()});return true}
-const FONTS=['Tajawal','Cairo','Almarai','Noto Kufi Arabic','Amiri','Changa'];
+const FONTS=['Tajawal','Cairo','Almarai','Noto Kufi Arabic','Amiri','Changa','Cairo Bold','Times New Roman'];
 let activeLineupMatch = null;
 function openMatchLineupModal(r, h, a) {
   const key = K(r, h, a);
@@ -4582,13 +4588,27 @@ async function erCancel(k){
  if(!confirm('إلغاء طلب التعديل؟'))return;
  try{await db.collection('editRequests').doc(erId(k,me.teamId)).update({status:'cancelled'});toast('تم إلغاء الطلب')}catch(e){toast('⛔ تعذّر الإلغاء')}
 }
+/* نافذة تأكيد/إدخال داخل التطبيق (بديل confirm/prompt التي يحجبها سفاري أحياناً) */
+function esmAsk(msg,o){o=o||{};return new Promise(res=>{
+ const d=document.createElement('dialog');d.style.cssText='text-align:right;direction:rtl;max-width:380px';
+ const p=document.createElement('p');p.textContent=msg;p.style.cssText='margin:0 0 10px;font-weight:800;line-height:1.7';d.appendChild(p);
+ let inp=null;if(o.input){inp=document.createElement('textarea');inp.rows=2;inp.placeholder=o.ph||'';inp.value=o.def||'';inp.style.cssText='width:100%;box-sizing:border-box;margin-bottom:10px;font:inherit';d.appendChild(inp)}
+ const row=document.createElement('div');row.className='act';row.style.cssText='display:flex;gap:8px';
+ const ok=document.createElement('button');ok.type='button';ok.className='btn';ok.style.flex='1';ok.textContent=o.ok||'✅ تأكيد';
+ const no=document.createElement('button');no.type='button';no.className='btn alt';no.style.flex='1';no.textContent='إلغاء';
+ row.appendChild(ok);row.appendChild(no);d.appendChild(row);document.body.appendChild(d);
+ let done=false;const fin=v=>{if(done)return;done=true;try{d.close()}catch(e){}d.remove();res(v)};
+ ok.onclick=ev=>{ev.stopPropagation();fin(inp?inp.value.trim():true)};no.onclick=ev=>{ev.stopPropagation();fin(null)};d.addEventListener('cancel',()=>fin(null));
+ try{d.showModal()}catch(e){d.setAttribute('open','')}})}
+const erBusy={};
 async function erDecide(id,ok){
  const r=ER[id];if(!r||!me||me.role!=='admin'||r.status!=='pending')return;
- if(isAssist()&&!aperm('editReq')){let rs='';if(!ok){const x=prompt('سبب التوصية بالرفض (اختياري):','');if(x===null)return;rs=x.trim()}else if(!confirm('إرسال توصيتك بالموافقة للمشرف العام؟ هو من يطبّق التعديل.'))return;
+ if(isAssist()&&!aperm('editReq')){let rs='';if(!ok){const x=await esmAsk('سبب التوصية بالرفض (اختياري):',{input:1,ok:'📨 إرسال التوصية'});if(x===null)return;rs=x}else if(!(await esmAsk('إرسال توصيتك بالموافقة للمشرف العام؟ هو من يطبّق التعديل.',{ok:'📨 إرسال'})))return;
   try{await db.collection('editRequests').doc(id).update({asstRec:{act:ok?'approve':'reject',reason:rs,by:me.uid,byName:me.name||'',at:Date.now()}});toast('📨 أُرسلت توصيتك للمشرف العام')}catch(e){toast('⛔ تعذّر الإرسال')}return}
  const k=r.key,h=+r.home,a=+r.away;let reason='';
- if(ok){if(!confirm('تطبيق هذا التعديل على المباراة واعتماده؟'))return}
- else{const x=prompt('سبب الرفض (اختياري):','');if(x===null)return;reason=x.trim()}
+ if(ok){if(!(await esmAsk('تطبيق هذا التعديل على المباراة واعتماده؟',{ok:'✅ موافقة وتطبيق'})))return}
+ else{const x=await esmAsk('سبب الرفض (اختياري):',{input:1,ok:'❌ رفض الطلب'});if(x===null)return;reason=x}
+ if(erBusy[id])return;erBusy[id]=1;
  try{
   let d=null;
   if(ok){
@@ -4598,12 +4618,14 @@ async function erDecide(id,ok){
    S[k]=d
   }
   await db.collection('editRequests').doc(id).update({status:ok?'approved':'rejected',reason,decidedAt:Date.now(),decidedBy:me.uid});
+  ER[id]=Object.assign({},ER[id],{status:ok?'approved':'rejected',reason,decidedAt:Date.now()});
   toast(ok?'✅ طُبّق التعديل واعتُمدت النتيجة':'تم رفض الطلب');
   try{
    pushNotify({kind:'message',to:'club',teams:[+r.teamId],title:ok?'✅ وافق المشرف على طلب تعديلك':'❌ رفض المشرف طلب تعديلك',body:T[h]+' × '+T[a]+(reason?' — '+reason:''),url:'./index.html#edits'});
    if(ok&&d&&d.sh!==''&&d.sh!=null){const mk=/^(?:([A-Z0-9]+)\|)?(\d+):/.exec(k);pushNotify({kind:'result',teams:[h,a],title:'📋 نتيجة معدّلة · '+((mk&&mk[1])||'U15'),body:T[h]+' '+d.sh+' - '+d.sa+' '+T[a]+' (الجولة '+(mk?mk[2]:'')+')'})}
   }catch(e){}
  }catch(e){console.error('erDecide',e);toast('⛔ تعذّر تنفيذ العملية: '+(e.code||e.message||''))}
+ finally{delete erBusy[id]}
  draw()
 }
 function erSection(){
@@ -12209,14 +12231,14 @@ $('rv').addEventListener('cancel',e=>{if(RV.run)e.preventDefault()});
 
 
 /* ---- المظهر ---- */
-const THS=[['th-green','🌿 أخضر'],['th-light','☀️ فاتح'],['th-blue','🔵 أزرق'],['th-purple','🟣 بنفسجي'],['th-dark','🌙 ليلي'],['th-gold','🟡 ذهبي']],FNS=['Tajawal','Cairo','Almarai','Noto Kufi Arabic','Amiri','Changa'];
+const THS=[['th-green','🌿 أخضر'],['th-light','☀️ فاتح'],['th-blue','🔵 أزرق'],['th-purple','🟣 بنفسجي'],['th-dark','🌙 ليلي'],['th-gold','🟡 ذهبي']],FNS=['Tajawal','Cairo','Almarai','Noto Kufi Arabic','Amiri','Changa','Cairo Bold','Times New Roman'];
 const PS={t:'th-light',f:'Tajawal',s:'blue'};
 try{PS.t=localStorage.getItem('esm-theme')||PS.t;PS.f=localStorage.getItem('esm-font')||PS.f;PS.s=localStorage.getItem('esm-pstyle')||PS.s}catch(e){}
 if(!THS.some(x=>x[0]===PS.t))PS.t='th-green';if(!FNS.includes(PS.f))PS.f='Tajawal';if(PS.s!=='red')PS.s='blue';
 const _st=OLD.state;OLD.state=o=>_st(Object.assign({style:PS.s,font:PS.f},o));
 function applyPrefs(){
  THS.forEach(x=>document.body.classList.remove(x[0]));document.body.classList.add(PS.t);
- document.body.style.fontFamily="'"+PS.f+"',system-ui,-apple-system,'Segoe UI',sans-serif";try{preloadAppFont()}catch(e){}
+ document.body.style.fontFamily="'"+PS.f+"','Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif";try{preloadAppFont()}catch(e){}
  $('thGrid').innerHTML=THS.map(x=>`<button data-th="${x[0]}" aria-pressed="${x[0]===PS.t}">${x[1]}</button>`).join('');
  $('fnSel').innerHTML=FNS.map(n=>`<option value="${n}" ${n===PS.f?'selected':''}>Aa  ${n}</option>`).join('');$('fnHeadSel').innerHTML=window.ESM_HEAD_FONTS.map(([k,l])=>`<option value="${k}" ${k===window.headFont()?'selected':''}>${k?'🔤 ':''}${l}</option>`).join('');
  document.querySelectorAll('#abGrid button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.ab==='1')===!!window.ESM_ABBR));
