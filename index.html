@@ -3814,7 +3814,7 @@ const isAssist=()=>!!(me&&me.role==='admin'&&me.adminLevel==='assist');
 /* صلاحيات المشرف المساعد يحدّدها المشرف العام لكل مساعد (asstPerms): approve · teamPerms · suspend · editReq */
 const aperm=k=>isSuper()||(isAssist()&&!!(me.asstPerms&&me.asstPerms[k]));
 const asRec=()=>isAssist()&&!aperm('approve');
-const rdoc=(n,p)=>{const v=$('rk')&&$('rk').value==='visitor';return{name:n,phone:p,teamId:v?0:+$('rt').value,role:'manager',kind:v?'visitor':'club',lgm:(window.leagueMode==='youth'?'youth':'senior'),status:'pending',perm:v?'view_only':'full',date:new Date().toISOString().slice(0,10)}};
+const rdoc=(n,p)=>{const v=$('rk')&&$('rk').value==='visitor';return{name:n,phone:p,teamId:v?0:+$('rt').value,role:'manager',kind:v?'visitor':'club',lgm:(window.leagueMode==='youth'?'youth':'senior'),status:'pending',perm:v?'view_only':'full',date:new Date().toISOString()}};
 const mails=v=>{const b=mail(v);return /^\d{9}@esm\.local$/.test(b)?[b,...[2,3,4,5].map(n=>b.replace('@',`.${n}@`))]:(b?[b]:[])};
 let PUBRO={},ME={},MES={},meReady=false,RO={},RS={},LU={},LSS={},auth,db,me=null,S={},U=[],cat='U15',round=1,tab='m',subs=[],reg=false,cur=null,MSG=[],MSGn=0,MSGopen=null,ACT={},ACTT=0,ER={};
 let toastT=0;
@@ -6055,6 +6055,7 @@ function acCard(u,dupP){
  const kindP=u.role==='admin'?(u.adminLevel==='assist'?'<span class="ac-pill warn">🛡️ مشرف مساعد</span>':'<span class="ac-pill warn">👑 مشرف</span>'):(u.kind==='visitor'?'<span class="ac-pill grey">👁 زائر</span>':(tm?`<span class="ac-pill team">${u.perm==='entry'?'📝 مسيّر الأكابر · ':'⚽ '}${tm}</span>`:'<span class="ac-pill red">⚽ بلا فريق</span>'));
  const note=i.lvl==='pend'?'warn':i.lvl==='sus'?'grey':i.lvl==='vis'?'grey':i.lvl;
  const ico={ok:'✅',bad:'⚠️',warn:'👁',grey:'ℹ️'}[note]||'ℹ️';
+ const reg=(()=>{const d=String(u.date||'');if(!d)return'';const full=d.length>10,D=new Date(full?d:d+'T12:00:00');if(isNaN(D))return'';try{return `<div class="ac-seen">📝 تاريخ الطلب: ${esc(D.toLocaleDateString('ar-DZ-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${full?' · ⏰ '+esc(D.toLocaleTimeString('ar-DZ-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:false})):''}</div>`}catch(e){return''}})();
  const seen=A?`<div class="ac-seen">${on?'🟢 متصل الآن':'🕒 آخر ظهور: '+esc(new Date(A.lastSeen||A.lastLogin).toLocaleString('ar-DZ',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · دخل ${A.logins||1} مرة</div>`:'';
  const rec=(u.asstRec&&u.status==='pending')?`<div class="ac-note ok"><span>🛡️</span><span>المشرف المساعد ${esc(u.asstRec.byName||'')} يوصي ب${u.asstRec.act==='approve'?'اعتماد':'رفض'} هذا الحساب — القرار للمشرف العام</span></div>`:'';
  let bar='';
@@ -6071,7 +6072,7 @@ function acCard(u,dupP){
  if(u.role==='admin'&&!isSuper())bar='';
  if(u.role==='admin'&&isSuper()&&me&&u.id!==me.uid){const as=u.adminLevel==='assist';
   bar+=(as?`<button class="ac-btn" data-asperm="${u.id}">⚙️ صلاحيات المساعد</button><button class="ac-btn no" data-asdem="${u.id}" data-un="${nm}">⬇ إلغاء الإشراف</button>`:`<button class="ac-btn" data-asmk="${u.id}" data-un="${nm}">🛡️ تحويل إلى مشرف مساعد</button>`)+`<button class="ac-btn no" data-asdel="${u.id}" data-un="${nm}">🗑 حذف</button>`}
- return `<div class="ac ${i.lvl==='ok'?'':i.lvl}" data-acid="${u.id}"><div class="ac-top"><div class="ac-av${on?' on':''}" style="--c:${col}">${esc(ini)}</div><div class="ac-main"><div class="ac-name">${nm}</div><div class="ac-sub">${kindP}${ph?`<a class="ac-pill tel" href="tel:${ph}">📞 ${ph}</a>`:''}${dup?'<span class="ac-pill red">رقم مكرر</span>':''}</div></div><div class="ac-st">${stP}</div></div><div class="ac-note ${note}"><span>${ico}</span><span>${esc(i.msg)}</span></div>${rec}${seen}<div class="ac-bar">${bar}</div></div>`
+ return `<div class="ac ${i.lvl==='ok'?'':i.lvl}" data-acid="${u.id}"><div class="ac-top"><div class="ac-av${on?' on':''}" style="--c:${col}">${esc(ini)}</div><div class="ac-main"><div class="ac-name">${nm}</div><div class="ac-sub">${kindP}${ph?`<a class="ac-pill tel" href="tel:${ph}">📞 ${ph}</a>`:''}${dup?'<span class="ac-pill red">رقم مكرر</span>':''}</div></div><div class="ac-st">${stP}</div></div><div class="ac-note ${note}"><span>${ico}</span><span>${esc(i.msg)}</span></div>${rec}${reg}${seen}<div class="ac-bar">${bar}</div></div>`
 }
 function acModel(){
  const dupP={};U.forEach(u=>{if(u.status!=='deleted'){const k=acDig(u.phone).slice(-9);if(k)dupP[k]=(dupP[k]||0)+1}});
