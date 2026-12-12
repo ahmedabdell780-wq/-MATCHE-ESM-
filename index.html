@@ -11799,7 +11799,10 @@ function moMatches(c,I,r,fix){
     if(fix){c.textAlign='center';const tm=v.time||'';c.fillStyle='#b9773a';c.direction='ltr';c.font=`900 ${Math.round(rh*.42)}px ${MO.FF}`;if(v.ex||v.pp){c.direction='rtl';c.fillStyle='#8a1c2f';c.font=`900 32px ${MO.FF}`;c.fillText(v.ex?'معفاة':'مؤجلة',518,cy)}else{const d1='',d2=v.stad||'',hasSub=d1||d2;c.fillText(tm||'--:--',518,cy-(hasSub?rh*.14:0));c.direction='rtl';c.fillStyle='#0f4378';const fs2=Math.max(18,Math.round(rh*.19));[[d1,hasSub&&d2?.14:.2],[d2,.34]].filter(x=>x[0]).forEach(([s,k],ix)=>{c.save();const yy=cy+rh*(.3);_rcvFit(c,s,215,fs2,800);c.fillText(s,518,yy);c.restore()})}c.direction='rtl'}
     else{const g=c.createLinearGradient(423,0,613,0);g.addColorStop(0,'#b9773a');g.addColorStop(1,'#e8b765');c.fillStyle=ok?g:'rgba(255,255,255,.12)';_rcvRR(c,423,cy-rh*.35,190,rh*.7,18);c.fill();c.textAlign='center';
       if(ok){c.fillStyle='#2a1305';c.direction='ltr';c.font=`900 ${Math.round(rh*.48)}px ${MO.FF}`;c.fillText(String(+v.sh),518+50,cy+2);c.fillText(String(+v.sa),518-50,cy+2);c.font=`900 ${Math.round(rh*.32)}px ${MO.FF}`;c.globalAlpha=.7;c.fillText('-',518,cy);c.globalAlpha=1;c.direction='rtl'}
-      else{c.fillStyle='#f1c58f';c.font=`800 ${Math.round(rh*.26)}px ${MO.FF}`;c.fillText(v.ex?'معفاة':v.pp?'مؤجلة':'لم تُلعب',518,cy+1)}}
+      else{const dd=v.date?(()=>{try{return new Date(v.date+'T12:00').toLocaleDateString('ar-DZ-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}).replace(/[،,]/g,'')}catch(e){return v.date}})():'',tmx=v.time?'⏰ '+v.time:'',st=v.ex?'معفاة':v.pp?'مؤجلة':'';
+       if(st){moTxt(c,st,518,dd?cy-rh*.12:cy,176,Math.round(rh*.26),'#f1c58f','center',900);if(dd&&v.pp)moTxt(c,dd,518,cy+rh*.2,176,Math.round(rh*.17),'#f1c58f','center',700)}
+       else if(dd){moTxt(c,dd,518,tmx?cy-rh*.13:cy,176,Math.round(rh*.17),'#ffd27a','center',900);if(tmx)moTxt(c,tmx,518,cy+rh*.19,176,Math.round(rh*.19),'#fff','center',800)}
+       else moTxt(c,'بانتظار الموعد',518,cy,176,Math.round(rh*.2),'#f1c58f','center',800)}}
   });
   if(pr.bye){c.fillStyle='#e8b765';c.save();c.translate(1016-6,1236);c.rotate(Math.PI/4);c.fillRect(-6,-6,12,12);c.restore();moTxt(c,'يستريح في هذه الجولة: '+(T[pr.bye]||''),1016-26,1236,800,24,'#f1c58f','right',700)}
 }
