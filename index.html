@@ -5424,6 +5424,7 @@ const isAdminLike=()=>!!(me&&me.role==='admin');
 /* ---- رسم الواجهة ---- */
 function draw(){
  if(window.__drawHold>0){window.__drawPend=1;return}
+ if(upAuto)up=0;
  try{ycSync()}catch(e){console.error('ycSync',e)}
  try{ovApply()}catch(e){}
  try{updateSeniorVisibility(); document.body.classList.toggle('sr-mode', isSenior());}catch(e){}
@@ -5542,7 +5543,7 @@ function tbl(c,up){
  penFor(c,up).forEach(x=>{const q=t[x.t];if(q){q.pts-=+x.p;q.pen=(q.pen||0)+ +x.p}});
  return Object.values(t).sort((a,b)=>b.pts-a.pts||(b.f-b.a)-(a.f-a.a)||b.f-a.f||a.id-b.id)
 }
-let up=0;
+let up=0,upAuto=true;/* upAuto: «بعد الجولة N» يتبع آخر جولة فيها نتائج تلقائياً ما لم يختر المستخدم جولة بنفسه */
 /* ===== 🧭 مجموعة وسط شرق (الشبان) — ترتيب يدوي قابل للتعديل + شعارات يرفعها المشرف ===== */
 let GRP=(()=>{try{return localStorage.getItem('esm_grp')==='E'?'E':'W'}catch(e){return'W'}})();
 const EAST_NOTE='ناقص مباراة (-1)';
@@ -5656,7 +5657,7 @@ function eastEdit(keep){const d=eastDlg();if(!keep||!EDT){const s=eastData(cat);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-grp],[data-eedit],[data-eimg],[data-epen],[data-etxt]');if(!t)return;
  if(t.dataset.epen)eastPen();
  else if(t.dataset.etxt){const up0=EUP==null?eastCur(cat):EUP,rows=eastRows(cat,up0);openPost('📝 منشور الترتيب',`🏆 ترتيب ${cat} · مجموعة وسط شرق\n📌 بعد الجولة ${up0}\n\n`+rows.map((r,i)=>`${i+1}. ${r.n} — ${r.pts} نقطة (${r.p} مباريات · ${r.w}ف ${r.d}ت ${r.l}خ · ${eastSgn(r.diff)})`).join('\n')+`\n\n#رابطة_تيبازة #${cat}`)}
- else if(t.dataset.grp){GRP=t.dataset.grp;try{localStorage.setItem('esm_grp',GRP)}catch(e){}up=0;round=1;draw()}
+ else if(t.dataset.grp){GRP=t.dataset.grp;try{localStorage.setItem('esm_grp',GRP)}catch(e){}up=0;upAuto=true;round=1;draw()}
  else if(t.dataset.eedit){EDT=null;eastEdit()}
  else if(t.dataset.eimg){pstImage('east',eastSpec()).catch(er=>{console.log(er);toast('⚠️ تعذّر إنشاء الصورة')})}});
 
@@ -6695,7 +6696,7 @@ document.addEventListener('click',async e=>{
  }
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.adms){adminSec=b.dataset.adms;draw();if(adminSec==='aud')auditLoad()}
- else if(b.dataset.c){cat=b.dataset.c;roundAuto=true;round=curRound();up=0;draw()}
+ else if(b.dataset.c){cat=b.dataset.c;roundAuto=true;round=curRound();up=0;upAuto=true;draw()}
  else if(b.dataset.cur){roundAuto=true;round=curRound();draw()}
  else if(b.dataset.r){roundAuto=false;round=+b.dataset.r;draw()}
  else if(b.dataset.t){tab=b.dataset.t;if(tab==='m'||tab==='r'){roundAuto=true;round=curRound()}document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(tab==='a'&&me&&me.role==='admin'){/* clear or reduce badge */ const p=U.filter(u=>u.status==='pending').length; updateAppBadge(p); } draw()}
@@ -6766,7 +6767,7 @@ document.addEventListener('click',async e=>{
   else if(b.id==='adminSrVideo')openSV()
 });
 document.addEventListener('change',e=>{if(e.target.id==='pCardTeamPick'){const sel=$('pCardPlayerPick');if(sel){const t=+e.target.value;sel.innerHTML='<option value="">— اختر اللاعب —</option>'+(t?pCardNames(t).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(''):'');}return}if(e.target.id==='bkFile'){const f=e.target.files[0];e.target.value='';if(f)bkPick(f);return}
- if(e.target.id==='rs'){roundAuto=false;round=+e.target.value;draw()}if(e.target.id==='us'){up=+e.target.value;draw()}if(e.target.id==='hlT'){HL.team=e.target.value;hlSave()}if(e.target.id==='hlC'){HL.color=e.target.value;hlSave();draw()}});
+ if(e.target.id==='rs'){roundAuto=false;round=+e.target.value;draw()}if(e.target.id==='us'){up=+e.target.value;upAuto=false;draw()}if(e.target.id==='hlT'){HL.team=e.target.value;hlSave()}if(e.target.id==='hlC'){HL.color=e.target.value;hlSave();draw()}});
 async function syncLocalScores(){
  try{
   if(!me||isVis())return;
@@ -13130,10 +13131,12 @@ function curRound(c){
   const tm=(!moved&&v&&v.time)||(dt?defTime(c,dt):'')||({U20:'09:00',U17:'10:30',U15:'14:00'})[c]||'12:00';
   const t=Date.parse(dt+'T'+tm+':00');return isNaN(t)?NaN:t+2*36e5};
  /* حالة الجولة: all = كل لقاءاتها محسومة (نتيجة/معفاة/مؤجلة/مرّ وقتها)، last = وقت نهاية آخر لقاء فيها */
+ /* آخر جولة سُجّلت فيها نتيجة فعلية: الجولات التي بعدها وليس لها موعد محفوظ لا تُعدّ «فاتت» بمجرد جدول افتراضي أسبوعي (جدول الفئات الشبانية يتأخر عن الافتراضي) */
+ let LP=0;for(let r=1;r<=((typeof maxRounds==='function'?maxRounds():(isSenior()?30:22)));r++){for(const[h,a]of pairs(r).m){const v=S[K(c,r,h,a)];if(v&&v.sh!==undefined&&v.sh!==''&&v.sh!=null&&!v.pp&&!v.ex){LP=r;break}}}
  const st=r=>{let last=0;for(const[h,a]of pairs(r).m){
    const k=K(c,r,h,a),v=S[k],has=!!v&&((v.sh!==undefined&&v.sh!==''&&v.sh!=null)||v.pp||v.ex),end=endOf(r,v);
    if(has){last=Math.max(last,isNaN(end)?(SU[k]||0):end);continue}
-   if(!isNaN(end)&&Date.now()>end){last=Math.max(last,end);continue}
+   if(!isNaN(end)&&Date.now()>end&&((v&&v.date)||r<LP)){last=Math.max(last,end);continue}
    return{all:false,last:0}}
   return{all:true,last}};
  /* F = أول جولة لم تُحسم بعد */
