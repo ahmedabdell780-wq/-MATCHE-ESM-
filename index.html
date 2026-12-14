@@ -5681,7 +5681,8 @@ const EAST_DEF={
   {n:'اتحاد الرياضي الناظور',p:6,w:1,d:2,l:3,f:5,a:9,pts:5},{n:'مشعل سيدي أعمر',p:6,w:1,d:0,l:5,f:13,a:24,pts:3},
   {n:'نجمة حالولة الساحلية الحطاطبة (2)',p:6,w:0,d:0,l:6,f:8,a:19,pts:0},{n:'آفاق خميستي',p:6,w:0,d:0,l:6,f:1,a:25,pts:0}]}};
 EAST_DEF.U15.rows[10].n='نجمة حالولة الساحلية الحطاطبة';
-const eastData=c=>Object.assign({rows:[]},EAST_DEF[c]||{},(PUB.east&&PUB.east[c])||{});
+/* الجدول الرسمي (ج6) أُلغي نهائياً: الترتيب يُحسب من نتائج المباريات المسجّلة فقط، من الجولة 1 */
+const eastData=c=>Object.assign({rows:[]},EAST_DEF[c]||{},(PUB.east&&PUB.east[c])||{},{rnd:0,full:true,date:''});
 const eastKey=n=>nrm(String(n||''));
 const eastNk=n=>nrm(String(n||'')).replace(/بلدي[هة]/g,'').replace(/(^|\s)ال/g,'$1').replace(/\s+/g,'');
 let _eastKn=null;const eastKnown=()=>{if(_eastKn)return _eastKn;_eastKn={};const Ts=window.T_SENIOR||{},L=window.LG_SENIOR||{};Object.keys(Ts).forEach(i=>{if(L[i])_eastKn[eastNk(Ts[i])]=L[i]});return _eastKn};
