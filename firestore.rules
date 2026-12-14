@@ -127,7 +127,8 @@ service cloud.firestore {
 
     // ===== قوائم اللاعبين (Rosters) =====
     match /rosters/{id} {
-      allow read: if signedIn() || isAdmin();
+      // أسماء فقط (لا هواتف ولا صور): قراءة عامة لتعمل «بطاقة أي لاعب» للزوار
+      allow read: if true;
       allow create, update: if isAdmin()
         || (canWrite() && !isEntry() && request.resource.data.teamId == myDoc().teamId)
         // مسيّر الأكابر: قائمة «الفريق الأول» لفريقه فقط (الوثيقة <teamId>_SENIOR)
@@ -199,7 +200,10 @@ service cloud.firestore {
 
     // ===== رموز الإشعارات (القراءة عبر الخادم فقط) =====
     match /pushTokens/{t} {
-      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.get('follow', []).size() <= 5;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
         && request.resource.data.get('follow', []).size() <= 5;
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
@@ -362,6 +366,21 @@ service cloud.firestore {
         && request.resource.data.t <= request.time.toMillis() + 120000
         && request.resource.data.t >= request.time.toMillis() - 120000;
       allow delete: if isAdmin();
+    }
+
+    // ===== التبديلات العامة (matchEvents): قراءة للجميع، وكتابة المشرف أو مسؤول النادي لفريقه فقط =====
+    match /matchEvents/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        || (canWrite() && !isEntry() && myDoc().get('kind', 'club') != 'visitor'
+            && request.resource.data.teamId == myDoc().teamId);
+      allow delete: if isAdmin();
+    }
+
+    // ===== لقطات الهدّافين (showcase): قراءة للجميع، وكتابة المشرف فقط =====
+    match /showcase/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // ===== الإشعارات (Notifications) — إن وُجدت =====
