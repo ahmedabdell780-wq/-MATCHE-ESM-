@@ -1,4 +1,4 @@
-const CACHE_NAME = 'esm-messelmoun-v206';
+const CACHE_NAME = 'esm-messelmoun-v207';
 const ASSETS = [
   './',
   './index.html',

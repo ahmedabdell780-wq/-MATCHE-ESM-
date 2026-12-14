@@ -8256,7 +8256,7 @@ function rcPlayGoalSound(){
   } catch(e) {}
 }
 
-function rcGoalFx(sd, t, name, mn){
+function rcGoalFxUi(sd, t, name, mn){
   rcInitConfetti(RC.col[sd] || [242,182,50]);
   rcPlayGoalSound();
   try { if(navigator.vibrate) navigator.vibrate([150, 75, 150, 75, 300]); } catch(e){}
@@ -13245,6 +13245,7 @@ setTimeout(ipUi,5000);
 
 /* ---- إعادات الأهداف: يقصّ الخادم مقطعاً قبل كل هدف وبعده ---- */
 function rcGoalFx(sd,t,name,mn){
+ try{rcGoalFxUi(sd,t,name,mn)}catch(e){console.warn('goalFxUi',e)}
  const h=rcCnt('h'),a=rcCnt('a');
  pushNotify({kind:'goal',teams:[RC.h,RC.a],title:'⚽ هدف لـ '+T[t]+(mn?' · الدقيقة '+mn:''),body:(name?name+' — ':'')+T[RC.h]+' '+h+' - '+a+' '+T[RC.a]+' · '+RC.cat});
  const L=RC.live;
