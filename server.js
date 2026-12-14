@@ -243,6 +243,12 @@ async function handleNotify(req, res) {
     const kind = ['result', 'schedule', 'live', 'message', 'goal'].includes(b.kind) ? b.kind : null;
     if (!kind) return send(400, { error: 'kind' });
     const isAdm = who.role === 'admin';
+    /* حدّ معدّل لغير المشرف: 20 إشعاراً كل 10 دقائق لكل حساب (منع الإغراق) */
+    if (!isAdm) {
+      const now = Date.now(), arr = (pushRate.get(who.uid) || []).filter(t => now - t < 600000);
+      if (arr.length >= 20) throw new Error('محاولات كثيرة، حاول لاحقاً');
+      arr.push(now); pushRate.set(who.uid, arr);
+    }
     const title = String(b.title || '').slice(0, 120), body = String(b.body || '').slice(0, 240);
     const teams = Array.isArray(b.teams) ? b.teams.map(Number).filter(Number.isFinite).slice(0, 4) : [];
     const to = b.to === 'admin' || b.to === 'club' ? b.to : '';
@@ -293,6 +299,7 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server, path: '/live', maxPayload: 8 * 1024 * 1024 });
 
 /* التحقق من هوية المستخدم عبر Firebase ثم من اعتماد حسابه */
+const pushRate = new Map();
 async function authorize(idToken) {
   if (!API_KEY || !PROJECT) throw new Error('الخادم غير مُعدّ (FIREBASE_API_KEY / FIREBASE_PROJECT_ID)');
   const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + API_KEY, {
@@ -307,9 +314,11 @@ async function authorize(idToken) {
   if (!d.ok) throw new Error('تعذّر التحقق من صلاحية حسابك');
   const f = (await d.json()).fields || {};
   const role = f.role?.stringValue, status = f.status?.stringValue, perm = f.perm?.stringValue || 'full';
+  const kindAcc = f.kind?.stringValue || 'club';
   if (!(role === 'admin' || (role === 'manager' && status === 'approved' && perm !== 'view_only')))
     throw new Error('حسابك غير مصرّح له بالبث');
-  return { uid, role, teamId: Number(f.teamId?.integerValue ?? f.teamId?.doubleValue ?? NaN) };
+  if (role !== 'admin' && kindAcc === 'visitor') throw new Error('حساب الزائر غير مصرّح له بالبث');
+  return { uid, role, kind: kindAcc, teamId: Number(f.teamId?.integerValue ?? f.teamId?.doubleValue ?? NaN) };
 }
 
 /* منع توجيه البث إلى عناوين داخلية (SSRF) عند تفعيل العنوان المخصص */
