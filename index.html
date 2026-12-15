@@ -5610,7 +5610,7 @@ function fixtures(){
   h+=`<div class="card mc mx2${isMine(hm)||isMine(aw)?' favm':''}" style="--c1:${tcs(hm)};--c2:${tcs(aw)}"><div class="mx"><div class="mxl">${mh(hm,aw,has,v)}</div>${mxPanel(v)}</div>
   <div class="meta"><span>${mi2(v)}</span>${has?stBadge(v):v&&v.pp?'<span class="b wt">⏳ مؤجلة</span>':v&&v.ex?'<span class="b no">معفاة</span>':''}${erBadge(k)}</div>
   ${isSenior()&&matchRefs(k)?refRowHtml(k):''}
-  <details class="mc-menu"><summary class="btn sm alt mc-menu-toggle">⚙️ خيارات المباراة ▾</summary><div class="act mc-menu-items"><button class="btn sm alt" data-lu="${round}-${hm}-${aw}">📋 التشكيلة والتبديلات</button>${me?`<button class="btn sm alt" data-lp="${k}">🎽 ملصق التشكيلة</button>`:''}${me&&(me.role==='admin'||hm==me.teamId||aw==me.teamId)?`<button class="btn sm alt" data-ps="${round}-${hm}-${aw}">🖨 ورقة رسمية</button>`:''}${me&&me.role==='admin'?`<button class="btn sm alt" data-rec="${k}">🎥 تصوير مباشر</button>`:''}<button class="btn sm alt" data-tl="${k}">⏱️ أحداث اللقاء</button><button class="btn sm alt" data-mp="${round}-${hm}-${aw}">📣 ملصق المباراة</button>${me?`<button class="btn sm alt" data-mv="${round}-${hm}-${aw}">🎬 فيديو المباراة</button>`:''}${v&&(v.gh||v.ga)?`<button class="btn sm alt" data-gp="${k}">⚽ ملصق / فيديو الهدف</button>`:''}${has?`<button class="btn sm alt" data-sc="r:${k}">📤 بطاقة النتيجة</button>`:''}<button class="btn sm alt" data-fp="${k}">📝 منشور</button>${canEdit(hm,aw,v,k)?`<button class="btn sm" data-e="${k}">✏️ ${has?'تعديل النتيجة':'الموعد / النتيجة'}</button>`:''}${erBtns(hm,aw,v,k)}${canConfirm(hm,aw,v)&&has?`${me.role==='admin'?`<button class="btn sm" data-ok="${k}">✅ اعتماد</button>`:`<button class="btn sm red" data-no="${k}">❌ اعتراض</button>`}`:''}</div></details></div>`});
+  <details class="mc-menu"><summary class="btn sm alt mc-menu-toggle">⚙️ خيارات المباراة ▾</summary><div class="act mc-menu-items"><button class="btn sm alt" data-lu="${round}-${hm}-${aw}">📋 التشكيلة والتبديلات</button>${me?`<button class="btn sm alt" data-lp="${k}">🎽 ملصق التشكيلة</button>`:''}${me&&(me.role==='admin'||hm==me.teamId||aw==me.teamId)?`<button class="btn sm alt" data-ps="${round}-${hm}-${aw}">🖨 ورقة رسمية</button>`:''}${me&&me.role==='admin'?`<button class="btn sm alt" data-rec="${k}">🎥 تصوير مباشر</button>`:''}<button class="btn sm alt" data-tl="${k}">⏱️ أحداث اللقاء</button><button class="btn sm alt" data-mp="${round}-${hm}-${aw}">📣 ملصق المباراة</button>${has?`<button class="btn sm alt" data-ft="${round}-${hm}-${aw}">🏁 ملصق نهاية المباراة</button>`:''}${me?`<button class="btn sm alt" data-mv="${round}-${hm}-${aw}">🎬 فيديو المباراة</button>`:''}${v&&(v.gh||v.ga)?`<button class="btn sm alt" data-gp="${k}">⚽ ملصق / فيديو الهدف</button>`:''}${has?`<button class="btn sm alt" data-sc="r:${k}">📤 بطاقة النتيجة</button>`:''}<button class="btn sm alt" data-fp="${k}">📝 منشور</button>${canEdit(hm,aw,v,k)?`<button class="btn sm" data-e="${k}">✏️ ${has?'تعديل النتيجة':'الموعد / النتيجة'}</button>`:''}${erBtns(hm,aw,v,k)}${canConfirm(hm,aw,v)&&has?`${me.role==='admin'?`<button class="btn sm" data-ok="${k}">✅ اعتماد</button>`:`<button class="btn sm red" data-no="${k}">❌ اعتراض</button>`}`:''}</div></details></div>`});
  return h+`<div class="bye">🛌 مستريحة: ${esc(T[p.bye])}</div>`
 }
 function results(){
@@ -6889,6 +6889,7 @@ document.addEventListener('click',async e=>{
  else if(b.dataset.lu){const[r,h,a]=b.dataset.lu.split('-').map(Number);OLD.load(S);OLD.state({cat,round:r,rosters:RO,team:me?(me.role==='admin'?5:me.teamId):5});OLD.lineup(r,h,a)}
  else if(b.dataset.lp)openLp(b.dataset.lp)
  else if(b.dataset.mv){const[r,h,a]=b.dataset.mv.split('-').map(Number);OLD.load(S);OLD.state({cat,rosters:RO});openVid(r,h,a)}
+ else if(b.dataset.ft){const[r,h,a]=b.dataset.ft.split('-').map(Number);ftOpen(r,h,a)}
  else if(b.dataset.mp){const[r,h,a]=b.dataset.mp.split('-').map(Number);OLD.load(S);OLD.state({cat,rosters:RO});posterMatch(r,h,a)}
  else if(b.dataset.hc){HL.color=b.dataset.hc;hlSave();draw()}
  else if(b.dataset.gadd)addScorer(b.dataset.gadd)
@@ -14318,6 +14319,79 @@ window.trBox=function(){
  return `<div style="margin:0 0 10px;padding:10px;border-radius:14px;border:1.5px solid var(--ln,#dbe3ea);background:var(--card,#fff)"><div style="font-weight:900;font-size:14px;margin-bottom:8px">📄 تقرير فريق (PDF)</div>${adm?`<select id="trSel" class="f" style="width:100%;margin-bottom:8px">${opts}</select>`:`<input type="hidden" id="trSel" value="${tid}">`}<button class="btn alt" data-trp="1" style="width:100%;margin-bottom:6px">📄 تقرير ${adm?'الفريق المختار':esc(T[tid])}</button>${adm?'<button class="btn alt" data-trall="1" style="width:100%">📚 تقارير كل الفرق (ملف لكل فريق)</button>':''}</div>`};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-trp],[data-trall]');if(!b)return;e.preventDefault();
  const run=b.dataset.trall?teamReportsAll():teamReport(+(document.getElementById('trSel')||{}).value);run.catch(x=>{console.log(x);toast('⚠️ تعذّر إنشاء التقرير')})});
+})();
+</script>
+<script>
+/* ===== 🏁 ملصق نهاية المباراة: صورة قابلة للتحكم + زليج ===== */
+(function(){
+const W=1080,H=1350,NV='#0a2456',BR2='#e8b765',BR='#b9773a',CR='#f4ead2';
+const FT={img:null,zoom:1,ox:0,oy:0,dim:.55,off:false,title:'نهاية المباراة',r:0,h:0,a:0,busy:0,pend:0};
+const star=(x,cx,cy,R,rot,fill,stroke,lw)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?R*.62:R;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||2;x.stroke()}x.restore()};
+function zel(x,X,Y,w,h,u,mode){x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();const pal=['#14804a','#c43a31',BR2,'#2b8fc7'];
+ for(let j=-1;j<h/u+1;j++)for(let i=-1;i<w/u+1;i++){const cx=X+i*u+u/2,cy=Y+j*u+u/2,k=(((i+j*2)%4)+4)%4;
+  if(mode==='band'){star(x,cx,cy,u*.5,Math.PI/8,'#fff',BR,2);star(x,cx,cy,u*.34,0,pal[k]);x.beginPath();x.arc(cx,cy,u*.09,0,7);x.fillStyle='#fff';x.fill();x.save();x.translate(cx+u/2,cy+u/2);x.rotate(Math.PI/4);x.fillStyle=pal[(k+2)%4];x.fillRect(-u*.11,-u*.11,u*.22,u*.22);x.restore()}
+  else{star(x,cx,cy,u*.5,Math.PI/8,null,'rgba(232,183,101,.17)',2);star(x,cx,cy,u*.3,0,null,'rgba(232,183,101,.10)',2)}}
+ x.restore()}
+const hex=(x,cx,cy,r,fill,stroke,lw)=>{x.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||3;x.stroke()}};
+const rrp=(x,X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+async function ftDraw(cv,sc){
+ const r=FT.r,h=FT.h,a=FT.a,v=S[K(cat,r,h,a)]||{},FF=appFontCss(),x=cv.getContext('2d');cv.width=W*sc;cv.height=H*sc;x.setTransform(sc,0,0,sc,0,0);x.direction='rtl';x.imageSmoothingQuality='high';
+ const T_=(t,X,Y,px,col,al,mw,wt)=>{t=String(t==null?'':t);let z=px;x.font=`${wt||900} ${z}px ${FF}`;while(mw&&x.measureText(t).width>mw&&z>14){z--;x.font=`${wt||900} ${z}px ${FF}`}x.fillStyle=col;x.textAlign=al||'center';x.textBaseline='middle';x.fillText(t,X,Y)};
+ const [lh,la,SL,LL,c1,c2]=await Promise.all([imgOf(OLD.DEF[h]),imgOf(OLD.DEF[a]),imgOf(window.SENIOR_LOGO),imgOf(isSenior()?null:window.LEAGUE_YOUTH),tcol(h),tcol(a)]);
+ const photo=!FT.off&&FT.img;
+ if(photo){const im=FT.img,k=Math.max(W/im.width,H/im.height)*FT.zoom,w=im.width*k,hh=im.height*k;x.fillStyle='#07183a';x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2+FT.ox*W/2,(H-hh)/2+FT.oy*H/2,w,hh);
+  const o=x.createLinearGradient(0,0,0,H),d=FT.dim;o.addColorStop(0,`rgba(5,18,44,${.55+d*.4})`);o.addColorStop(.28,`rgba(5,18,44,${d*.25})`);o.addColorStop(.58,`rgba(5,18,44,${d*.2})`);o.addColorStop(1,`rgba(5,18,44,${.7+d*.28})`);x.fillStyle=o;x.fillRect(0,0,W,H)}
+ else{let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c2a5c');g.addColorStop(1,'#07183a');x.fillStyle=g;x.fillRect(0,0,W,H);zel(x,0,0,W,H,120,'bg');const gl=x.createRadialGradient(W/2,640,40,W/2,640,700);gl.addColorStop(0,'rgba(43,143,199,.30)');gl.addColorStop(1,'rgba(43,143,199,0)');x.fillStyle=gl;x.fillRect(0,0,W,H)}
+ /* إطار برونزي */
+ const fg=x.createLinearGradient(0,0,W,0);['#7a4a24','#e9c58a','#fff1c9','#c98f4f','#7a4a24'].forEach((c,i,A)=>fg.addColorStop(i/(A.length-1),c));x.lineWidth=6;x.strokeStyle=fg;rrp(x,20,20,W-40,H-40,26);x.stroke();x.lineWidth=1.5;x.strokeStyle='rgba(233,197,138,.5)';rrp(x,34,34,W-68,H-68,18);x.stroke();
+ /* الرأس */
+ const disc=(cx,im)=>{x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=16;x.beginPath();x.arc(cx,128,72,0,7);x.fillStyle=CR;x.fill();x.restore();x.lineWidth=6;x.strokeStyle=BR2;x.beginPath();x.arc(cx,128,72,0,7);x.stroke();if(im){x.save();x.beginPath();x.arc(cx,128,64,0,7);x.clip();const k=Math.min(128/im.width,128/im.height);x.drawImage(im,cx-im.width*k/2,128-im.height*k/2,im.width*k,im.height*k);x.restore()}};
+ disc(130,SL);if(LL||!isSenior())disc(W-130,LL||SL);else disc(W-130,SL);
+ T_(isSenior()?(window.SRT1||'البطولة الولائية لكرة القدم تيبازة'):'رابطة تيبازة لكرة القدم',W/2,82,34,CR,'center',620,800);
+ x.fillStyle='rgba(10,36,86,.92)';x.fillRect(196,118,W-392,150);x.fillStyle=BR2;x.fillRect(196,118,W-392,6);x.fillRect(196,262,W-392,6);
+ T_(FT.title||'نهاية المباراة',W/2,194,FT.title&&FT.title.length>14?72:100,'#fff','center',W-440);
+ const rt=`الجولة ${FT.r} · ${FT.r<=(isSenior()?15:11)?'ذهاب':'إياب'} · ${isSenior()?'بطولة الأكابر':cat}`;x.font=`800 30px ${FF}`;const pw=Math.max(440,x.measureText(rt).width+80);rrp(x,W/2-pw/2,296,pw,56,28);x.fillStyle=CR;x.fill();x.lineWidth=3;x.strokeStyle=BR2;x.stroke();T_(rt,W/2,324,30,NV,'center',pw-40,800);
+ /* الشعاران داخل سداسيين */
+ const CY=photo?760:690,CR_=photo?130:175;
+ [[lh,W-(photo?210:290),c1,h],[la,(photo?210:290),c2,a]].forEach(([im,X,c,id])=>{hex(x,X,CY,CR_+16,null,BR2,3);x.save();x.shadowColor=c;x.shadowBlur=45;hex(x,X,CY,CR_,'#fff');x.restore();hex(x,X,CY,CR_,null,c,5);
+  if(im){const k=Math.min(CR_*1.25/im.width,CR_*1.25/im.height);x.drawImage(im,X-im.width*k/2,CY-im.height*k/2,im.width*k,im.height*k)}else T_((T[id]||'').slice(0,2),X,CY,CR_*.5,NV)});
+ /* الأسماء والنتيجة */
+ const by=photo?930:915,pl=(X,id)=>{x.fillStyle='#14804a';x.fillRect(X,by,330,104);x.fillStyle=BR2;x.fillRect(X,by,330,5);x.fillRect(X,by+99,330,5);T_(T[id]||'',X+165,by+54,40,'#fff','center',290)};
+ pl(W-380,h);pl(50,a);
+ x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=24;x.fillStyle=NV;x.fillRect(W/2-155,by-64,310,232);x.restore();x.lineWidth=4;x.strokeStyle=BR2;x.strokeRect(W/2-155,by-64,310,232);
+ const has=v.sh!==undefined&&v.sh!==''&&v.sh!=null;x.direction='ltr';
+ T_(has?(v.sa+' - '+v.sh):'VS',W/2,by+52,has?132:100,BR2,'center',290);x.direction='rtl';
+ T_('النتيجة النهائية',W/2,by-34,24,CR,'center',280,800);
+ const ln=[v.date?dAr(v.date):'',v.stad||''].filter(Boolean).join(' · ');
+ T_(ln,W/2,by+192,32,CR,'center',W-200,800);
+ const gs=s=>String(s||'').replace(/\s+/g,' ').trim();
+ if(gs(v.gh)||gs(v.ga)){T_(gs(v.gh)?('⚽ '+gs(v.gh)):'',W-60,by+236,25,'#fff','right',470,700);T_(gs(v.ga)?('⚽ '+gs(v.ga)):'',60,by+236,25,'#fff','left',470,700)}
+ /* شريط الزليج */
+ const bh=photo?112:126,bY=H-34-bh;x.fillStyle='#fff';x.fillRect(34,bY,W-68,bh);zel(x,34,bY,W-68,bh,bh/1.15,'band');x.fillStyle=BR2;x.fillRect(34,bY-6,W-68,6);x.fillStyle=BR;x.fillRect(34,bY-9,W-68,3)}
+let dlg,pv;
+function build(){if(dlg)return;dlg=document.createElement('dialog');dlg.id='ftd';dlg.innerHTML=`<h2 style="margin-top:0">🏁 ملصق نهاية المباراة</h2>
+<div style="text-align:center;margin-bottom:8px"><canvas id="ftc" style="width:100%;max-width:360px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.3)"></canvas></div>
+<div class="act" style="margin-bottom:8px"><button class="btn" id="ftPick" style="flex:1">📷 اختيار صورة</button><button class="btn alt" id="ftClr" style="flex:1">🧹 بدون صورة (زليج كامل)</button></div>
+<input type="file" id="ftFile" accept="image/*" hidden>
+<label style="font-size:13px;font-weight:800">العنوان</label><input id="ftTitle" class="f" style="width:100%;margin-bottom:6px" maxlength="26" value="نهاية المباراة">
+<div id="ftCtl"><label style="font-size:13px;font-weight:800">🔍 التكبير</label><input type="range" id="ftZ" min="1" max="3" step="0.02" value="1" style="width:100%">
+<label style="font-size:13px;font-weight:800">↔️ إزاحة أفقية</label><input type="range" id="ftX" min="-1" max="1" step="0.02" value="0" style="width:100%">
+<label style="font-size:13px;font-weight:800">↕️ إزاحة عمودية</label><input type="range" id="ftY" min="-1" max="1" step="0.02" value="0" style="width:100%">
+<label style="font-size:13px;font-weight:800">🌗 التعتيم</label><input type="range" id="ftD" min="0" max="1" step="0.02" value=".55" style="width:100%"></div>
+<div class="act" style="margin-top:10px"><button class="btn" id="ftSave" style="flex:1">💾 حفظ / مشاركة</button><button class="btn alt" id="ftClose" style="flex:1">إغلاق</button></div>`;document.body.appendChild(dlg);pv=dlg.querySelector('#ftc');
+ const $=i=>dlg.querySelector('#'+i);
+ $('ftPick').onclick=()=>$('ftFile').click();
+ $('ftFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{FT.img=im;FT.off=false;FT.zoom=1;FT.ox=FT.oy=0;sync();redraw()};im.src=u;e.target.value=''};
+ $('ftClr').onclick=()=>{FT.off=!FT.off;sync();redraw()};
+ $('ftTitle').oninput=e=>{FT.title=e.target.value;redraw()};
+ [['ftZ','zoom'],['ftX','ox'],['ftY','oy'],['ftD','dim']].forEach(([i,k])=>$(i).oninput=e=>{FT[k]=+e.target.value;redraw()});
+ $('ftClose').onclick=()=>dlg.close();
+ $('ftSave').onclick=async()=>{try{toast('⏳ جاري التصدير…');const cv=document.createElement('canvas');await ftDraw(cv,2);await OLD.saveImg(cv,`نهاية-المباراة-ج${FT.r}-${T[FT.h]}-${T[FT.a]}.png`);toast('✅ تم')}catch(e){console.log(e);toast('⚠️ تعذّر إنشاء الصورة')}};
+ function sync(){$('ftClr').textContent=FT.off?'🖼️ استعمال الصورة':'🧹 بدون صورة (زليج كامل)';$('ftCtl').style.display=(FT.img&&!FT.off)?'block':'none';$('ftZ').value=FT.zoom;$('ftX').value=FT.ox;$('ftY').value=FT.oy;$('ftD').value=FT.dim}
+ dlg._sync=sync}
+function redraw(){if(FT.busy){FT.pend=1;return}FT.busy=1;ftDraw(pv,1).catch(e=>console.log(e)).finally(()=>{FT.busy=0;if(FT.pend){FT.pend=0;redraw()}})}
+window.ftOpen=function(r,h,a){build();FT.r=r;FT.h=h;FT.a=a;OLD.load(S);OLD.state({cat,rosters:RO});dlg._sync();dlg.querySelector('#ftTitle').value=FT.title;try{preloadAppFont().catch(()=>{}).then(redraw)}catch(e){redraw()}if(!dlg.open)dlg.showModal()};
+window.__ftDraw=ftDraw;window.__FT=FT;
 })();
 </script>
 </body>
