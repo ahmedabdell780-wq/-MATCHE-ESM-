@@ -12208,13 +12208,13 @@ function moRs2(c,I,r){
   moTxt(c,isSenior()?'البطولة الولائية — الأكابر':'البطولة الولائية — '+catName(),tx,by+96,tx-40,28,'#ffc425','right',800);
   /* العنوان والتاريخ */
   const pr=pairs(r),ms=pr.m,vs=ms.map(([h,a])=>moGet(r,h,a)),ds=[...new Set(vs.map(v=>v.date).filter(Boolean))].sort(),sd=[...new Set(vs.map(v=>v.stad).filter(Boolean))];
-  c.textAlign='center';c.fillStyle='#f47b20';c.font=F(900,118);c.fillText('نتائج الجولة '+r,W/2,356);
+  c.textAlign='center';c.fillStyle='#f47b20';c.font=F(900,108);c.fillText('نتائج الجولة '+r,W/2,338);
   const dl=d=>{try{return new Date(d+'T12:00').toLocaleDateString('ar-DZ-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
   const dt=ds.length?(ds.length===1?dl(ds[0]):'من '+dl(ds[0])+' إلى '+dl(ds[ds.length-1])):'',st=sd.length===1?sd[0]:'';
   if(dt||st){c.font=F(800,34);const w1=dt?c.measureText(dt).width:0;c.font=F(800,34);const w2=st?c.measureText(st).width:0,gp=dt&&st?44:0,tot=w1+w2+gp;let x=W/2+tot/2;c.textAlign='right';
-    if(dt){c.fillStyle='#fff';c.font=F(800,34);c.fillText(dt,x,432);x-=w1}if(dt&&st){c.fillStyle='#f47b20';c.fillRect(x-22,425,14,14);x-=gp}if(st){c.fillStyle='#f47b20';c.font=F(800,34);c.fillText(st,x,432)}}
+    if(dt){c.fillStyle='#fff';c.font=F(800,34);c.fillText(dt,x,470);x-=w1}if(dt&&st){c.fillStyle='#f47b20';c.fillRect(x-22,463,14,14);x-=gp}if(st){c.fillStyle='#f47b20';c.font=F(800,34);c.fillText(st,x,470)}}
   /* الصفوف */
-  const top=500,bot=1040,hdH=46,nr=ms.length||1;
+  const top=530,bot=1050,hdH=46,nr=ms.length||1;
   let nx=null;if(r<maxRounds()){const p2=pairs(r+1).m;if(p2.length)nx=p2}
   let rh=Math.min(86,Math.floor((bot-top-hdH-8-(nr-1)*10)/nr)),showNx=false;
   if(nx){const need=hdH+8+nr*(60+10)+28+hdH+8+nx.length*(46+10);if(top+need<=bot+10){showNx=true;rh=Math.min(70,Math.floor((bot-top-2*(hdH+8)-28-(nx.length)*(Math.floor(rh*.72)+10)-(nr-1)*10)/nr))}}
@@ -12227,7 +12227,7 @@ function moRs2(c,I,r){
     if(I[h]!==undefined||h){hex(R-hh*.5,cy,hh*1.0,I[h]);hex(L+hh*.5,cy,hh*1.0,I[a])}
     const xr=R-hh*1.12,xl=L+hh*1.12,pl=W/2+pw/2,pe=W/2-pw/2;moTxt(c,T[h]||'',(xr+pl)/2,cy,xr-pl-14,Math.round(hh*.42),'#fff','center',900);moTxt(c,T[a]||'',(xl+pe)/2,cy,pe-xl-14,Math.round(hh*.42),'#fff','center',900)};
   let y=top;sec('الجولة '+r+' — النتائج',y);y+=hdH+8;
-  ms.forEach(([h,a],i)=>{const v=vs[i],ok=moOk(v);row(y,h,a,rh,'#3fa535','المباراة '+(i+1),ok?(+v.sh)+' - '+(+v.sa):(v.ex?'معفاة':v.pp?'مؤجلة':(v.time||'— : —')));y+=rh+10});
+  ms.forEach(([h,a],i)=>{const v=vs[i],ok=moOk(v);row(y,h,a,rh,'#3fa535','المباراة '+(i+1),ok?(+v.sa)+' - '+(+v.sh):(v.ex?'معفاة':v.pp?'مؤجلة':(v.time||'— : —')));y+=rh+10});
   if(pr.bye){c.fillStyle='#ffc425';c.textAlign='right';c.font=F(700,24);c.direction='rtl';c.fillText('يستريح في هذه الجولة: '+(T[pr.bye]||''),1005,y+10);y+=30}
   if(showNx){y+=14;sec('الجولة القادمة',y);y+=hdH+8;const nh=Math.floor(rh*.72);nx.forEach(([h,a],i)=>{const v=moGet(r+1,h,a);row(y,h,a,nh,'#e36b0a','المباراة '+(i+1),v.time||(v.date?moDate(v).slice(0,5):'— : —'));y+=nh+10})}
   /* الزليج السفلي */
