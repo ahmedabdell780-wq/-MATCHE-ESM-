@@ -13654,6 +13654,19 @@ function buildScenes(A){
   RR(x,70,by,bw,34,17);x.fillStyle='rgba(255,255,255,.12)';x.fill();
   let ox=70+bw;[[s.w,'#4ade80'],[s.d,'#facc15'],[s.l,'#f87171']].forEach(p=>{const w=bw*p[0]/tot*k;if(w>1){x.save();RR(x,70,by,bw,34,17);x.clip();x.fillStyle=p[1];x.fillRect(ox-w,by,w,34);x.restore();ox-=w}});
   T2(x,`نسبة الفوز ${s.winRate}% · معدل التهديف ${s.avgGf}`,W/2,1148,26,700,'#fff','center',W-100);x.globalAlpha=1;FOOT(x,A)}});
+ A.phT=null;
+ if(A.ph&&A.ph.length){A.phT=scenes.reduce((a,s)=>a+s.d,0);const n=Math.min(A.ph.length,PHMAX);A.ph.slice(0,n).forEach((im,i)=>scenes.push({d:3.4,f:(x,t,d)=>{
+  TOP(x,A,t,'TIPAZA · 2026/2027');
+  const u=ez(seg(t,0,.7)),asp=im.width/im.height,fw=620,fh=Math.round(cl(fw/asp,430,740)),cx=W/2,cy=770,fx=cx-fw/2,fy=cy-fh/2;
+  x.save();x.globalAlpha*=u;x.translate(cx,cy);x.scale(.93+.07*u,.93+.07*u);x.translate(-cx,-cy);
+  x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=36;x.shadowOffsetY=12;RR(x,fx,fy,fw,fh,30);x.fillStyle='#000';x.fill();x.shadowBlur=0;
+  x.save();RR(x,fx,fy,fw,fh,30);x.clip();const z=1.04+.07*(i%2?1-t/d:t/d),k=Math.max(fw/im.width,fh/im.height)*z,px=(i%2?-1:1)*(t/d-.5)*22;x.drawImage(im,cx-im.width*k/2+px,cy-im.height*k/2,im.width*k,im.height*k);
+  const gg=x.createLinearGradient(0,fy+fh-150,0,fy+fh);gg.addColorStop(0,'rgba(6,20,46,0)');gg.addColorStop(1,'rgba(6,20,46,.82)');x.fillStyle=gg;x.fillRect(fx,fy+fh-150,fw,150);x.restore();
+  x.strokeStyle=GOLD;x.lineWidth=5;RR(x,fx,fy,fw,fh,30);x.stroke();
+  T2(x,A.name,cx,fy+fh-42,36,900,'#fff','center',fw-60);x.restore();
+  T2(x,'📸 لحظات من الفريق',W/2,fy-48,34,900,GOLD2,'center',W-100);
+  if(n>1){for(let j=0;j<n;j++){x.beginPath();x.arc(W/2+(j-(n-1)/2)*26,fy+fh+44,j===i?8:5,0,7);x.fillStyle=j===i?GOLD:'rgba(255,255,255,.4)';x.fill()}}
+  FOOT(x,A)}}))}
  const fin=A.fin.slice(-8);
  if(fin.length)scenes.push({d:2.2+fin.length*.7,f:(x,t,d)=>{
   TOP(x,A,t);T2(x,'📅 النتائج',W/2,330,50,900,'#fff');
@@ -13663,7 +13676,7 @@ function buildScenes(A){
    const hid=m.isHome?A.tId:m.oppId,aid=m.isHome?m.oppId:A.tId,sh=m.isHome?m.myScore:m.oppScore,sa=m.isHome?m.oppScore:m.myScore;
    T2(x,'ج'+m.round,W-84,y,22,800,GOLD);
    contain(x,A.im[hid],W-134,y,46,46);T2(x,T[hid]||'',W-166,y,22,hid==A.tId?900:700,hid==A.tId?GOLD2:'#fff','right',150);
-   RR(x,W/2-48,y-26,96,52,16);x.fillStyle=oc;x.fill();T2(x,sa+' - '+sh,W/2,y+1,32,900,NAVY);
+   RR(x,W/2-48,y-26,96,52,16);x.fillStyle=oc;x.fill();x.font=fn(900,32);x.fillStyle=NAVY;x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.fillText(sa+' - '+sh,W/2,y+1);x.direction='rtl';
    contain(x,A.im[aid],74,y,46,46);T2(x,T[aid]||'',106,y,22,aid==A.tId?900:700,aid==A.tId?GOLD2:'#fff','left',150);x.restore()});
   FOOT(x,A)}});
  if(A.sc.length)scenes.push({d:2.5+A.sc.length*.6,f:(x,t,d)=>{
@@ -13702,20 +13715,35 @@ async function assets(){
  const ids=new Set([tId]);fin.slice(-8).forEach(m=>ids.add(m.oppId));up.forEach(m=>ids.add(m.oppId));
  const im={};await Promise.all([...ids].map(async id=>{im[id]=await imgOf(LG[id]||'')}));
  try{await Promise.race([Promise.all([document.fonts.load(fn(900,40)),document.fonts.load(fn(700,40))]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
- return {tId,c,s,fin,up,sc,im,tl:im[tId],lg:await imgOf(lgSrc()),name:T[tId]||'',stad:(typeof STAD!=='undefined'&&STAD[tId])||'غير محدد'}
+ let ph=[];try{ph=(await phLoad()).out}catch(e){}
+ return {tId,c,s,fin,up,sc,im,ph,tl:im[tId],lg:await imgOf(lgSrc()),name:T[tId]||'',stad:(typeof STAD!=='undefined'&&STAD[tId])||'غير محدد'}
 }
 const TV={run:false,blob:null,url:null,A:null,D:0};
+/* ---- صور الفريق: تُخزَّن على هذا الجهاز (IndexedDB) ---- */
+const PHK=()=>(isS()?'S':'Y')+curTeamModalId;
+function phDb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('esm_tvph',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function phGet(k){try{const d=await phDb();return await new Promise(ok=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(e){return[]}}
+async function phSet(k,v){const d=await phDb();return new Promise((ok,no)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{try{const M=1500,k=Math.min(1,M/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.86))}catch(e){no(e)}};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};i.src=u})}
+const PHMAX=8;
+async function phLoad(){const arr=await phGet(PHK());const out=[];for(const src of arr){const im=await imgOf(src);if(im)out.push(im)}return{arr,out}}
+function phThumbs(arr){const w=$$('tvPhs');if(!w)return;w.innerHTML=arr.map((s,i)=>`<div class="tvph"><img src="${s}" alt=""><button type="button" data-phx="${i}" aria-label="حذف الصورة">✕</button></div>`).join('');$$('tvPhN').textContent=arr.length?`(${arr.length}/${PHMAX})`:'';$$('tvPhH').hidden=!arr.length}
+async function phRefresh(){if(!TV.A)return;const{arr,out}=await phLoad();TV.A.ph=out;phThumbs(arr);TV.D=buildScenes(TV.A);const x=$$('tvc').getContext('2d'),p=TV.A.phT;frame(x,TV.A,p!=null?p+1.6:6.5);$$('tvInfo').textContent=`جاهز · مدة الفيديو ${Math.round(TV.D)} ثانية`+(out.length?` · ${out.length} صورة`:'')}
 function ui(){
  if($$('tv'))return;
  const d=document.createElement('dialog');d.id='tv';
  d.innerHTML=`<style>#tv{border:2px solid ${GOLD};border-radius:22px;background:#07163a;color:#fff;padding:14px;width:min(96vw,430px);max-height:96vh}#tv::backdrop{background:rgba(0,0,0,.75)}#tv canvas,#tv video{width:100%;max-height:60vh;aspect-ratio:9/16;object-fit:contain;border-radius:14px;background:#000;display:block;margin:8px auto}#tv .tvb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#tv .tvb button{flex:1 1 40%;padding:12px;border-radius:14px;border:0;font:800 16px inherit;font-family:inherit;background:${GOLD};color:#06142e;cursor:pointer}#tv .tvb button.alt{background:rgba(255,255,255,.14);color:#fff}#tv .tvb button[hidden]{display:none}#tvBarW{height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}#tvBar{height:100%;width:0;background:linear-gradient(90deg,${SEA},${GOLD})}</style>
  <h3 style="margin:0 0 4px;color:${GOLD}">🎬 فيديو ملف النادي</h3><div id="tvInfo" style="font-size:14px;opacity:.9">⏳ تجهيز…</div>
  <canvas id="tvc" width="${W*1.5}" height="${H*1.5}"></canvas><video id="tvPrev" controls playsinline hidden></video><div id="tvBarW"><div id="tvBar"></div></div>
+ <div class="tvp"><button id="tvPh" class="alt" type="button">📷 صور الفريق <span id="tvPhN"></span></button><input id="tvPhF" type="file" accept="image/*" multiple hidden></div><div id="tvPhH" hidden style="font-size:12px;opacity:.75;margin:2px 0 4px">تظهر هذه الصور في الفيديو بالترتيب · تُحفظ على هذا الجهاز فقط</div><div id="tvPhs"></div>
  <div class="tvb"><button id="tvGo">🔴 إنشاء الفيديو</button><button id="tvDl" hidden>⬇️ تحميل</button><button id="tvSh" class="alt" hidden>📤 مشاركة</button><button id="tvX" class="alt">إغلاق</button></div>`;
  document.body.appendChild(d);
  d.addEventListener('cancel',e=>{if(TV.run)e.preventDefault()});
+ d.addEventListener('change',async e=>{if(e.target.id!=='tvPhF')return;const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const k=PHK();let arr=await phGet(k),add=0,bad=0;$$('tvInfo').textContent='⏳ معالجة الصور…';for(const f of fs){if(arr.length>=PHMAX){toast('الحد الأقصى '+PHMAX+' صور');break}try{arr.push(await shrink(f));add++}catch(er){bad++}}try{await phSet(k,arr)}catch(er){toast('⚠️ تعذّر حفظ الصور على الجهاز');}await phRefresh();if(bad)toast('⚠️ تعذّرت قراءة '+bad+' صورة')});
  d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='tvX'&&!TV.run)d.close();
+  if(b.dataset.phx!==undefined&&!TV.run){const arr=await phGet(PHK());arr.splice(+b.dataset.phx,1);await phSet(PHK(),arr);await phRefresh()}
+  else if(b.id==='tvPh'&&!TV.run){if(typeof isView==='function'&&isView())return toast('⛔ حساب الزائر للمشاهدة فقط');$$('tvPhF').click()}
+  else if(b.id==='tvX'&&!TV.run)d.close();
   else if(b.id==='tvGo'&&!TV.run)start();
   else if(b.id==='tvDl'&&TV.blob){const a=document.createElement('a');a.href=TV.url;a.download=fname();document.body.appendChild(a);a.click();a.remove()}
   else if(b.id==='tvSh'&&TV.blob){const f=new File([TV.blob],fname(),{type:TV.blob.type});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});else toast('⚠️ المشاركة غير مدعومة هنا، استعمل زر التحميل')}catch(er){}}})
@@ -13724,7 +13752,7 @@ const fname=()=>`نادي-${(TV.A&&TV.A.name)||'ESM'}.${TV.blob&&TV.blob.type.in
 async function open(){
  ui();const d=$$('tv');TV.blob=null;$$('tvPrev').hidden=true;$$('tvc').hidden=false;['tvDl','tvSh'].forEach(i=>$$(i).hidden=true);$$('tvGo').hidden=false;$$('tvGo').disabled=true;$$('tvBar').style.width='0';
  d.showModal();$$('tvInfo').textContent='⏳ تجهيز الصور والبيانات…';
- try{const A=await assets();TV.A=A;TV.D=buildScenes(A);const cv=$$('tvc'),x=cv.getContext('2d');frame(x,A,6.5);$$('tvInfo').textContent=`جاهز · مدة الفيديو ${Math.round(TV.D)} ثانية`;$$('tvGo').disabled=false}catch(e){console.log(e);$$('tvInfo').textContent='⚠️ تعذّر تجهيز الفيديو'}
+ try{const A=await assets();TV.A=A;TV.D=buildScenes(A);phThumbs(await phGet(PHK()));const cv=$$('tvc'),x=cv.getContext('2d');frame(x,A,6.5);$$('tvInfo').textContent=`جاهز · مدة الفيديو ${Math.round(TV.D)} ثانية`;$$('tvGo').disabled=false}catch(e){console.log(e);$$('tvInfo').textContent='⚠️ تعذّر تجهيز الفيديو'}
 }
 async function rec1(noMus){const A=TV.A,cv=$$('tvc'),x=cv.getContext('2d'),D=TV.D;let old=null;
  if(noMus){try{old=localStorage.getItem('esm_mus');localStorage.setItem('esm_mus','off')}catch(e){}}
@@ -13757,6 +13785,7 @@ const css=document.createElement('style');css.textContent=`
 .tm-header::after{content:"★ ★ ★";position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:6px;color:#f2b632;opacity:.8;z-index:1}
 .tm-stat-box{border-top:3px solid #f2b632!important}
 #tvOpen{margin-top:8px;padding:9px 16px;border-radius:14px;border:0;background:linear-gradient(90deg,#f2b632,#ffe08a);color:#06142e;font:800 15px inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(242,182,50,.35)}`;
+css.textContent+=`.tvp{margin:6px 0}.tvp button{width:100%;padding:10px;border-radius:12px;border:1.5px solid #f2b632;background:rgba(242,182,50,.1);color:#ffe08a;font:800 14px inherit;font-family:inherit}#tvPhs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}.tvph{position:relative;flex:0 0 58px;height:58px}.tvph img{width:58px;height:58px;object-fit:cover;border-radius:10px;border:1.5px solid #f2b632}.tvph button{position:absolute;top:-5px;left:-5px;width:22px;height:22px;border-radius:50%;border:0;background:#ef4444;color:#fff;font-size:12px;padding:0;line-height:22px}`;
 document.head.appendChild(css);
 function mount(){const h=$$('tmHeader');if(!h||$$('tvOpen'))return;
  const b=document.createElement('button');b.type='button';b.id='tvOpen';b.textContent='🎬 فيديو النادي';b.onclick=open;const box=h.querySelector('.tm-title-box');(box||h).appendChild(b);
