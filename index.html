@@ -12458,7 +12458,13 @@ async function moRnd(c,I,r){
 const PD={r:1,rows:null,tab:'my',loading:false};
 const pdVid=()=>{let v='';try{v=localStorage.getItem('esm_vid')||''}catch(e){}if(!v){v='v_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);try{localStorage.setItem('esm_vid',v)}catch(e){}}return v};
 const pdKick=(r,h,a)=>{const v=S[K(cat,r,h,a)]||{};if(!v.date)return null;const t=dtm(v,cat)||'14:00';const d=new Date(v.date+'T'+t+':00');return isNaN(d)?null:d.getTime()};
-const pdLocked=(r,h,a)=>{const v=S[K(cat,r,h,a)]||{};if(mkOk(v)||v.pp||v.ex)return true;const k=pdKick(r,h,a);return k!==null&&Date.now()>=k-60000};
+const PD_GAP=12*3600*1000;
+const pdLast=r=>{let m=null;pairs(r).m.forEach(([h,a])=>{const k=pdKick(r,h,a);if(k!==null&&(m===null||k>m))m=k});return m};
+const pdDone=r=>pairs(r).m.every(([h,a])=>{const v=S[K(cat,r,h,a)]||{};return mkOk(v)||v.pp||v.ex});
+/* الجولة المفتوحة للتوقّع: واحدة فقط — تُفتح التي تليها بعد 12 ساعة من موعد آخر مباراة في السابقة */
+function pdOpenR(){const N=maxRounds();let open=0;for(let r=1;r<=N;r++){if(!(pdDone(r)||pdLast(r)!==null))break;if(r>1&&!pdDone(r-1)){const p=pdLast(r-1);if(p===null||Date.now()<p+PD_GAP)break}open=r}return open}
+function pdNextOpenAt(){const o=pdOpenR(),N=maxRounds();if(!o||o>=N||pdDone(o))return null;const p=pdLast(o);return p===null?null:p+PD_GAP}
+const pdLocked=(r,h,a)=>{const v=S[K(cat,r,h,a)]||{};if(r>pdOpenR())return true;if(mkOk(v)||v.pp||v.ex)return true;const k=pdKick(r,h,a);return k!==null&&Date.now()>=k-60000};
 const pdPts=(p,v)=>{if(!p||!mkOk(v))return null;const m=/^(\d+)-(\d+)$/.exec(p);if(!m)return null;const ph=+m[1],pa=+m[2],sh=+v.sh,sa=+v.sa;if(ph===sh&&pa===sa)return 3;return Math.sign(ph-pa)===Math.sign(sh-sa)?1:0};
 function pdScore(d){let pts=0,ex=0,ok=0,n=0;const r=d.r;pairs(r).m.forEach(([h,a])=>{const v=S[K(cat,r,h,a)],p=(d.p||{})[h+'-'+a];if(!p)return;const k=pdKick(r,h,a);if(k!==null&&(d.t||0)>k)return;const x=pdPts(p,v);if(x===null)return;n++;pts+=x;if(x===3)ex++;if(x>=1)ok++});return{pts,ex,ok,n}}
 async function pdLoad(force){if(PD.loading)return PD.rows||[];if(PD.rows&&!force)return PD.rows;PD.loading=true;try{const s=await db.collection('predictions').limit(1500).get();PD.rows=s.docs.map(x=>Object.assign({id:x.id},x.data()))}catch(e){PD.rows=PD.rows||[];toast('⚠️ تعذّر تحميل التوقّعات')}PD.loading=false;return PD.rows}
@@ -12468,7 +12474,7 @@ function pdDlg(){let d=$('pdDlg');if(d)return d;d=document.createElement('dialog
     if(b.id==='pdX')d.close();
     else if(b.dataset.pdt){PD.tab=b.dataset.pdt;if(PD.tab==='top')await pdLoad(true);pdRender()}
     else if(b.id==='pdPrev'){PD.r=Math.max(1,PD.r-1);pdRender()}
-    else if(b.id==='pdNext'){PD.r=Math.min(maxRounds(),PD.r+1);pdRender()}
+    else if(b.id==='pdNext'){PD.r=Math.min(Math.max(1,pdOpenR()),PD.r+1);pdRender()}
     else if(b.id==='pdSave')pdSave();
     else if(b.dataset.pdw){PD.w=b.dataset.pdw;pdRender()}
     else if(b.dataset.pdDel&&me&&me.role==='admin'){if(!confirm('حذف توقّعات هذا المتسابق؟'))return;const o=pdBoard(PD.w==='all'?0:PD.r).find(x=>x.vid===b.dataset.pdDel);const ids=(PD.rows||[]).filter(x=>x.vid===b.dataset.pdDel).map(x=>x.id);try{await Promise.all(ids.map(i=>db.collection('predictions').doc(i).delete()));PD.rows=PD.rows.filter(x=>x.vid!==b.dataset.pdDel);toast('🗑️ حُذفت');pdRender()}catch(x){toast('⛔ لا صلاحية')}}
@@ -12496,7 +12502,7 @@ async function pdSave(){const r=PD.r,nm=(($('pdNm')||{}).value||'').trim();if(nm
   const old=(PD.mine&&PD.mine[r])||{};pairs(r).m.forEach(([h,a])=>{if(pdLocked(r,h,a)&&old[h+'-'+a])p[h+'-'+a]=old[h+'-'+a]});
   if(!Object.keys(p).length){toast('أدخل نتيجة واحدة على الأقل');return}
   try{await db.collection('predictions').doc(r+'_'+pdVid()).set({r,vid:pdVid(),nm,p,t:Date.now()});try{localStorage.setItem('esm_pdn',nm)}catch(e){}PD.mine[r]=p;PD.rows=null;toast('✅ حُفظت توقّعاتك')}catch(e){toast('⛔ تعذّر الحفظ — تأكد من الاتصال')}}
-function pdOpen(){PD.r=Math.max(1,Math.min(maxRounds(),round));PD.tab='my';PD.w='r';const d=pdDlg();pdRender();d.showModal()}
+function pdOpen(){PD.r=Math.max(1,pdOpenR());PD.tab='my';PD.w='r';const d=pdDlg();pdRender();d.showModal()}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pd]'))pdOpen()});
 async function moPrd(c,I,r){const rows=await pdLoad(true);const B=pdBoard(r).slice(0,10);
   if(!B.length){moTxt(c,'لا نتائج محسوبة لهذه الجولة بعد',540,700,860,40,'#f1c58f','center',800);return false}
@@ -14955,13 +14961,18 @@ try{
 const m=/^#pd(?:-(\d+))?$/.exec(location.hash),ONLY=!!m,base=()=>location.origin+location.pathname;
 if(ONLY){const st=document.createElement('style');st.textContent='body.pdonly>*:not(dialog):not(script):not(style):not(.toast):not(#toast){display:none!important}body.pdonly{background:linear-gradient(#0a2a4e,#06142e) fixed}#pdDlg::backdrop{background:rgba(6,20,46,.85)}';document.head.appendChild(st);document.body.classList.add('pdonly')}
 if(ONLY){try{window.canViewSeniors=function(){return true}}catch(e){}}
-const link=()=>base()+'#pd-'+PD.r;
+const link=()=>base()+'#pd';
 const txt=()=>'🎯 توقّع نتائج الجولة '+PD.r+' وتنافس على الصدارة! شارك بلا حساب — رابطة كرة القدم لولاية تيبازة';
 async function share(){const u=link();try{if(navigator.share){await navigator.share({title:'توقّع نتائج الجولة '+PD.r,text:txt(),url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(u);toast('✅ نُسخ الرابط — انشره على صفحة الرابطة')}catch(e){try{window.prompt('انسخ الرابط:',u)}catch(x){toast(u)}}}
 const _r=window.pdRender;
 window.pdRender=function(){_r.apply(this,arguments);const d=document.getElementById('pdDlg');if(!d)return;
  const x=d.querySelector('#pdX');
+ try{const o=pdOpenR(),at=pdNextOpenAt(),nt=document.createElement('div');nt.id='pdNote';nt.style.cssText='font-size:12.5px;margin:0 0 8px;padding:7px 10px;border-radius:10px;background:#eef6ff;color:#0f4378;text-align:center';
+  if(!o)nt.textContent='⏳ لم تُحدَّد مواعيد الجولة القادمة بعد — تُفتح التوقّعات فور الإعلان عنها';
+  else if(at)nt.textContent='🔓 الجولة '+(o+1)+' تُفتح للتوقّع '+new Date(at).toLocaleString('ar-DZ',{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+' (بعد 12 ساعة من آخر مباراة في الجولة '+o+')';
+  else nt.textContent='';
+  if(nt.textContent&&!PD.tab!=='top'){const h3=d.querySelector('h3');if(h3)h3.insertAdjacentElement('afterend',nt)}}catch(e){}
  if(ONLY&&x){x.id='pdHome';x.textContent='🏠 افتح تطبيق الرابطة'}
  if(x||d.querySelector('#pdHome')){const b=document.createElement('button');b.className='btn';b.id='pdShare';b.style.cssText='width:100%;margin-top:8px;background:linear-gradient(90deg,#f2b632,#ffe08a);color:#06142e;border:0;font-weight:800';b.textContent='🔗 شارك رابط التوقّع مع الأصدقاء';(d.querySelector('#pdHome')||x).insertAdjacentElement('beforebegin',b)}
  if(ONLY&&!d.querySelector('#pdHdr')){const hd=document.createElement('div');hd.id='pdHdr';hd.style.cssText='text-align:center;margin:-4px 0 10px';hd.innerHTML=`<img src="${(typeof LEAGUE!=='undefined'&&LEAGUE)||''}" alt="" style="width:64px;height:64px;border-radius:50%;border:3px solid #e8b765;object-fit:cover"><div style="font-weight:900;color:#0a2a4e;margin-top:4px">رابطة كرة القدم لولاية تيبازة</div><div style="font-size:12.5px;color:#6a5a3a">توقّع النتائج وتنافس على الصدارة — بلا حساب</div>`;d.insertBefore(hd,d.firstChild)}};
@@ -14971,11 +14982,142 @@ if(ONLY){let n=0;const iv=setInterval(()=>{n++;
  const ready=Object.keys(S).length>0||n>20;if(!ready)return;
  if(!isSenior()){try{window.switchLeagueMode('senior')}catch(e){}return}
  clearInterval(iv);
- if(m[1]){roundAuto=false;round=Math.max(1,Math.min(maxRounds(),+m[1]))}else round=curRound();
- pdOpen();const d=document.getElementById('pdDlg');d.addEventListener('cancel',ev=>ev.preventDefault())},500)}
+ 
+ pdOpen();if(m[1]){PD.r=Math.max(1,Math.min(+m[1],pdOpenR()||1));pdRender()}const d=document.getElementById('pdDlg');d.addEventListener('cancel',ev=>ev.preventDefault())},500)}
 }catch(e){console.log('pdl',e)}
 })();
 
+</script>
+<script>/* ===== 🎯 تصميم جديد لصفحة التوقّع ===== */
+(function(){
+try{
+const ONLY=/^#pd(?:-(\d+))?$/.test(location.hash);
+const st=document.createElement('style');st.textContent=`
+#pdDlg{background:#0a1e44!important;color:#fff!important;padding:0!important;border:0!important;border-radius:26px!important;box-shadow:0 0 0 3px #f2b632,0 20px 60px rgba(0,0,0,.6)!important}
+#pdDlg::-webkit-scrollbar{display:none}
+#pdDlg .px-hero{padding:18px 16px 14px;text-align:center;background:radial-gradient(120% 90% at 85% 0,#2250a8,#0a2a5e 55%,#06173a);position:relative}
+#pdDlg .px-hero:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 22px)}
+#pdDlg .px-hero>*{position:relative}
+#pdDlg .px-logo{width:72px;height:72px;border-radius:50%;border:3px solid #f2b632;box-shadow:0 0 24px rgba(242,182,50,.5);object-fit:cover;background:#fff}
+#pdDlg .px-pill{display:inline-block;background:#f2b632;color:#06142e;font-weight:900;border-radius:20px;padding:3px 12px;font-size:12.5px;margin-top:6px}
+#pdDlg h1{font-size:27px;font-weight:900;margin:6px 0 2px;color:#fff}#pdDlg h1 span{color:#ffd35c}
+#pdDlg .px-sub{color:#b9c8ea;font-size:13px}
+#pdDlg .px-stats{display:flex;gap:6px;margin-top:10px}
+#pdDlg .px-stats div{flex:1;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:6px 3px;font-size:11px;color:#c7d4f0}
+#pdDlg .px-stats b{display:block;font-size:15px;color:#ffd35c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pdDlg .px-cd{margin-top:10px;background:linear-gradient(90deg,#ef4444,#f97316);border-radius:12px;padding:7px;font-weight:800;font-size:14px;color:#fff}
+#pdDlg .px-cd.off{background:#1e3a8a}
+#pdDlg .px-tabs{display:flex;gap:6px;padding:10px 14px 0}
+#pdDlg .px-tabs button{flex:1;border:0;border-radius:12px;padding:9px;font:inherit;font-weight:800;font-size:14px;background:#12295a;color:#fff}
+#pdDlg .px-tabs button.on{background:#f2b632;color:#06142e}
+#pdDlg .px-body{padding:10px 14px 14px}
+#pdDlg .px-rn{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#pdDlg .px-rn button{border:0;border-radius:10px;background:#12295a;color:#ffd35c;width:38px;height:32px;font-size:18px;font-weight:900}
+#pdDlg .px-rn b{color:#ffe08a}
+#pdDlg #pdNm{width:100%;box-sizing:border-box;padding:11px;border-radius:13px;border:2px solid #f2b632;background:#0e2a5a;color:#fff;font:inherit;margin-bottom:8px}
+#pdDlg #pdNm::placeholder{color:#8fa6d4}
+#pdDlg .px-rules{display:flex;gap:6px;margin-bottom:8px}
+#pdDlg .px-rules span{flex:1;text-align:center;border-radius:11px;padding:6px 3px;font-size:12px;font-weight:800}
+#pdDlg .r3{background:#14532d;color:#86efac}#pdDlg .r1{background:#1e3a8a;color:#93c5fd}
+#pdDlg .px-mc{background:linear-gradient(#fff,#f6f1e4);color:#0a2a4e;border-radius:18px;padding:10px 6px 7px;margin-bottom:9px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border:2px solid #e8b765;box-shadow:0 5px 14px rgba(0,0,0,.35)}
+#pdDlg .px-mc.lk{opacity:.82}
+#pdDlg .px-tm{text-align:center;min-width:0}
+#pdDlg .px-tm img{width:54px;height:54px;border-radius:50%;border:3px solid #c97512;background:#fff;object-fit:contain}
+#pdDlg .px-tm b{display:block;font-size:12.5px;margin-top:3px;line-height:1.2}
+#pdDlg .px-sc{display:flex;align-items:center;gap:3px}
+#pdDlg .px-st{display:flex;flex-direction:column;align-items:center;gap:2px}
+#pdDlg .px-st button{width:30px;height:24px;border:0;border-radius:8px;background:#0a2a4e;color:#ffd35c;font-size:18px;font-weight:900;line-height:1;padding:0}
+#pdDlg .px-st button:disabled{opacity:.3}
+#pdDlg .px-st input{width:38px;height:40px;box-sizing:border-box;border-radius:10px;border:2px solid #f2b632;background:#fff;color:#0a2a4e;text-align:center;font:inherit;font-size:23px;font-weight:900;padding:0;-moz-appearance:textfield}
+#pdDlg .px-st input::-webkit-outer-spin-button,#pdDlg .px-st input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#pdDlg .px-x{font-size:20px;font-weight:900}
+#pdDlg .px-inf{grid-column:1/-1;text-align:center;font-size:11.5px;font-weight:800;margin-top:6px}
+#pdDlg .px-cta{position:sticky;bottom:0;padding:10px 14px 14px;background:linear-gradient(transparent,#0a1e44 30%);display:flex;gap:8px}
+#pdDlg .px-cta button{border:0;font:inherit;font-weight:900;border-radius:15px;padding:13px;color:#06142e}
+#pdDlg #pdSave{flex:1;background:linear-gradient(90deg,#f2b632,#ffe08a);font-size:17px}
+#pdDlg #pdShare{width:58px;background:#1d4ed8;color:#fff;font-size:20px;padding:10px 0}
+#pdDlg .px-pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:16px 0 4px}
+#pdDlg .pd{text-align:center;width:31%;border-radius:16px 16px 0 0;padding:8px 3px 10px;position:relative;min-width:0}
+#pdDlg .pd b{display:block;font-size:13px;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pdDlg .pd span{font-size:11.5px;color:#ffe08a}
+#pdDlg .p1{height:178px;background:linear-gradient(#f2b63255,#f2b63210)}#pdDlg .p2{height:150px;background:linear-gradient(#cfd6e455,#cfd6e410)}#pdDlg .p3{height:134px;background:linear-gradient(#e0a36c55,#e0a36c10)}
+#pdDlg .av{width:50px;height:50px;border-radius:50%;margin:0 auto;border:3px solid #ffd35c;background:linear-gradient(135deg,#1d4ed8,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;flex:none}
+#pdDlg .av.s{width:34px;height:34px;font-size:15px;border-width:2px;border-color:#4b6cb7;margin:0}
+#pdDlg .p1 .av{width:64px;height:64px;font-size:28px;box-shadow:0 0 22px #ffd35c}
+#pdDlg .medal{position:absolute;top:-4px;right:4px;width:24px;height:24px;border-radius:50%;color:#06142e;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}
+#pdDlg .lr{display:flex;align-items:center;gap:8px;background:#12295a;border-radius:13px;padding:7px 9px;margin-bottom:5px}
+#pdDlg .lr.me{background:linear-gradient(90deg,#1d4ed8,#3b82f6);border:2px solid #ffd35c}
+#pdDlg .lr .rk{width:24px;text-align:center;color:#ffd35c;font-weight:900}
+#pdDlg .lr .nm{flex:1;font-weight:800;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pdDlg .lr small{color:#b9c8ea;font-size:11px}#pdDlg .lr .pt{font-size:18px;min-width:30px;text-align:center;font-weight:900}
+#pdDlg .px-ch{margin:8px 0;background:#12295a;border:1.5px dashed #f2b632;border-radius:13px;padding:9px;text-align:center;font-size:13px;color:#ffe08a;font-weight:800}
+#pdDlg .px-b{display:block;width:100%;border:0;font:inherit;font-weight:900;border-radius:15px;padding:13px;text-align:center;margin-top:8px}
+#pdDlg .px-gold{background:linear-gradient(90deg,#f2b632,#ffe08a);color:#06142e;font-size:16px}
+#pdDlg .px-ghost{background:#12295a;color:#fff;font-size:14px}
+#pdDlg .px-note{font-size:12px;margin:8px 0 0;padding:7px 10px;border-radius:10px;background:#12295a;color:#b9c8ea;text-align:center}
+#pdDlg .px-empty{text-align:center;color:#b9c8ea;padding:16px 4px}
+`;document.head.appendChild(st);
+const _old=window.pdRender;
+const base=()=>location.origin+location.pathname;
+async function share(){const u=base()+'#pd';try{if(navigator.share){await navigator.share({title:'توقّع نتائج الجولة '+PD.r,text:'🎯 توقّع نتائج الجولة '+PD.r+' وتنافس على الصدارة! شارك بلا حساب — رابطة كرة القدم لولاية تيبازة',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(u);toast('✅ نُسخ الرابط — انشره على صفحة الرابطة')}catch(e){try{window.prompt('انسخ الرابط:',u)}catch(x){toast(u)}}}
+const pad=n=>String(n).padStart(2,'0');
+const logo=id=>{try{return (window.LG_SENIOR&&window.LG_SENIOR[id])||(typeof LG!=='undefined'&&LG[id])||''}catch(e){return ''}};
+const lg=()=>window.SENIOR_LOGO_M||(typeof LEAGUE!=='undefined'?LEAGUE:'')||'';
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function nextKick(r){let m=null;pairs(r).m.forEach(([h,a])=>{if(pdLocked(r,h,a))return;const k=pdKick(r,h,a);if(k!==null&&(m===null||k<m))m=k});return m}
+function cdTxt(ms){if(ms<=0)return '';const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return d>0?d+' يوم و '+h+' سا':pad(h)+':'+pad(m)+':'+pad(x)}
+let tmr=null;
+function tick(){const e=document.getElementById('pdCd');if(!e||!document.getElementById('pdDlg').open){clearInterval(tmr);tmr=null;return}const k=+e.dataset.k;if(!k)return;const l=k-60000-Date.now();if(l<=0){pdRender();return}e.textContent='⏳ يُغلق التوقّع بعد '+cdTxt(l)}
+function podium(B){const o=[B[1],B[0],B[2]],cl=['#cfd6e4','#ffd35c','#e0a36c'],rk=[2,1,3];return '<div class="px-pod">'+o.map((x,i)=>x?`<div class="pd p${rk[i]}"><div class="medal" style="background:${cl[i]}">${rk[i]}</div><div class="av" style="border-color:${cl[i]}">${esc((x.nm||'?').trim()[0]||'?')}</div><b>${esc(x.nm)}</b><span>${x.pts} نقطة</span></div>`:`<div class="pd p${rk[i]}" style="background:none"></div>`).join('')+'</div>'}
+window.pdRender=function(){
+ const d=pdDlg(),r=PD.r,top=PD.tab==='top',adm=me&&me.role==='admin',vid=pdVid();
+ if(!PD.rows&&!PD.loading&&typeof pdLoad==='function'){pdLoad().then(()=>{if(d.open&&PD.tab==='top'||d.open)pdRender()});}
+ const rows=PD.rows||[],vids={};rows.forEach(x=>{if(x.vid)vids[x.vid]=1});const nPred=Object.keys(vids).length;
+ const Ball=PD.rows?pdBoard(0):[],lead=Ball[0];
+ const open=pdOpenR(),nk=top?null:nextKick(r),isOpen=r<=open;
+ let h=`<div class="px-hero"><img class="px-logo" src="${lg()}" alt=""><br><span class="px-pill">${top?'🏆 الترتيب العام':isOpen&&nk?'🔴 مفتوحة الآن':isOpen?'🔒 أُغلقت':'⏳ قريباً'}</span>
+ <h1>${top?'🏆 لوحة <span>الصدارة</span>':'🎯 توقّع <span>الجولة '+r+'</span>'}</h1><div class="px-sub">تحدَّ أصدقاءك وتصدّر ترتيب رابطة تيبازة</div>
+ <div class="px-stats"><div><b>${PD.rows?nPred:'…'}</b>متوقّع</div><div><b>${lead?esc(lead.nm):'—'}</b>${lead?'المتصدّر · '+lead.pts:'المتصدّر'}</div><div><b>3 / 1</b>نقاط التوقّع</div></div>`;
+ if(!top){h+=nk&&isOpen?`<div class="px-cd" id="pdCd" data-k="${nk}">⏳ يُغلق التوقّع بعد ${cdTxt(nk-60000-Date.now())}</div>`:`<div class="px-cd off" id="pdCd" data-k="">${isOpen?'🔒 أُغلق التوقّع لهذه الجولة':'🔒 هذه الجولة لم تُفتح بعد'}</div>`}
+ h+=`</div><div class="px-tabs"><button data-pdt="my" class="${top?'':'on'}">✍️ توقّعاتي</button><button data-pdt="top" class="${top?'on':''}">🏆 الترتيب</button></div><div class="px-body">`;
+ if(!top){
+  const nm=(()=>{try{return localStorage.getItem('esm_pdn')||''}catch(e){return ''}})(),mine=(PD.mine&&PD.mine[r])||{};
+  h+=`<div class="px-rn"><button id="pdPrev">›</button><b>الجولة ${r}</b><button id="pdNext">‹</button></div>
+  <input id="pdNm" maxlength="20" placeholder="✍️ اكتب اسمك أو لقبك (يظهر في الترتيب)" value="${esc(nm)}">
+  <div class="px-rules"><span class="r3">🎯 النتيجة الدقيقة +3</span><span class="r1">✅ الفائز أو التعادل +1</span></div>`;
+  pairs(r).m.forEach(([hm,aw])=>{const lk=pdLocked(r,hm,aw),v=S[K(cat,r,hm,aw)]||{},p=(mine[hm+'-'+aw]||'').split('-'),pt=pdPts(mine[hm+'-'+aw],v),k=pdKick(r,hm,aw);
+   const when=k?(()=>{const q=new Date(k);return '🕒 '+DAYS[q.getDay()]+' '+pad(q.getDate())+'/'+pad(q.getMonth()+1)+' · '+pad(q.getHours())+':'+pad(q.getMinutes())})():'🕒 الموعد لم يُحدَّد';
+   const stat=mkOk(v)?`النتيجة: ${v.sh} - ${v.sa}${pt===null?'':pt===3?' · 🎯 +3 نقاط':pt===1?' · ✅ +1 نقطة':' · ✖ بلا نقاط'}`:lk?'🔒 أُغلق التوقّع':'⏳ مفتوح حتى انطلاق المباراة';
+   const col=pt===3?'#15803d':pt===1?'#1d4ed8':pt===0?'#b91c1c':lk?'#b91c1c':'#0f5a3c';
+   const stp=(k2,val)=>`<div class="px-st"><button data-px="${k2}+" ${lk?'disabled':''}>+</button><input data-pd${k2}="${hm}-${aw}" type="number" min="0" max="20" inputmode="numeric" placeholder="–" value="${val||''}" ${lk?'disabled':''}><button data-px="${k2}-" ${lk?'disabled':''}>−</button></div>`;
+   h+=`<div class="px-mc ${lk?'lk':''}"><div class="px-tm"><img src="${logo(hm)}" alt=""><b>${esc(T[hm])}</b></div><div class="px-sc">${stp('h',p[0])}<span class="px-x">:</span>${stp('a',p[1])}</div><div class="px-tm"><img src="${logo(aw)}" alt=""><b>${esc(T[aw])}</b></div>
+   <div class="px-inf" style="color:${col}">${when} · ${stat}</div></div>`});
+  h+=`<div class="px-note" id="pdNote"></div>`;
+ }else{
+  const all=PD.w==='all',B=pdBoard(all?0:r),meI=B.findIndex(o=>o.vid===vid);
+  h+=`<div class="px-tabs" style="padding:0 0 8px"><button data-pdw="r" class="${all?'':'on'}">هذه الجولة (${r})</button><button data-pdw="all" class="${all?'on':''}">الموسم كاملاً</button></div>
+  <div class="px-rn" style="margin-bottom:0"><button id="pdPrev">›</button><b>الجولة ${r}</b><button id="pdNext">‹</button></div>`;
+  if(!PD.rows)h+='<div class="px-empty">⏳ جارٍ تحميل الترتيب…</div>';
+  else if(!B.length)h+='<div class="px-empty">لا نتائج محسوبة بعد — تظهر بعد انتهاء المباريات.</div>';
+  else{h+=podium(B);
+   h+=B.slice(3,30).map((o,i)=>`<div class="lr ${o.vid===vid?'me':''}"><b class="rk">${i+4}</b><div class="av s">${esc((o.nm||'?').trim()[0]||'?')}</div><span class="nm">${esc(o.nm)}${o.vid===vid?' ← أنت':''}</span><small>🎯${o.ex} · ✅${o.ok}/${o.n}</small><b class="pt">${o.pts}</b>${adm?`<button data-pd-del="${esc(o.vid)}" style="border:0;border-radius:8px;background:#8a1c2f;color:#fff;padding:2px 7px">🗑️</button>`:''}</div>`).join('');
+   if(meI>=0&&B[0]&&meI>0)h+=`<div class="px-ch">📣 هل تتفوّق على ${esc(B[0].nm)}؟ ينقصك ${B[0].pts-B[meI].pts} نقطة للصدارة!</div>`;
+   else if(meI===0)h+=`<div class="px-ch">👑 أنت في الصدارة! شارك الرابط ودافع عن مركزك</div>`;
+   else h+=`<div class="px-ch">✍️ لم تظهر بعد — احفظ توقّعاتك لتدخل الترتيب</div>`}
+  if(adm)h+=`<button class="px-b px-ghost" id="pdImg">🖼️ حفظ الترتيب كصورة للنشر</button>`;
+ }
+ h+=`<button class="px-b px-gold" id="pdShare2">🔗 تحدَّ أصدقاءك — شارك الرابط</button>`;
+ h+=`<button class="px-b px-ghost" id="${ONLY?'pdHome':'pdX'}">${ONLY?'🏠 افتح تطبيق الرابطة':'إغلاق'}</button></div>`;
+ if(!top)h+=`<div class="px-cta"><button id="pdSave">💾 احفظ توقّعاتي</button><button id="pdShare">🔗</button></div>`;
+ d.innerHTML=h;
+ try{const at=pdNextOpenAt(),nt=d.querySelector('#pdNote');if(nt){if(!open)nt.textContent='⏳ لم تُحدَّد مواعيد الجولة القادمة بعد — تُفتح التوقّعات فور الإعلان عنها';else if(at)nt.textContent='🔓 الجولة '+(open+1)+' تُفتح للتوقّع '+new Date(at).toLocaleString('ar-DZ',{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});else nt.remove()}}catch(e){}
+ if(!tmr)tmr=setInterval(tick,1000);
+ if(!top)pdMine(r)};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-px],#pdShare,#pdShare2');if(!b)return;
+ if(b.dataset.px){e.stopPropagation();const k=b.dataset.px[0],op=b.dataset.px[1],i=b.parentNode.querySelector('input');let v=i.value===''?null:+i.value;v=op==='+'?(v===null?1:Math.min(20,v+1)):(v===null?0:Math.max(0,v-1));i.value=v}
+ else{e.stopPropagation();share()}},true);
+}catch(e){console.log('pdx',e)}
+})();
 </script>
 </body>
 </html>
