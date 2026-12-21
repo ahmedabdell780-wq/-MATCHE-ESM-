@@ -14948,5 +14948,34 @@ let n=0;const iv=setInterval(()=>{n++;if(open()||n>120)clearInterval(iv)},500);
 })();
 
 </script>
+<script>
+/* ===== 🎯 رابط توقّع النتائج المفتوح للجميع (بلا حساب): #pd أو #pd-<جولة> ===== */
+(function(){
+try{
+const m=/^#pd(?:-(\d+))?$/.exec(location.hash),ONLY=!!m,base=()=>location.origin+location.pathname;
+if(ONLY){const st=document.createElement('style');st.textContent='body.pdonly>*:not(dialog):not(script):not(style):not(.toast):not(#toast){display:none!important}body.pdonly{background:linear-gradient(#0a2a4e,#06142e) fixed}#pdDlg::backdrop{background:rgba(6,20,46,.85)}';document.head.appendChild(st);document.body.classList.add('pdonly')}
+if(ONLY){try{window.canViewSeniors=function(){return true}}catch(e){}}
+const link=()=>base()+'#pd-'+PD.r;
+const txt=()=>'🎯 توقّع نتائج الجولة '+PD.r+' وتنافس على الصدارة! شارك بلا حساب — رابطة كرة القدم لولاية تيبازة';
+async function share(){const u=link();try{if(navigator.share){await navigator.share({title:'توقّع نتائج الجولة '+PD.r,text:txt(),url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(u);toast('✅ نُسخ الرابط — انشره على صفحة الرابطة')}catch(e){try{window.prompt('انسخ الرابط:',u)}catch(x){toast(u)}}}
+const _r=window.pdRender;
+window.pdRender=function(){_r.apply(this,arguments);const d=document.getElementById('pdDlg');if(!d)return;
+ const x=d.querySelector('#pdX');
+ if(ONLY&&x){x.id='pdHome';x.textContent='🏠 افتح تطبيق الرابطة'}
+ if(x||d.querySelector('#pdHome')){const b=document.createElement('button');b.className='btn';b.id='pdShare';b.style.cssText='width:100%;margin-top:8px;background:linear-gradient(90deg,#f2b632,#ffe08a);color:#06142e;border:0;font-weight:800';b.textContent='🔗 شارك رابط التوقّع مع الأصدقاء';(d.querySelector('#pdHome')||x).insertAdjacentElement('beforebegin',b)}
+ if(ONLY&&!d.querySelector('#pdHdr')){const hd=document.createElement('div');hd.id='pdHdr';hd.style.cssText='text-align:center;margin:-4px 0 10px';hd.innerHTML=`<img src="${(typeof LEAGUE!=='undefined'&&LEAGUE)||''}" alt="" style="width:64px;height:64px;border-radius:50%;border:3px solid #e8b765;object-fit:cover"><div style="font-weight:900;color:#0a2a4e;margin-top:4px">رابطة كرة القدم لولاية تيبازة</div><div style="font-size:12.5px;color:#6a5a3a">توقّع النتائج وتنافس على الصدارة — بلا حساب</div>`;d.insertBefore(hd,d.firstChild)}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pdShare,#pdHome');if(!b)return;e.stopPropagation();if(b.id==='pdShare')share();else location.href=location.pathname},true);
+if(ONLY){let n=0;const iv=setInterval(()=>{n++;
+ if(typeof pdOpen!=='function'||typeof db==='undefined'||!db||typeof T==='undefined')return;
+ const ready=Object.keys(S).length>0||n>20;if(!ready)return;
+ if(!isSenior()){try{window.switchLeagueMode('senior')}catch(e){}return}
+ clearInterval(iv);
+ if(m[1]){roundAuto=false;round=Math.max(1,Math.min(maxRounds(),+m[1]))}else round=curRound();
+ pdOpen();const d=document.getElementById('pdDlg');d.addEventListener('cancel',ev=>ev.preventDefault())},500)}
+}catch(e){console.log('pdl',e)}
+})();
+
+</script>
 </body>
 </html>
