@@ -2406,6 +2406,7 @@ function editPlayerFromModal(idx){
   }
   list[idx] = trimmed;
   try { if (window.__renamePhoto) window.__renamePhoto(tId, oldName, trimmed); } catch (e) {}
+  try { if (window.__renamePlayerAll && typeof me!=='undefined' && me && me.role==='admin') window.__renamePlayerAll(tId, c, oldName, trimmed); } catch (e) {}
   if (typeof RO !== 'undefined') {
     RO[tId] = RO[tId] || {};
     RO[tId][c] = [...list];
@@ -15117,6 +15118,87 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(b.dataset.px){e.stopPropagation();const k=b.dataset.px[0],op=b.dataset.px[1],i=b.parentNode.querySelector('input');let v=i.value===''?null:+i.value;v=op==='+'?(v===null?1:Math.min(20,v+1)):(v===null?0:Math.max(0,v-1));i.value=v}
  else{e.stopPropagation();share()}},true);
 }catch(e){console.log('pdx',e)}
+})();
+</script>
+<script>/* ===== ✏️ انتشار تعديل الأسماء + شاشة بيانات الفريق ===== */
+(function(){
+try{
+const ADM=()=>!!(typeof me!=='undefined'&&me&&me.role==='admin');
+const N=s=>(typeof nrm==='function'?nrm(s):String(s||'').trim());
+/* ---------- 1) تعديل اسم لاعب في كل مكان ---------- */
+function fixStr(str,oldN,newN,onlyOwn){
+ if(!str)return str;
+ return String(str).split(/([,،\n]+)/).map(tok=>{
+  if(!tok.trim()||/^[,،\n]+$/.test(tok))return tok;
+  const p=parseNames(tok)[0];if(!p||N(p[0])!==N(oldN))return tok;
+  if(onlyOwn&&p[3]!=='عكسي')return tok;
+  const i=tok.indexOf(p[0]);
+  if(i>=0)return tok.slice(0,i)+newN+tok.slice(i+p[0].length);
+  return tok.replace(/^(\s*)[^\d×xX*(\[]+/,'$1'+newN+' ')}).join('')}
+const fixName=(x,o,n)=>(x&&N(x)===N(o))?n:x;
+function keyInfo(k){const m=/^(?:([A-Z0-9]+)\|)?(\d+):(\d+)-(\d+)$/.exec(k);return m?{c:m[1]||'U15',r:+m[2],h:+m[3],a:+m[4]}:null}
+window.__renamePlayerAll=async function(t,c,oldN,newN){
+ if(!ADM()||N(oldN)===N(newN)&&oldN===newN)return;
+ t=+t;let nS=0,nL=0,nE=0,err=0;const jobs=[];
+ const catOf=c;
+ for(const k of Object.keys(S)){const ki=keyInfo(k);if(!ki||ki.c!==catOf)continue;
+  const home=ki.h===t,away=ki.a===t,v=S[k];if(!v)continue;
+  const d=Object.assign({},v);let ch=false;
+  const up=(f,own)=>{if(d[f]){const x=fixStr(d[f],oldN,newN,own);if(x!==d[f]){d[f]=x;ch=true}}};
+  if(home){up('gh');up('yh');up('rh');up('ga',true)}
+  if(away){up('ga');up('ya');up('ra');up('gh',true)}
+  if(ch){S[k]=d;nS++;
+   const data=Object.assign({},d);delete data._hid;
+   jobs.push(db.collection('scores').doc(k.replace('|','_')).update({data:JSON.parse(JSON.stringify(data)),updatedAt:Date.now()}).catch(e=>{err++;console.warn('rn score',k,e.code)}))}}
+ for(const k of Object.keys(LU||{})){const ki=keyInfo(k);if(!ki||ki.c!==catOf)continue;const L=(LU[k]||{})[t];if(!L)continue;
+  let ch=false;
+  ['starters','bench'].forEach(f=>(L[f]||[]).forEach(p=>{if(p&&N(p.name)===N(oldN)){p.name=newN;ch=true}}));
+  (L.subs||[]).forEach(s=>{const a=fixName(s.inName,oldN,newN),b=fixName(s.outName,oldN,newN);if(a!==s.inName||b!==s.outName){s.inName=a;s.outName=b;ch=true}});
+  ['captain','gk'].forEach(f=>{if(typeof L[f]==='string'&&N(L[f])===N(oldN)){L[f]=newN;ch=true}});
+  if(ch){nL++;const id=k.replace('|','_')+'_'+t,data=JSON.parse(JSON.stringify(L));try{LSS[id]=JSON.stringify(data)}catch(e){}
+   jobs.push(db.collection('lineups').doc(id).update({data}).catch(e=>{err++;console.warn('rn lineup',k,e.code)}))}}
+ for(const k of Object.keys(ME||{})){const ki=keyInfo(k);if(!ki||ki.c!==catOf)continue;const arr=(ME[k]||{})[t];if(!arr||!arr.length)continue;
+  let ch=false;arr.forEach(s=>{const a=fixName(s.inName,oldN,newN),b=fixName(s.outName,oldN,newN);if(a!==s.inName||b!==s.outName){s.inName=a;s.outName=b;ch=true}});
+  if(ch){nE++;const id=k.replace('|','_')+'_'+t,sb=JSON.parse(JSON.stringify(arr));try{MES[id]=JSON.stringify(sb)}catch(e){}
+   jobs.push(db.collection('matchEvents').doc(id).update({subs:sb,updatedAt:Date.now()}).catch(e=>{err++;console.warn('rn ev',k,e.code)}))}}
+ try{await Promise.all(jobs)}catch(e){}
+ try{if(OLD&&OLD.load)OLD.load(S)}catch(e){}
+ try{draw()}catch(e){}
+ toast(err?('⚠️ حُدّث الاسم محلياً في '+nS+' مباراة، وتعذّر حفظ '+err+' في السحابة'):('✅ تم تعميم الاسم الجديد: '+nS+' مباراة · '+nL+' تشكيلة'));
+ return{scores:nS,lineups:nL,events:nE,err}};
+/* ---------- 2) بيانات الفريق ---------- */
+const ORIG={S:{},Y:{},A:{},SS:{},SY:{}};
+const SK=()=>isSenior()?'S':'Y';
+function snap(){if(snap.d)return;snap.d=1;Object.assign(ORIG.S,window.T_SENIOR);Object.assign(ORIG.Y,window.T_YOUTH);Object.assign(ORIG.A,window.T_ABBR||{});Object.assign(ORIG.SS,STAD_S);Object.assign(ORIG.SY,STAD_Y)}
+function applyTI(ti){snap();ti=ti||{};
+ const S_=window.T_SENIOR,Y_=window.T_YOUTH;
+ for(const id in ORIG.S){S_[id]=(ti.S&&ti.S[id]&&ti.S[id].n)||ORIG.S[id];if(window.T_ABBR)window.T_ABBR[id]=(ti.S&&ti.S[id]&&ti.S[id].a)||ORIG.A[id];STAD_S[id]=(ti.S&&ti.S[id]&&ti.S[id].s!==undefined&&ti.S[id].s!=='')?ti.S[id].s:ORIG.SS[id]}
+ for(const id in ORIG.Y){Y_[id]=(ti.Y&&ti.Y[id]&&ti.Y[id].n)||ORIG.Y[id];STAD_Y[id]=(ti.Y&&ti.Y[id]&&ti.Y[id].s!==undefined&&ti.Y[id].s!=='')?ti.Y[id].s:ORIG.SY[id]}
+ try{for(const k in T)delete T[k];Object.assign(T,isSenior()?S_:Y_);window.abbrApply(T)}catch(e){}
+ try{if(typeof OLD!=='undefined'&&OLD.load)OLD.load(S)}catch(e){}}
+let last='';
+setInterval(()=>{try{if(typeof PUB==='undefined'||!PUB)return;const j=JSON.stringify(PUB.teamInfo||null);if(j===last)return;const first=last==='';last=j;if(first&&j==='null'){snap();return}applyTI(PUB.teamInfo);draw()}catch(e){}},1200);
+function dlg(){let d=document.getElementById('tiDlg');if(d)return d;d=document.createElement('dialog');d.id='tiDlg';d.style.cssText='width:min(94vw,420px);border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:16px';document.body.appendChild(d);return d}
+const inp='width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1.5px solid #e8b765;font:inherit;margin:3px 0 10px';
+function openTI(){if(!ADM())return;const id=+curTeamModalId;if(id>=100){toast('⚠️ فرق مجموعة الوسط شرق تُدار من بياناتها الخاصة');return}
+ snap();const k=SK(),M=k==='S'?window.T_SENIOR:window.T_YOUTH,ST=k==='S'?STAD_S:STAD_Y,ab=k==='S'&&window.T_ABBR;
+ const d=dlg();d.innerHTML=`<h3 style="margin:0 0 10px">✏️ بيانات الفريق <small style="color:#6a5a3a">(${k==='S'?'الأكابر':'الأشبال/الفئات'})</small></h3>
+ <label>اسم الفريق</label><input id="tiN" style="${inp}" maxlength="50" value="${esc(M[id]||'')}">
+ ${ab?`<label>الاسم المختصر (بالأحرف اللاتينية)</label><input id="tiA" style="${inp}" maxlength="16" value="${esc(window.T_ABBR[id]||'')}">`:''}
+ <label>الملعب / البلدية</label><input id="tiS" style="${inp}" maxlength="40" value="${esc(ST[id]||'')}">
+ <p style="font-size:12px;color:#6a5a3a;margin:0 0 10px">يُحفظ في السحابة ويظهر فوراً في كل التطبيق وعلى كل الأجهزة.</p>
+ <div style="display:flex;gap:8px"><button class="btn" id="tiOk" style="flex:1">💾 حفظ</button><button class="btn alt" id="tiRs">↩️ الافتراضي</button><button class="btn alt" id="tiX">إلغاء</button></div>`;
+ d.showModal();
+ const save=async reset=>{const ti=JSON.parse(JSON.stringify(PUB.teamInfo||{S:{},Y:{}}));ti.S=ti.S||{};ti.Y=ti.Y||{};
+  if(reset)delete ti[k][id];else{const n=d.querySelector('#tiN').value.trim();if(n.length<2){toast('✍️ اكتب اسماً صحيحاً');return}ti[k][id]={n,a:(d.querySelector('#tiA')||{value:''}).value.trim(),s:d.querySelector('#tiS').value.trim()}}
+  try{await db.collection('public').doc('teamInfo').set(ti);PUB.teamInfo=ti;applyTI(ti);draw();try{const h=document.querySelector('#tmHeader h2,#tmHeader .tm-title-box *');if(typeof openTeamModal==='function')openTeamModal(id)}catch(e){}d.close();toast('✅ حُفظت بيانات الفريق')}catch(e){toast('⛔ تعذّر الحفظ — تأكد من صلاحية المدير')}};
+ d.querySelector('#tiOk').onclick=()=>save(false);d.querySelector('#tiRs').onclick=()=>{if(confirm('استرجاع الاسم والملعب الافتراضيين؟'))save(true)};d.querySelector('#tiX').onclick=()=>d.close()}
+function mount(){const h=document.getElementById('tmHeader');if(!h)return;let b=document.getElementById('tmEdit');
+ if(!ADM()||+curTeamModalId>=100){if(b)b.remove();return}
+ if(b)return;const box=h.querySelector('.tm-title-box')||h;b=document.createElement('button');b.type='button';b.id='tmEdit';b.textContent='✏️ تعديل الفريق';b.style.cssText='margin:6px 4px 0;padding:6px 10px;border-radius:10px;border:1.5px solid #e8b765;background:#fff7e0;color:#6b4300;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer';b.onclick=openTI;box.appendChild(b)}
+new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
+window.__applyTI=applyTI;
+}catch(e){console.log('rn',e)}
 })();
 </script>
 </body>
