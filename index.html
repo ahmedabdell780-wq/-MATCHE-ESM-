@@ -14579,13 +14579,15 @@ function themeFromImg(im){try{const c=document.createElement('canvas');c.width=c
  const L=Object.values(B).map(o=>{const r=o.r/o.n,g=o.g/o.n,b=o.b/o.n,s=o.s/o.n,mx=Math.max(r,g,b);return{r,g,b,w:o.n*(.25+s)*(mx<55?.35:1)}}).sort((a,b)=>b.w-a.w);if(!L.length)return null;
  const m=L[0],sec=L.find(o=>Math.hypot(o.r-m.r,o.g-m.g,o.b-m.b)>95&&o.w>L[0].w*.12);return mkTheme(r2h(m.r,m.g,m.b),sec?r2h(sec.r,sec.g,sec.b):null)}catch(e){return null}}
 const THEMES=[['أزرق وذهبي',THD],['أخضر وأصفر',mkTheme('#14803f','#ffd84a')],['أحمر وأبيض',mkTheme('#b01f30','#ffffff')],['أزرق سماوي',mkTheme('#1672b3','#ffe27a')],['أسود وذهبي',mkTheme('#1b1b20','#e8b765')],['برتقالي',mkTheme('#d9631a','#ffffff')]];
+const ADM=()=>{try{return !!(me&&me.role==='admin')}catch(e){return false}};
+const CLUBU=()=>{try{return !!(me&&me.role!=='admin'&&me.teamId&&!isVis())}catch(e){return false}};
 function teamsList(){const o=[];try{Object.entries(window.T_SENIOR||{}).forEach(([i,n])=>o.push(['S:'+i,'أكابر · '+n]));Object.entries(window.T_YOUTH||{}).forEach(([i,n])=>o.push(['Y:'+i,'شبان · '+n]))}catch(e){}return o}
 function teamName(k){const[a,i]=String(k||'').split(':');try{return(a==='S'?window.T_SENIOR:window.T_YOUTH)[i]||''}catch(e){return''}}
 function teamSrc(k){const[a,i]=String(k||'').split(':');try{const e=typeof lgoEff==='function'?lgoEff(a+i):'';if(e)return e;return a==='S'?(window.LG_SENIOR&&window.LG_SENIOR[i])||'':(OLD&&OLD.DEF&&OLD.DEF[i])||(typeof LG!=='undefined'&&LG&&LG[i])||''}catch(e){return''}}
 function teamImg(k){const id='L_'+k;if(IM[id]||!k)return Promise.resolve(IM[id]?id:null);const s=teamSrc(k);if(!s)return Promise.resolve(null);return new Promise(r=>{const im=new Image();im.onload=()=>{IM[id]=im;r(id)};im.onerror=()=>r(null);im.src=s})}
 const CATS=['U9','U11','U13','U15','U17','U20'];
 function myTeam(){try{if(typeof me!=='undefined'&&me&&me.role!=='admin'&&me.teamId)return(me.perm==='entry'?'S:':'Y:')+me.teamId}catch(e){}const l=teamsList();const pref=isSenior()?'S:':'Y:';return(l.find(x=>x[0].startsWith(pref))||l[0]||['Y:1'])[0]}
-async function setTeam(k,noTheme){ST.team=k;const id=await teamImg(k),nm=teamName(k);ST.els.forEach(e=>{if(e.k==='clogo'){e.photo=id;e.team=k}if(e.k==='cname')e.text=nm||e.text;if(e.k==='ffoot'&&nm)e.text='الصفحة الرسمية لنادي '+nm;if(e.type==='face'){e.la=id;e.na=nm||e.na}if(e.type==='mrow'){e.la=id;e.na=nm||e.na}});
+async function setTeam(k,noTheme){if(!ADM()&&k!==myTeam())k=myTeam();ST.team=k;const id=await teamImg(k),nm=teamName(k);ST.els.forEach(e=>{if(e.k==='clogo'){e.photo=id;e.team=k}if(e.k==='cname')e.text=nm||e.text;if(e.k==='ffoot'&&nm)e.text='الصفحة الرسمية لنادي '+nm;if(e.type==='face'){e.la=id;e.na=nm||e.na}if(e.type==='mrow'){e.la=id;e.na=nm||e.na}});
  if(!noTheme&&id){const t=themeFromImg(IM[id]);if(t){ST.th=t;ST.bg.tint=t.b2}}commit();draw();panel()}
 /* جلب مباريات فريق (شبان غرب) في جولة */
 function fetchFix(k,r){const[a,ids]=String(k).split(':'),id=+ids;if(a!=='Y'||id>100){toast('الجلب التلقائي متاح لفرق وسط غرب (شبان) فقط — أدخل البيانات يدوياً');return null}
@@ -14771,7 +14773,7 @@ function panel(){if(!ov)return;const box=ov.querySelector('#pstBody'),e=curE(),T
   else if(T==='logo'&&e.k!=='clogo'){h=`<div class="psta"><b data-a="logoLeague" class="${e.photo?'':'on'}">🛡️ شعار الرابطة</b><b data-a="pick:logo">📁 صورة بدل الشعار</b></div>`+(e.photo?`<div class="pstl">شكل الإطار</div><div class="psta">${[['circle','⭕ دائرة'],['hex','⬡ سداسي'],['round','▢ مستطيل']].map(([k,n])=>`<b data-a="shape:${k}" class="${e.shape===k?'on':''}">${n}</b>`).join('')}</div>`+slr('تكبير الصورة','zoom',1,3,.02,e.zoom||1,v=>Math.round(v*100)+'%'):'')+slr('حجم الإطار','r',60,220,1,e.r)}
   else if(T==='spons'){h=`<div class="psta"><b data-a="pick:spons">➕ إضافة شعارات</b><b data-a="clrSp" style="color:#ff8f8f">🗑 مسح الكل</b></div><div class="pstn">عدد الشعارات: ${(e.logos||[]).length}</div>`}
   else if(T==='img'){h=`<div class="psta"><b data-a="pick:replace">🔁 استبدال الصورة</b></div><div class="pstl">الشكل</div><div class="psta">${[['rect','▭ مستطيل'],['round','▢ مدوّر'],['circle','⭕ دائرة'],['hex','⬡ سداسي']].map(([k,n])=>`<b data-a="shape:${k}" class="${e.shape===k?'on':''}">${n}</b>`).join('')}</div>`+slr('العرض','w',80,1000,1,e.w)+slr('الارتفاع','h',80,1200,1,e.h)+slr('تكبير داخل الإطار','zoom',1,3,.02,e.zoom||1,v=>Math.round(v*100)+'%')+slr('إزاحة أفقية','dx',-1,1,.02,e.dx||0,v=>v.toFixed(2))+slr('إزاحة عمودية','dy',-1,1,.02,e.dy||0,v=>v.toFixed(2))+slr('الشفافية','op',.1,1,.01,e.op==null?1:e.op,v=>Math.round(v*100)+'%')+slr('سمك الحدّ','bw',0,30,1,e.bw||0)+`<div class="pstl">فلتر</div><div class="psta">${[['none','بلا'],['bw','أبيض وأسود'],['warm','دافئ'],['cine','سينمائي']].map(([k,n])=>`<b data-a="imf:${k}" class="${(e.filter||'none')===k?'on':''}">${n}</b>`).join('')}</div>`}
-else if(T==='logo'&&e.k==='clogo'){h=`<div class="pstl">النادي</div><select class="pstx" data-team="1">${teamsList().map(([k,n])=>`<option value="${k}" ${ST.team===k?'selected':''}>${esc(n)}</option>`).join('')}</select><div class="psta"><b data-a="pick:logo">📁 رفع شعار آخر</b></div><div class="pstn">يُحمَّل الشعار والاسم ويُستخرج اللونان تلقائياً.</div>`+slr('حجم الشعار','r',60,200,1,e.r)}
+else if(T==='logo'&&e.k==='clogo'){h=`<div class="pstl">النادي</div>${ADM()?`<select class="pstx" data-team="1">${teamsList().map(([k,n])=>`<option value="${k}" ${ST.team===k?'selected':''}>${esc(n)}</option>`).join('')}</select>`:`<div class="pstn" style="font-size:15px;font-weight:800;color:#fff">${esc(teamName(myTeam()))}</div>`}<div class="psta"><b data-a="pick:logo">📁 رفع شعار آخر</b></div><div class="pstn">يُحمَّل الشعار والاسم ويُستخرج اللونان تلقائياً.</div>`+slr('حجم الشعار','r',60,200,1,e.r)}
   else if(T==='cats'){h=`<div class="pstl">الفئات المعنية (اضغط للتحديد)</div><div class="psta">${e.list.map(k=>`<b data-a="cat:${k}" class="${e.on.indexOf(k)>=0?'on':''}">${k}</b>`).join('')}</div><div class="psta"><b data-a="catall">كل الفئات</b><b data-a="catnone">مسح</b></div>`+slr('حجم الدوائر','d',60,120,1,e.d)}
   else if(T==='info'){h=['day:اليوم','date:التاريخ','time:الساعة','ampm:صباحاً/مساءً','place:المكان'].map(s=>{const[k,l]=s.split(':');return `<div class="pstl">${l}</div><input class="pstx" data-tx="${k}" value="${esc(e[k])}">`}).join('')}
   else if(T==='face'){h=`<div class="pstl">الفئة</div><div class="psta">${['U15','U17','U20'].map(k=>`<b data-a="fcat:${k}" class="${e.cat===k?'on':''}">${k}</b>`).join('')}</div><div class="pstl">الخصم</div><select class="pstx" data-opp="1"><option value="">— اختر —</option>${teamsList().map(([k,n])=>`<option value="${k}" ${e.optk===k?'selected':''}>${esc(n)}</option>`).join('')}</select><div class="pstl">اسم الخصم</div><input class="pstx" data-tx="nb" value="${esc(e.nb)}"><div class="pstl">اسم نادينا</div><input class="pstx" data-tx="na" value="${esc(e.na)}"><div class="psta"><b data-a="pick:foe">📁 رفع شعار الخصم</b></div>`}
@@ -14780,7 +14782,7 @@ else if(T==='logo'&&e.k==='clogo'){h=`<div class="pstl">النادي</div><selec
   else if(T==='rule'){h='<div class="pstn">خط زخرفي — حرّكه أو أخفِه من «ترتيب».</div>'}
   else h='<div class="pstn">لا خيارات لهذا العنصر.</div>'}
  else if(tab==='img'){h=`<div class="psta"><b data-a="pick:add" class="pgo">➕ إضافة صورة</b><b data-a="pick:bg">🌄 صورة الخلفية</b><b data-a="pick:logo">⭕ صورة داخل الإطار</b></div>`+(ST.bg.photo?`<div class="psta"><b data-a="bgClr" style="color:#ff8f8f">🧹 إزالة صورة الخلفية</b></div>`:'')+`<div class="pstn">الصورة المضافة عنصر مستقل: حرّكها بإصبعك وكبّرها بإصبعين أو من المقابض. وإن كانت PNG بخلفية شفافة تظهر بلا خلفية (اختر شكل «مستطيل» وألغِ الحدّ).</div>`}
- else if(tab==='order'){h=`<div class="psta">${T==='bg'?'':`<b data-a="front">⬆ للأمام</b><b data-a="back">⬇ للخلف</b><b data-a="vis">${e.vis?'👁 إخفاء':'👁 إظهار'}</b>${e.type==='img'?'<b data-a="del" style="color:#ff8f8f">🗑 حذف</b>':''}`}</div><div class="pstl">القالب</div><div class="psta">${Object.keys(TPL).concat(Object.keys(CT)).map(k=>`<b data-a="tpl:${k}" class="${ST.tpl===k?'on':''}">${(TPL[k]||CT[k]).n}</b>`).join('')}</div><div class="pstn">تغيير القالب يعيد العناصر إلى وضعها الأول (تبقى الصور المضافة).</div><div class="psta"><b data-a="reset" style="color:#ff8f8f">🔄 إعادة ضبط الملصق</b></div>`}
+ else if(tab==='order'){h=`<div class="psta">${T==='bg'?'':`<b data-a="front">⬆ للأمام</b><b data-a="back">⬇ للخلف</b><b data-a="vis">${e.vis?'👁 إخفاء':'👁 إظهار'}</b>${e.type==='img'?'<b data-a="del" style="color:#ff8f8f">🗑 حذف</b>':''}`}</div><div class="pstl">القالب</div><div class="psta">${(ADM()?Object.keys(TPL).concat(Object.keys(CT)):Object.keys(CT)).map(k=>`<b data-a="tpl:${k}" class="${ST.tpl===k?'on':''}">${(TPL[k]||CT[k]).n}</b>`).join('')}</div><div class="pstn">تغيير القالب يعيد العناصر إلى وضعها الأول (تبقى الصور المضافة).</div><div class="psta"><b data-a="reset" style="color:#ff8f8f">🔄 إعادة ضبط الملصق</b></div>`}
  box.innerHTML=h}
 function ui(){if(!ov)return;ov.querySelector('#pstUn').classList.toggle('dis',undo.length<2);ov.querySelector('#pstRe').classList.toggle('dis',!redo.length)}
 /* ---------- أحداث ---------- */
@@ -14855,7 +14857,7 @@ const CSS=`#pstEd{position:fixed;inset:0;z-index:99990;background:#0e1014;color:
 function addCss(){if(document.getElementById('pstCss'))return;const s=document.createElement('style');s.id='pstCss';s.textContent=CSS;document.head.appendChild(s)}
 async function ready(){try{await preloadAppFont()}catch(e){}try{await document.fonts.ready}catch(e){}if(!LOGO&&window.SENIOR_LOGO){LOGO=new Image();LOGO.src=window.SENIOR_LOGO}if(LOGO&&!LOGO.complete)await new Promise(r=>{LOGO.onload=r;LOGO.onerror=r})}
 function editor(){addCss();if(ov)ov.remove();undo=[];redo=[];sel='bg';tab='move';
- ov=document.createElement('div');ov.id='pstEd';ov.innerHTML=`<div class="pstbar"><button class="psv" id="pstSv">💾 حفظ</button><b>ملصقات الرابطة<small>الرابطة الولائية لكرة القدم لولاية تيبازة</small></b><button class="pib dis" id="pstRe">↪</button><button class="pib dis" id="pstUn">↩</button><button class="pib" id="pstX">✕</button></div>
+ ov=document.createElement('div');ov.id='pstEd';ov.innerHTML=`<div class="pstbar"><button class="psv" id="pstSv">💾 حفظ</button><b>${ADM()?'ملصقات الرابطة':'بطاقة النادي'}<small>${ADM()?'الرابطة الولائية لكرة القدم لولاية تيبازة':esc(teamName(myTeam()))}</small></b><button class="pib dis" id="pstRe">↪</button><button class="pib dis" id="pstUn">↩</button><button class="pib" id="pstX">✕</button></div>
 <div class="pstcv"><div class="pstcw"><canvas id="pstCv" width="720" height="960"></canvas></div><div id="pstRail"></div></div>
 <div class="pstsheet"><div class="psttabs">${[['move','↔️','تحريك'],['color','🎨','ألوان'],['edit','✏️','تعديل'],['img','🖼️','صورة'],['order','🗂️','ترتيب']].map(([k,i,n])=>`<button class="pstt" data-tab="${k}"><b>${i}</b>${n}</button>`).join('')}</div><div id="pstBody"></div></div><input type="file" id="pstF" accept="image/*" hidden>`;
  document.body.appendChild(ov);cv=ov.querySelector('#pstCv');bindCanvas();bindPanel();
@@ -14869,14 +14871,14 @@ function editor(){addCss();if(ov)ov.remove();undo=[];redo=[];sel='bg';tab='move'
  undo.push(snap());window.addEventListener('resize',fit);new ResizeObserver(fit).observe(cv.parentNode);ready().then(()=>{fit();draw();panel();ui()});fit();draw();panel();ui()}
 async function save(){const bs=sel;sel='bg';const c=document.createElement('canvas');c.width=W;c.height=H;await ready();render(c,1,true);sel=bs;try{await OLD.saveImg(c,isClub(ST.tpl)?'بطاقة-النادي.png':'ملصق-الرابطة.png')}catch(e){toast('تعذر الحفظ')}draw()}
 function gallery(){addCss();const g=document.createElement('div');g.id='pstGal';let saved=null;try{saved=localStorage.getItem(LSK)}catch(e){}
- g.innerHTML=`<h3>🖼️ الملصقات</h3><p>الرابطة الولائية لكرة القدم لولاية تيبازة — اختر قالباً</p><div class="pgg">${Object.keys(TPL).map(k=>`<div class="pgc" data-k="${k}"><canvas width="216" height="288"></canvas>${TPL[k].n}</div>`).join('')}<div style="grid-column:1/3;color:#e8b765;font-weight:800;margin-top:6px">بطاقات النادي (ألوان من الشعار)</div>${Object.keys(CT).map(k=>`<div class="pgc" data-k="${k}"><canvas width="216" height="288"></canvas>${CT[k].n}</div>`).join('')}${saved?`<div class="pgc" data-k="__saved" style="grid-column:1/3"><div style="padding:12px 4px">📂 متابعة آخر عمل محفوظ<br><small style="color:#9aa0ae;font-weight:600">(بدون الصور المرفوعة)</small></div></div>`:''}</div><button class="pgx">إغلاق</button>`;
+ const adm=ADM();g.innerHTML=`<h3>${adm?'🖼️ الملصقات':'🖼️ بطاقات '+esc(teamName(myTeam())||'النادي')}</h3><p>${adm?'الرابطة الولائية لكرة القدم لولاية تيبازة — اختر قالباً':'اختر بطاقة: تدريب، إلغاء تدريب، أو مباريات ناديك'}</p><div class="pgg">${adm?Object.keys(TPL).map(k=>`<div class="pgc" data-k="${k}"><canvas width="216" height="288"></canvas>${TPL[k].n}</div>`).join('')+'<div style="grid-column:1/3;color:#e8b765;font-weight:800;margin-top:6px">بطاقات النادي (ألوان من الشعار)</div>':''}${Object.keys(CT).map(k=>`<div class="pgc" data-k="${k}"><canvas width="216" height="288"></canvas>${CT[k].n}</div>`).join('')}${saved&&adm?`<div class="pgc" data-k="__saved" style="grid-column:1/3"><div style="padding:12px 4px">📂 متابعة آخر عمل محفوظ<br><small style="color:#9aa0ae;font-weight:600">(بدون الصور المرفوعة)</small></div></div>`:''}</div><button class="pgx">إغلاق</button>`;
  document.body.appendChild(g);
- ready().then(()=>{const keep=ST;Object.keys(TPL).concat(Object.keys(CT)).forEach(k=>{const c=g.querySelector(`[data-k="${k}"] canvas`);ST=build(k);render(c,c.width/W,true)});ST=keep});
+ ready().then(()=>{const keep=ST;(adm?Object.keys(TPL).concat(Object.keys(CT)):Object.keys(CT)).forEach(k=>{const c=g.querySelector(`[data-k="${k}"] canvas`);ST=build(k);render(c,c.width/W,true)});ST=keep});
  g.querySelector('.pgx').onclick=()=>g.remove();
  g.onclick=e=>{const c=e.target.closest('.pgc');if(!c)return;const k=c.dataset.k;g.remove();if(k==='__saved'){try{ST=JSON.parse(saved)}catch(x){ST=build('cup')}ST.els.forEach(z=>{if(z.type==='img')z.vis=0;if(z.type==='logo'&&z.photo&&!IM[z.photo])z.photo=null;if(z.type==='spons')z.logos=(z.logos||[]).filter(i=>IM[i])});if(ST.bg.photo&&!IM[ST.bg.photo])ST.bg.photo=null;ST.els=ST.els.filter(z=>z.type!=='img')}else{ST=build(k);if(isClub(k)){editor();setTeam(myTeam());return}}editor()}}
 window.pstOpen=gallery;window.__pst={render,build,get ST(){return ST},set ST(v){ST=v},IM,editor,TPL,act,panel};
 /* ---------- زر في لوحة «المزيد» ---------- */
-function addTile(){const grid=document.querySelector('#mrSheet .mrgrid');if(!grid||grid.querySelector('[data-pst]'))return;if(!(typeof me!=='undefined'&&me&&me.role==='admin'))return;grid.insertAdjacentHTML('beforeend','<button type="button" class="mrtile" data-pst="1"><i>🖼️</i>الملصقات</button>')}
+function addTile(){const grid=document.querySelector('#mrSheet .mrgrid');if(!grid||grid.querySelector('[data-pst]'))return;if(!(ADM()||CLUBU()))return;grid.insertAdjacentHTML('beforeend','<button type="button" class="mrtile" data-pst="1"><i>🖼️</i>'+(ADM()?'الملصقات':'بطاقات النادي')+'</button>')}
 new MutationObserver(addTile).observe(document.body,{childList:true});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pst]');if(!t)return;['mrDim','mrSheet'].forEach(i=>{const x=document.getElementById(i);if(x)x.remove()});gallery()},true);
 })();
@@ -14917,6 +14919,32 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* زر في تبويب الهدافين للمدير فقط */
 new MutationObserver(()=>{const hd=document.querySelector('.schd');if(!hd||document.querySelector('[data-gaud]')||typeof me==='undefined'||!me||me.role!=='admin')return;const b=document.createElement('button');b.type='button';b.dataset.gaud='1';b.textContent='🔍 فحص الأهداف';b.style.cssText='width:100%;margin:6px 0;padding:9px;border-radius:12px;border:1.5px solid #e8b765;background:#fffaf0;color:#7a4a12;font:800 14px inherit;font-family:inherit';hd.insertAdjacentElement('afterend',b)}).observe(document.body,{childList:true,subtree:true});
 }catch(e){console.log('gaud',e)}
+})();
+
+</script>
+<script>
+/* ===== 🔗 روابط المشاركة: فريق أو جولة تُفتح مباشرة من فيسبوك/واتساب ===== */
+(function(){
+try{
+const $$=id=>document.getElementById(id),base=()=>location.origin+location.pathname;
+const md=()=>(typeof isSenior==='function'&&isSenior())?'S':'Y';
+async function share(u,title,text){try{if(navigator.share){await navigator.share({title,text,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(u);toast('✅ نُسخ الرابط — الصقه في فيسبوك أو واتساب')}catch(e){try{window.prompt('انسخ الرابط:',u)}catch(x){toast(u)}}}
+const sty='margin-top:8px;margin-inline-start:6px;padding:8px 14px;border-radius:14px;border:1.5px solid #f2b632;background:rgba(242,182,50,.12);color:#ffe08a;font:800 14px inherit;font-family:inherit;cursor:pointer';
+function mount(){
+ const h=$$('tmHeader');if(h&&!$$('tmLink')){const box=h.querySelector('.tm-title-box')||h,b=document.createElement('button');b.type='button';b.id='tmLink';b.textContent='🔗 رابط الفريق';b.style.cssText=sty;b.onclick=()=>{const id=curTeamModalId,n=(T&&T[id])||'';share(base()+'#t-'+md()+id,n,'صفحة '+n+' · رابطة كرة القدم لولاية تيبازة')};box.appendChild(b)}
+ const r=document.querySelector('.rnd');if(r&&!r.querySelector('[data-rlink]')){const b=document.createElement('button');b.type='button';b.className='btn sm alt';b.dataset.rlink='1';b.textContent='🔗';b.title='مشاركة رابط هذه الجولة';b.onclick=ev=>{ev.stopPropagation();const g=typeof GRP!=='undefined'?GRP:'W',u=base()+'#r-'+md()+'-'+(typeof cat!=='undefined'?cat:'')+'-'+g+'-'+round;share(u,'الجولة '+round,'نتائج وبرنامج الجولة '+round+' · رابطة كرة القدم لولاية تيبازة')};r.appendChild(b)}}
+new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
+/* فتح الرابط عند الدخول */
+let done=false;
+function open(){if(done)return true;const h=location.hash;let m=/^#t-([SY])(\d+)$/.exec(h),q=/^#r-([SY])-([A-Za-z0-9]+)-([WE])-(\d+)$/.exec(h);if(!m&&!q)return true;
+ const g=$$('gate');if(g&&!g.hidden)return false;if(typeof T==='undefined'||!Object.keys(T).length||typeof draw!=='function')return false;
+ const want=(m||q)[1];if(want!==md()){try{window.switchLeagueMode(want==='S'?'senior':'youth')}catch(e){}return false}
+ done=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(m){openTeamModal(+m[2])}else{if(want==='Y'){cat=q[2];try{GRP=q[3]}catch(e){}}roundAuto=false;round=+q[4];tab='m';try{draw()}catch(e){}}
+ return true}
+let n=0;const iv=setInterval(()=>{n++;if(open()||n>120)clearInterval(iv)},500);
+}catch(e){console.log('lnk',e)}
 })();
 
 </script>
