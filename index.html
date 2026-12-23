@@ -5876,7 +5876,8 @@ function eastFxDlg(){let d=$('eastFxDlg');if(d)return d;d=document.createElement
   else if(b.id==='xS'||b.id==='xC'){const k=d.dataset.k,clr=b.id==='xC',m=g('xM').value,pp=m==='pp',ex=m==='ex',done=m==='done';
    let o;if(clr)o={sh:'',sa:'',pp:false,ex:false,date:'',time:'',stad:'',hc:false,ref:''};
    else{const sh=g('xH').value.trim(),sa=g('xA').value.trim();if(done&&(sh===''||sa===''||+sh<0||+sa<0))return toast('⚠️ أدخل نتيجة صحيحة للمباراة المنتهية');
-    o={sh:done?String(+sh):'',sa:done?String(+sa):'',pp,ex,date:ex?'':g('xD').value,time:ex?'':g('xT').value,stad:ex?'':g('xSt').value.trim(),hc:ex?false:g('xHc').checked,ref:ex?'':g('xRf').value.trim()}}
+    o={sh:done?String(+sh):'',sa:done?String(+sa):'',pp,ex,date:ex?'':g('xD').value,time:ex?'':g('xT').value,stad:ex?'':g('xSt').value.trim(),hc:ex?false:g('xHc').checked,ref:ex?'':((window.refGate?refGate(g('xRf').value):g('xRf').value.trim())??(window.__refAbort=true,''))}}
+   if(window.__refAbort){window.__refAbort=false;return}
    try{await db.collection('public').doc('eastFx').set({[cat]:{[k]:o}},{merge:true});PUB.eastFx=Object.assign({},PUB.eastFx,{[cat]:Object.assign({},eastFxAll(),{[k]:o})});toast('✅ تم الحفظ');d.close();draw()}catch(er){toast('⛔ تعذّر الحفظ')}}});return d}
 function eastFxEdit(s){const [k,h,a]=s.split('|'),v=eastFxAll()[k]||{},d=eastFxDlg();d.dataset.k=k;
  const lb='font-size:12.5px;font-weight:800;display:block;margin-top:10px',ip='width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a;margin-top:3px',
@@ -7055,9 +7056,10 @@ function refResolve(raw){let n=refClean(raw);if(!n)return{name:'',known:false};
  return{name:h,known:true}}
 function refInit(val){
  const sel=$('srfSel'),list=refAll();
- sel.innerHTML='<option value="">— بدون حكم / غير محدد —</option>'+list.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')+'<option value="__o">✍️ حكم آخر…</option>';
+ sel.innerHTML='<option value="">— بدون حكم / غير محدد —</option>'+list.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')+'<option value="__o">✍️ حكم غير مسجّل (يُتحقَّق منه)…</option>';
  if(!val){sel.value='';$('srf').hidden=true;$('srf').value=''}
  else if(list.includes(val)){sel.value=val;$('srf').hidden=true;$('srf').value=val}
+ else if(window.refMatch&&(()=>{const b=refMatch(val).best;return b&&(b.level==='exact'||b.level==='close')&&list.includes(b.rec.name)})()){const nn=refMatch(val).best.rec.name;sel.value=nn;$('srf').hidden=true;$('srf').value=nn}
  else{sel.value='__o';$('srf').hidden=false;$('srf').value=val}
 }
 $('srfSel').onchange=()=>{const v=$('srfSel').value;if(v==='__o'){$('srf').hidden=false;$('srf').value='';$('srf').focus()}else{$('srf').hidden=true;$('srf').value=v}};
@@ -7106,8 +7108,9 @@ $('ds').onclick=async()=>{
  try{['h','a'].forEach(sd=>addScorer(sd,true));[['Yh','cyh'],['Rh','crh'],['Ya','cya'],['Ra','cra']].forEach(([k,i])=>pickAdd(k,i,true))}catch(e){}
  const m=$('ms').value,pp=m==='pp',ex=m==='ex',done=m==='done',x=$('sh').value,y=$('sa').value;
  if(done&&(x===''||y===''||+x<0||+y<0))return toast('⚠️ أدخل نتيجة صحيحة للمباراة المنتهية');
+ const _rf=(m==='ex')?'':refGate($('srf').value);if(_rf===null)return;
  const adm=me.role==='admin',old=S[cur.k]||{},d=Object.assign({},old);delete d._hid;delete d.lineups;
- Object.assign(d,{sh:done?String(+x):'',sa:done?String(+y):'',pp,ex,date:ex?'':$('sd').value,time:ex?'':$('stm').value,stad:ex?'':$('sst').value.trim(),hc:ex?false:$('shc').checked,ref:ex?'':$('srf').value.trim(),
+ Object.assign(d,{sh:done?String(+x):'',sa:done?String(+y):'',pp,ex,date:ex?'':$('sd').value,time:ex?'':$('stm').value,stad:ex?'':$('sst').value.trim(),hc:ex?false:$('shc').checked,ref:_rf,
   gh:done?$('gh').value.trim():'',ga:done?$('ga').value.trim():'',
   late:!!(done&&adm&&$('slate')&&$('slate').checked)||(!adm&&!!old.late),status:done?(adm?'confirmed':'pending_confirm'):'scheduled',enteredBy:done?(adm?'admin':me.teamId):(old.enteredBy||'')});
  ['yh','ya','rh','ra'].forEach(k=>{d[k]=done?$('c'+k).value.trim():''});
@@ -7615,9 +7618,9 @@ document.addEventListener('click',async e=>{
  d.close();await runSheetImport(ok.map(p=>p.X))});
 
 /* ---------- الكتابة في التطبيق ---------- */
-async function shRefId(name,role){if(!name)return'';const ar=name,list=Object.values(REFEREES_DB||{});let hit=list.find(r=>refKey(r.name)===refKey(ar));if(!hit){const nm=shBest(list.map(r=>r.name),ar);if(nm)hit=list.find(r=>r.name===nm)}
+async function shRefId(name,role){if(!name)return'';const ar=name,list=Object.values(REFEREES_DB||{});let hit=list.find(r=>refKey(r.name)===refKey(ar));if(!hit){const mm=refMatch(ar).best;if(mm&&mm.level!=='partial')hit=mm.rec;else{const nm=shBest(list.map(r=>r.name),ar);if(nm)hit=list.find(r=>r.name===nm)}}
  if(hit)return hit.id;try{const data={name:ar,role,phone:'',photo:'',notes:'أُضيف من ورقة المباراة',updatedAt:Date.now()},r=await db.collection('referees').add(data);REFEREES_DB[r.id]=Object.assign({id:r.id},data);return r.id}catch(e){return''}}
-function shRefIdB(name,role,bs){if(!name)return'';const list=Object.values(REFEREES_DB||{});let hit=list.find(r=>refKey(r.name)===refKey(name));if(!hit){const nm=shBest(list.map(r=>r.name),name);if(nm)hit=list.find(r=>r.name===nm)}
+function shRefIdB(name,role,bs){if(!name)return'';const list=Object.values(REFEREES_DB||{});let hit=list.find(r=>refKey(r.name)===refKey(name));if(!hit){const mm=refMatch(name).best;if(mm&&mm.level!=='partial')hit=mm.rec;else{const nm=shBest(list.map(r=>r.name),name);if(nm)hit=list.find(r=>r.name===nm)}}
  if(hit)return hit.id;const data={name,role,phone:'',photo:'',notes:'أُضيف من ورقة المباراة',updatedAt:Date.now()},id=db.collection('referees').doc().id;bs.push(['referees',id,data]);REFEREES_DB[id]=Object.assign({id},data);return id}
 async function runSheetImport(L){
  let ok=0,matched=0,total=0,fail=[];const commits=[];window.__drawHold=(window.__drawHold||0)+1;
@@ -15352,6 +15355,99 @@ window.__applyTI=applyTI;
  const _mf=window.moForm||moForm;
  window.moForm=function(){const r=_mf.apply(this,arguments);try{if(MOS.t==='ann'){const ta=document.querySelector('textarea[data-mf="intro"]');if(ta&&!document.querySelector('[data-rtb]'))ta.insertAdjacentHTML('beforebegin',html)}}catch(e){}return r};
 })();
+</script>
+<script>/* ===== 🧑‍⚖️ توحيد الحكام: القائمة الرسمية = تبويب «الحكام» ===== */
+(function(){
+try{
+const COMMON=new Set('محمد احمد علي عمر يوسف ياسين كريم سمير رضا بلال اسلام مصطفي مهدي عبد نور امين رشيد فاروق حمزه ايمن اكرم عادل وليد'.split(' '));
+const lev=(a,b)=>typeof shLev==='function'?shLev(a,b):(a===b?0:9);
+const raw=n=>refClean(n).split(' ').filter(Boolean).map(w=>refKey(w)).filter(Boolean);
+/* متغيّرات الاسم بدمج كلمات متجاورة: «واد الفول» ≈ «وادفول» */
+function vars(n){const t=raw(n),o=[t.slice()];for(let i=0;i<t.length-1;i++){const m=t.slice(0,i).concat([t[i]+t[i+1]],t.slice(i+2));o.push(m);for(let j=0;j<m.length-1;j++)o.push(m.slice(0,j).concat([m[j]+m[j+1]],m.slice(j+2)))}return o.map(v=>v.slice().sort())}
+const tokOK=(x,y)=>x===y||(x.length>=5&&y.length>=5&&lev(x,y)<=1)||(x.length>=8&&y.length>=8&&lev(x,y)<=2);
+const tokP=(x,y)=>x===y||(x.length>=6&&y.length>=6&&lev(x,y)<=1);
+function pm(A,B){if(A.length!==B.length)return false;const u=[];for(const x of A){let j=B.findIndex((y,i)=>!u[i]&&x===y);if(j<0)j=B.findIndex((y,i)=>!u[i]&&tokOK(x,y));if(j<0)return false;u[j]=1}return true}
+function sub(S,L){if(S.length>=L.length)return false;const u=[];for(const x of S){let j=L.findIndex((y,i)=>!u[i]&&tokP(x,y));if(j<0)return false;u[j]=1}return true}
+/* مقارنة اسمين: exact / close / partial / null */
+function rel(a,b){const VA=vars(a),VB=vars(b);if(!VA[0].length||!VB[0].length)return null;
+ if(VA[0].join(' ')===VB[0].join(' '))return'exact';
+ for(const x of VA)for(const y of VB)if(pm(x,y))return'close';
+ for(const x of VA)for(const y of VB){const[S,L]=x.length<y.length?[x,y]:[y,x];if(sub(S,L)&&(S.length>=2||!COMMON.has(S[0])))return'partial'}return null}
+/* المطابقة مع القائمة الرسمية */
+window.refMatch=function(name,exceptId){const L=Object.values(REFEREES_DB||{}).filter(r=>r.id!==exceptId&&r.name);const hits=[];
+ L.forEach(r=>{const l=rel(name,r.name);if(l)hits.push({rec:r,level:l})});
+ const ord={exact:0,close:1,partial:2};hits.sort((x,y)=>ord[x.level]-ord[y.level]);
+ return{best:hits[0]||null,all:hits}};
+/* تشديد منع التكرار عند الإضافة اليدوية/الجماعية */
+window.refFindSame=function(name,exceptId){const m=refMatch(name,exceptId);return m.best?m.best.rec:null};
+/* القائمة الموحّدة = الرسمية فقط (مع احتياط إن لم تُحمَّل بعد) */
+const _all=window.refAll;
+window.refAll=function(){const L=Object.values(REFEREES_DB||{}).map(r=>refClean(r&&r.name)).filter(Boolean);
+ if(!L.length)return _all();return[...new Set(L)].sort((a,b)=>a.localeCompare(b,'ar'))};
+/* تحويل اسم قادم من نص/ورقة */
+const _res=window.refResolve;
+window.refResolve=function(raw){const n=refClean(raw);if(!n)return{name:'',known:false};
+ const m=refMatch(n);if(m.best&&(m.best.level==='exact'||m.best.level==='close'))return{name:m.best.rec.name,known:true};
+ if(m.best&&m.best.level==='partial'&&m.all.filter(x=>x.level==='partial').length===1)return{name:m.best.rec.name,known:true};
+ return _res(raw)};
+/* تسجيل حكم جديد في القائمة الرسمية */
+async function addRef(name,role,note){const data={name:refClean(name),role:role||'main',phone:'',photo:'',notes:note||'أُضيف من توحيد الأسماء',updatedAt:Date.now()};
+ const r=await db.collection('referees').add(data);REFEREES_DB[r.id]=Object.assign({id:r.id},data);return r.id}
+/* بوّابة التحقق قبل اعتماد أي اسم حكم يُكتب يدوياً */
+window.refGate=function(raw){const n=refClean(raw);if(!n)return'';const m=refMatch(n),b=m.best;
+ if(b&&(b.level==='exact'||b.level==='close')){if(b.rec.name!==n&&typeof toast==='function')toast('🧑‍⚖️ اعتُمد الاسم المسجّل: '+b.rec.name);return b.rec.name}
+ if(b&&b.level==='partial'){if(confirm('«'+n+'» يشبه الحكم المسجّل «'+b.rec.name+'».\nاستخدام الاسم المسجّل؟\n(إلغاء = تسجيله كحكم جديد)'))return b.rec.name}
+ if(!(me&&me.role==='admin')){alert('الحكم «'+n+'» غير موجود في قائمة الحكام الرسمية.\nاطلب من المشرف تسجيله أولاً في تبويب «الحكام».');return null}
+ if(!confirm('«'+n+'» غير موجود في قائمة الحكام.\nتسجيله أولاً كحكم جديد في تبويب «الحكام» ثم اعتماده؟'))return null;
+ addRef(n,'main','أُضيف من نافذة المباراة').then(()=>{try{draw()}catch(e){}}).catch(e=>toast('⛔ تعذّر تسجيل الحكم: '+(e&&e.message||'')));return n};
+/* ---- أدوات التوحيد ---- */
+const keysOf=f=>{const o=[];Object.keys(S||{}).forEach(k=>{const v=S[k];if(v&&f(v))o.push(['S',k])});
+ try{Object.keys(PUB.eastFx||{}).forEach(c=>Object.keys(PUB.eastFx[c]||{}).forEach(k=>{const v=PUB.eastFx[c][k];if(v&&f(v))o.push(['E',k,c])}))}catch(e){}return o};
+async function setNames(oldRaw,newName){let n=0;const jobs=[];
+ keysOf(v=>refClean(v.ref)===refClean(oldRaw)&&v.ref!==newName).forEach(([t,k,c])=>{
+  if(t==='S'){const d=Object.assign({},S[k],{ref:newName});S[k]=d;n++;const data=Object.assign({},d);delete data._hid;jobs.push(db.collection('scores').doc(k.replace('|','_')).update({data:JSON.parse(JSON.stringify(data)),updatedAt:Date.now()}).catch(e=>console.warn('refx',k,e.code)))}
+  else{PUB.eastFx[c][k]=Object.assign({},PUB.eastFx[c][k],{ref:newName});n++;jobs.push(db.collection('public').doc('eastFx').set({[c]:{[k]:{ref:newName}}},{merge:true}).catch(e=>console.warn('refx east',e.code)))}});
+ await Promise.all(jobs);return n}
+async function mergeRefs(keepId,dropId){const K=REFEREES_DB[keepId],D=REFEREES_DB[dropId];if(!K||!D)return;const jobs=[];
+ Object.entries(REFEREE_ASSIGN||{}).forEach(([id,a])=>{if(!a)return;let ch=false;['main','asst1','asst2','fourth'].forEach(r=>{if(a[r]===dropId){a[r]=keepId;ch=true}});if(ch)jobs.push(db.collection('refAssignments').doc(id).set({main:a.main||'',asst1:a.asst1||'',asst2:a.asst2||'',fourth:a.fourth||''},{merge:true}))});
+ ['phone','photo'].forEach(f=>{if(!K[f]&&D[f])K[f]=D[f]});jobs.push(db.collection('referees').doc(keepId).set({phone:K.phone||'',photo:K.photo||'',updatedAt:Date.now()},{merge:true}));
+ await setNames(D.name,K.name);jobs.push(db.collection('referees').doc(dropId).delete());delete REFEREES_DB[dropId];await Promise.all(jobs)}
+function scan(){
+ const L=Object.values(REFEREES_DB||{}),cnt={};Object.values(REFEREE_ASSIGN||{}).forEach(a=>a&&['main','asst1','asst2','fourth'].forEach(r=>{if(a[r])cnt[a[r]]=(cnt[a[r]]||0)+1}));
+ const dup=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const l=rel(L[i].name,L[j].name);if(l)dup.push({a:L[i],b:L[j],level:l,ca:cnt[L[i].id]||0,cb:cnt[L[j].id]||0})}
+ const names={};keysOf(v=>v.ref).forEach(([t,k,c])=>{const v=t==='S'?S[k]:PUB.eastFx[c][k],n=refClean(v.ref);const q=names[n]=names[n]||{n,c:0};q.c++});
+ const off=new Set(L.map(r=>refClean(r.name))),out=[];
+ Object.values(names).forEach(q=>{if(off.has(q.n))return;const m=refMatch(q.n);out.push({n:q.n,c:q.c,cands:m.all.slice(0,4),auto:m.best&&(m.best.level==='exact'||m.best.level==='close')?m.best.rec:null})});
+ return{dup,out:out.sort((x,y)=>y.c-x.c),total:L.length}}
+const dlg=()=>{let d=document.getElementById('rfuDlg');if(d)return d;d=document.createElement('dialog');d.id='rfuDlg';d.style.cssText='width:min(96vw,520px);max-height:90vh;overflow:auto;border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:14px';document.body.appendChild(d);return d};
+const bt='padding:6px 10px;border-radius:10px;border:1.5px solid #1d4ed8;background:#fff;color:#1d4ed8;font:inherit;font-weight:800;font-size:12.5px;margin:3px 3px 0 0;cursor:pointer';
+function show(){const R=scan(),d=dlg();
+ const auto=R.out.filter(x=>x.auto);
+ d.innerHTML=`<h3 style="margin:0 0 4px;color:#0a2a4e">🧹 توحيد أسماء الحكام</h3><p style="font-size:12.5px;color:#6a5a3a;margin:0 0 8px">المرجع الوحيد: قائمة تبويب «الحكام» (${R.total} حكماً).</p>
+ <h4 style="margin:10px 0 4px">① متشابهون داخل القائمة الرسمية (${R.dup.length})</h4>
+ ${R.dup.length?R.dup.map((x,i)=>`<div style="background:#fff;border:1px solid #e8d9b0;border-radius:12px;padding:8px;margin-bottom:6px"><b>${esc(x.a.name)}</b> <small>(${x.ca} تعيين)</small> ↔ <b>${esc(x.b.name)}</b> <small>(${x.cb} تعيين)</small> <small style="color:#8a6d1f">${x.level==='partial'?'· اسم جزئي':x.level==='close'?'· فرق إملائي':'· متطابق'}</small><div><button data-rfu="m|${i}|a" style="${bt}">✔ الصحيح: ${esc(x.a.name)}</button><button data-rfu="m|${i}|b" style="${bt}">✔ الصحيح: ${esc(x.b.name)}</button></div></div>`).join(''):'<div style="color:#15803d;font-weight:800">✅ لا تكرار</div>'}
+ <h4 style="margin:12px 0 4px">② أسماء في المباريات خارج القائمة الرسمية (${R.out.length})</h4>
+ ${auto.length?`<button data-rfu="auto" style="${bt};background:#1d4ed8;color:#fff">⚡ توحيد المطابقات الواضحة (${auto.length})</button>`:''}
+ ${R.out.length?R.out.map((x,i)=>`<div style="background:#fff;border:1px solid #e8d9b0;border-radius:12px;padding:8px;margin:6px 0"><b>${esc(x.n)}</b> <small>(${x.c} مباراة)</small><div>${x.cands.map(c=>`<button data-rfu="u|${i}|${c.rec.id}" style="${bt}">⇒ ${esc(c.rec.name)}</button>`).join('')}<button data-rfu="n|${i}" style="${bt};border-color:#15803d;color:#15803d">➕ تسجيل كحكم جديد</button></div></div>`).join(''):'<div style="color:#15803d;font-weight:800">✅ كل الأسماء في المباريات مطابقة للقائمة الرسمية</div>'}
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn alt" id="rfuX" style="flex:1">إغلاق</button></div>`;
+ d.__R=R;if(!d.open)d.showModal();d.querySelector('#rfuX').onclick=()=>d.close()}
+document.addEventListener('click',async e=>{
+ const o=e.target.closest&&e.target.closest('#rfuOpen');if(o){if(!(me&&me.role==='admin'))return;show();return}
+ const b=e.target.closest&&e.target.closest('[data-rfu]');if(!b)return;const d=document.getElementById('rfuDlg'),R=d&&d.__R;if(!R)return;
+ const p=b.dataset.rfu.split('|');b.disabled=true;
+ try{
+  if(p[0]==='m'){const x=R.dup[+p[1]],keep=p[2]==='a'?x.a:x.b,drop=p[2]==='a'?x.b:x.a;if(!confirm('اعتماد «'+keep.name+'» ودمج «'+drop.name+'» فيه (التعيينات والمباريات)؟'))return b.disabled=false;await mergeRefs(keep.id,drop.id);toast('✅ تم الدمج')}
+  else if(p[0]==='u'){const x=R.out[+p[1]],rec=REFEREES_DB[p[2]];if(!rec)return;const n=await setNames(x.n,rec.name);toast('✅ وُحّد في '+n+' مباراة')}
+  else if(p[0]==='n'){const x=R.out[+p[1]];await addRef(x.n,'main','أُضيف من توحيد الأسماء');toast('✅ سُجّل «'+x.n+'» في تبويب الحكام')}
+  else if(p[0]==='auto'){let t=0;for(const x of R.out.filter(y=>y.auto))t+=await setNames(x.n,x.auto.name);toast('✅ وُحّد '+t+' مباراة')}
+ }catch(err){toast('⛔ تعذّر: '+(err&&err.message||''))}
+ try{draw()}catch(e2){}show()});
+/* زر في تبويب الحكام */
+new MutationObserver(()=>{try{if(!(me&&me.role==='admin'))return;const t=document.querySelector('.rf2-tools');if(t&&!document.getElementById('rfuOpen')){const bb=document.createElement('button');bb.className='rf2-b';bb.id='rfuOpen';bb.textContent='🧹 توحيد الأسماء';t.appendChild(bb)}}catch(e){}}).observe(document.body,{childList:true,subtree:true});
+window.refUnify=show;
+}catch(e){console.log('refx',e)}
+})();
+
 </script>
 </body>
 </html>
