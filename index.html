@@ -1256,7 +1256,7 @@ document.addEventListener('DOMContentLoaded',chips);chips();
   <div class="rrow r1"><button class="rbtn live" id="rcLive">📡 بث</button><button class="rbtn rec" id="rcRec">⏺ تسجيل</button><button class="rbtn" id="rcClk">▶ الوقت</button><button class="rbtn gl" id="rcGH"></button><button class="rbtn gl" id="rcGA"></button><button class="rbtn" id="rcClips" hidden>🎬</button><button class="rbtn" id="rcMin" aria-label="إخفاء أو إظهار الأزرار">🎛</button></div>
   <div class="rrow extra"><button class="rbtn" id="rcH2">🔁 الشوط الثاني</button><button class="rbtn" id="rcSet">⌛ ضبط الوقت</button><button class="rbtn" id="rcUndo">↩ تراجع هدف</button><button class="rbtn" id="rcEnd">🏁 نهاية</button><button class="rbtn" id="rcMic">🎙 الصوت</button></div>
   <div class="rrow extra"><button class="rbtn" id="rcCam">🔄 الكاميرا</button><button class="rbtn" id="rcSwap">⇄ الجهة</button><select class="rbtn" id="rcQ" aria-label="الجودة"><option value="1080">Full HD 1080</option><option value="720" selected>HD 720</option><option value="480">خفيفة 480</option></select><button class="rbtn" id="rcSave">💾 حفظ النتيجة</button><button class="rbtn" id="rcX">✕ خروج</button></div>
-  <div class="rrow extra"><button class="rbtn tr-only" id="rcTtl">✏️ عنوان الحصة</button><button class="rbtn tr-only" id="rcNews">📰 الشريط المتحرك</button><button class="rbtn" id="rcVp" hidden>⏯ الفيديو</button><button class="rbtn" id="rcLink">🔗 رابط المشاهدة للجمهور (فيسبوك)</button></div>
+  <div class="rrow extra"><button class="rbtn tr-only" id="rcTtl">✏️ عنوان الحصة</button><button class="rbtn tr-only" id="rcLt">🏷️ بطاقة اسم</button><button class="rbtn tr-only" id="rcNews">📰 الشريط المتحرك</button><button class="rbtn" id="rcVp" hidden>⏯ الفيديو</button><button class="rbtn" id="rcLink">🔗 رابط المشاهدة للجمهور (فيسبوك)</button></div>
  </div>
 </div>
 <dialog id="bkDlg"><h2 style="margin-top:0">⬆ استرجاع نسخة احتياطية</h2>
@@ -7877,6 +7877,7 @@ async function posterMatch(r,h,a){
  const [c1,c2,lh,la,SL]=await Promise.all([tcol(h),tcol(a),imgOf(OLD.DEF[h]),imgOf(OLD.DEF[a]),imgOf(window.SENIOR_LOGO)]);
  const NAVY='#0a2456',CREAM='#f4ead2',BR=x.createLinearGradient(0,0,W,0);
  ['#7a4a24','#e9c58a','#fff1c9','#c98f4f','#7a4a24'].forEach((c,i,A)=>BR.addColorStop(i/(A.length-1),c));
+const YC=!isSenior()?({U15:['#15803d','#4ade80'],U17:['#1d4ed8','#60a5fa'],U20:['#6d28d9','#a78bfa']})[cat]:null,GN=!isSenior()?(window.GRPN?window.GRPN():'مجموعة وسط غرب'):'';
  // ===== خلفية: كحلي عميق بهوية شعار الأكابر =====
  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#071a3d');g.addColorStop(.55,'#0b2a5b');g.addColorStop(1,'#06142f');x.fillStyle=g;x.fillRect(0,0,W,H);
  g=x.createRadialGradient(W/2,640,40,W/2,640,760);g.addColorStop(0,'rgba(43,143,199,.38)');g.addColorStop(1,'rgba(43,143,199,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -7885,6 +7886,7 @@ async function posterMatch(r,h,a){
  // أمواج خفيفة أسفل الملصق (من شعار الأكابر)
  for(let k=0;k<4;k++){x.beginPath();for(let X=0;X<=W;X+=10){const Y=1195+k*9+Math.sin(X/70+k*1.3)*9;X?x.lineTo(X,Y):x.moveTo(X,Y)}x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fillStyle=`rgba(43,143,199,${.1+k*.04})`;x.fill()}
  // إطار برونزي مزدوج + زوايا
+ if(YC){x.save();const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,YC[0]);bg.addColorStop(.5,YC[1]);bg.addColorStop(1,YC[0]);x.strokeStyle=bg;x.lineWidth=18;rr(x,10,10,W-20,H-20,34);x.stroke();x.restore()}
  x.lineWidth=5;x.strokeStyle=BR;rr(x,22,22,W-44,H-44,26);x.stroke();x.lineWidth=1.5;x.strokeStyle='rgba(233,197,138,.55)';rr(x,36,36,W-72,H-72,18);x.stroke();
  [[48,48],[W-48,48],[48,H-48],[W-48,H-48]].forEach(([X,Y])=>{x.beginPath();x.arc(X,Y,9,0,7);x.fillStyle=BR;x.fill()});
  // شريط المتعرّج الإغريقي (من موجة الشعار)
@@ -7898,8 +7900,14 @@ async function posterMatch(r,h,a){
  x.save();x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=18;x.shadowOffsetY=5;x.font=F(900,104);const tg=x.createLinearGradient(0,295,0,375);tg.addColorStop(0,'#fff1c9');tg.addColorStop(.55,'#e9c58a');tg.addColorStop(1,'#b97d3f');x.fillStyle=tg;x.fillText('يوم المباراة',W/2,342);x.restore();
  tx(x,'M A T C H D A Y',W/2,405,F(800,30),'rgba(244,234,210,.7)');
  x.fillStyle=BR;x.fillRect(W/2-330,404,130,3);x.fillRect(W/2+200,404,130,3);
- const rt=`الجولة ${r} · ${r<=(isSenior()?15:11)?'ذهاب':'إياب'} · ${catName()}`;x.font=F(800,34);const pw=Math.max(440,x.measureText(rt).width+90);
- rr(x,W/2-pw/2,432,pw,58,29);x.fillStyle=CREAM;x.fill();x.lineWidth=3;x.strokeStyle=BR;x.stroke();tx(x,rt,W/2,462,F(800,32),NAVY,'center',pw-50);
+ const rd=`الجولة ${r} · ${r<=(isSenior()?15:11)?'ذهاب':'إياب'}`;
+ if(!YC){const rt=rd+' · '+catName();x.font=F(800,34);const pw=Math.max(440,x.measureText(rt).width+90);
+ rr(x,W/2-pw/2,432,pw,58,29);x.fillStyle=CREAM;x.fill();x.lineWidth=3;x.strokeStyle=BR;x.stroke();tx(x,rt,W/2,462,F(800,32),NAVY,'center',pw-50);}
+ else{const rt=rd+' · '+GN;x.font=F(800,32);const BWd=250,pw=Math.min(W-120-(BWd-40),Math.max(520,x.measureText(rt).width+80+BWd-40)),tw=pw+BWd-40,p0=W/2-tw/2;
+  rr(x,p0,436,pw,58,29);x.fillStyle=CREAM;x.fill();x.lineWidth=3;x.strokeStyle=BR;x.stroke();tx(x,rt,p0+(pw-BWd+40)/2,466,F(800,32),NAVY,'center',pw-BWd-10);
+  const bx0=p0+pw-40,gg2=x.createLinearGradient(bx0,0,bx0+BWd,0);gg2.addColorStop(0,YC[0]);gg2.addColorStop(1,YC[1]);
+  x.save();x.shadowColor=rgba(YC[1],.9);x.shadowBlur=32;rr(x,bx0,418,BWd,94,26);x.fillStyle=gg2;x.fill();x.restore();x.lineWidth=4;x.strokeStyle=BR;rr(x,bx0,418,BWd,94,26);x.stroke();
+  x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=10;x.shadowOffsetY=3;tx(x,catName(),bx0+BWd/2,468,F(900,66),'#ffffff','center',BWd-30);x.restore()}
  // الفريقان
  const LY=672,LS=280;
  [[lh,W-235,c1,h],[la,235,c2,a]].forEach(([im,X,c,id])=>{
@@ -8419,6 +8427,20 @@ function rcOverlayTrain(x,cw,ch){
   x.fillStyle='#fff';x.fillRect(tx0,by,TW,BH-4);
   const dx=cl?tx0+20:tx0+TW-20;x.beginPath();x.arc(dx,by+(BH-4)/2,6*(.75+.25*Math.sin(tt*5)),0,7);x.fillStyle='#dc2626';x.fill();
   const tcx=tx0+TW/2+(cl?8:-8);x.direction='ltr';tx(x,rcMS(rcEl()),tcx,by+(BH-4)/2+1,F(900,land?33:29),'#0d1530');x.direction='rtl'}
+ /* ===== بطاقة اسم/عنوان فوق الشريط: تتمدّد حسب النص ثم تختفي ===== */
+ {const Lt=RC.lt;if(Lt&&(Lt.hold||now<Lt.until)){const e=Math.min(1,(now-Lt.t0)/520),ex=1-Math.pow(1-e,3),out=Lt.hold?1:Math.min(1,Math.max(0,(Lt.until-now)/450)),al=Math.min(1,e*1.4)*out,
+   f1=F(900,land?36:30),f2=F(700,land?21:18),AW=land?58:50,pad=24;
+  x.font=f1;const w1=x.measureText(Lt.a).width;x.font=f2;const w2=Lt.b?x.measureText(Lt.b).width:0;
+  const ch=Lt.b?(land?92:80):(land?66:58),cwF=Math.min(W-2*m,Math.max(w1,w2)+pad*2+AW+6),cw=Math.max(AW+40,cwF*ex),x1=cl?W-m:m+cwF,x0=x1-cw,
+   ov=(RC.recording||lv)&&(cl?(x1-cwF<m+110):(x1>W-m-110-0)),cy=by-ch-14-(ov?44:0);
+  x.save();x.globalAlpha=al;x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=18;x.shadowOffsetY=4;rr(x,x0,cy,cw,ch,10);x.fillStyle='rgba(8,14,30,.92)';x.fill();x.shadowBlur=0;
+  x.save();rr(x,x0,cy,cw,ch,10);x.clip();
+  const ag=x.createLinearGradient(0,cy,0,cy+ch);ag.addColorStop(0,'#ffd35c');ag.addColorStop(1,'#d9961a');x.fillStyle=ag;x.fillRect(x1-AW,cy,AW,ch);
+  x.fillStyle='rgba(255,255,255,.14)';x.fillRect(x0,cy+ch-4,cw,4);x.fillStyle=GOLD;x.fillRect(x0,cy+ch-4,cw*Math.min(1,Lt.hold?1:(Lt.until-now)/Lt.dur),4);
+  x.fillStyle='#1a1200';x.beginPath();const ax=x1-AW/2,ay=cy+(ch-4)/2;x.moveTo(ax,ay-13);x.lineTo(ax+13,ay);x.lineTo(ax,ay+13);x.lineTo(ax-13,ay);x.fill();
+  if(e>.35){const ta=Math.min(1,(e-.35)/.4);x.globalAlpha=al*ta;const tr=x1-AW-pad;
+   tx(x,Lt.a,tr,cy+(Lt.b?ch*.34:(ch-4)/2+1),f1,'#ffffff','right',cwF-AW-pad*2);if(Lt.b)tx(x,Lt.b,tr,cy+ch*.74-3,f2,GOLD,'right',cwF-AW-pad*2)}
+  x.restore();x.restore()}}
  /* شارة مباشر/تسجيل فوق الشريط بجانب المؤقّت */
  if(RC.recording||lv){const bw=100,bh=32,bx=cl?m:W-m-bw,bY=by-bh-10;rr(x,bx,bY,bw,bh,16);x.fillStyle='#dc2626';x.fill();if(now%1000<650){x.beginPath();x.arc(bx+22,bY+bh/2,6,0,7);x.fillStyle='#fff';x.fill()}tx(x,lv?'مباشر':'تسجيل',bx+64,bY+bh/2+1,F(900,19),'#fff')}
  x.restore()
@@ -8436,6 +8458,25 @@ $('trGo').onclick=()=>{const sv=$('trT').value,lgk=sv==='LS'?'S':sv==='LY'?'Y':'
  lsSet('esmTrT',sv);lsSet('esmTrC',c);lsSet('esmTrN',ttl);const news=$('trNews').value.trim(),sp=+$('trSp').value||70;lsSet('esmTrNews',news);lsSet('esmTrSp',String(sp));const nt=$('trP').checked,file=TRF;$('trDlg').close();
  openStudio('train:'+(lgk?'L'+lgk:tid),{tid,lg:lgk,cat:c,ttl:ttl||'حصة تدريبية',notify:nt,news,sp,file})};
 $('rcTtl').onclick=()=>{rcAsk('عنوان الحصة (يظهر في الشريط السفلي):',RC.ttl||'حصة تدريبية',v=>{RC.ttl=v.trim().slice(0,60)||'حصة تدريبية';if(RC.live&&RC.live.on)rcPub(true);rcUi()});try{$('rcAskIn').inputMode='text'}catch(e){}};
+/* بطاقة اسم/عنوان للحصة */
+function ltDlg(){let d=$('ltDlg');if(d)return d;d=document.createElement('dialog');d.id='ltDlg';d.style.cssText='width:min(94vw,440px);border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:16px';document.body.appendChild(d);
+ d.innerHTML='<h3 style="margin:0 0 6px;color:#0a2a4e">🏷️ بطاقة اسم / عنوان</h3><p style="font-size:12.5px;color:#6a5a3a;margin:0 0 8px">تظهر فوق الشريط السفلي وتتمدّد حسب طول النص، ثم تختفي بعد المدة المحدّدة.</p>'
+ +'<label style="font-size:12.5px;font-weight:800">الاسم أو العنوان</label><input id="ltA" maxlength="80" autocomplete="off" placeholder="مثال: المدرب كريم بن علي" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1.5px solid #e8b765;font:inherit;margin:3px 0 8px;background:#fff;color:#10294a">'
+ +'<label style="font-size:12.5px;font-weight:800">سطر ثانٍ (اختياري)</label><input id="ltB" maxlength="90" autocomplete="off" placeholder="مثال: مدرب الفريق الأول" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1.5px solid #e8b765;font:inherit;margin:3px 0 8px;background:#fff;color:#10294a">'
+ +'<label style="font-size:12.5px;font-weight:800">مدة الظهور</label><select id="ltD" style="width:100%;padding:9px;border-radius:12px;border:1.5px solid #e8b765;font:inherit;margin:3px 0 8px;background:#fff;color:#10294a"><option value="5">5 ثوانٍ</option><option value="8" selected>8 ثوانٍ</option><option value="12">12 ثانية</option><option value="20">20 ثانية</option><option value="0">ثابتة حتى أخفيها</option></select>'
+ +'<div id="ltH" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>'
+ +'<div style="display:flex;gap:8px"><button class="btn" id="ltGo" style="flex:1">▶ إظهار الآن</button><button class="btn alt" id="ltHide">إخفاء</button><button class="btn alt" id="ltX">إغلاق</button></div>';
+ const hist=()=>{try{return JSON.parse(lsGet('esmLtH')||'[]')}catch(e){return[]}};
+ const draw=()=>{$('ltH').innerHTML=hist().map((h,i)=>'<button type="button" data-lh="'+i+'" style="padding:5px 10px;border-radius:14px;border:1.5px solid #c9a24a;background:#fffaf0;color:#10294a;font:inherit;font-size:12.5px">'+esc(h[0])+'</button>').join('')};
+ d.__draw=draw;
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-lh]');if(b){const h=hist()[+b.dataset.lh];if(h){$('ltA').value=h[0];$('ltB').value=h[1]||''}}});
+ $('ltX').onclick=()=>d.close();
+ $('ltHide').onclick=()=>{RC.lt=null;d.close()};
+ $('ltGo').onclick=()=>{const a=$('ltA').value.trim(),b=$('ltB').value.trim(),du=+$('ltD').value;if(!a){toast('✍️ اكتب الاسم أو العنوان');return}
+  RC.lt={a,b,t0:Date.now(),dur:(du||8)*1000,until:Date.now()+(du||8)*1000,hold:!du};
+  let H=hist().filter(h=>h[0]!==a||h[1]!==b);H.unshift([a,b]);try{lsSet('esmLtH',JSON.stringify(H.slice(0,6)))}catch(e){}d.close()};
+ return d}
+$('rcLt').onclick=()=>{const d=ltDlg();d.__draw();d.showModal();setTimeout(()=>{try{$('ltA').focus()}catch(e){}},50)};
 function nwDlg(){let d=$('nwDlg');if(d)return d;d=document.createElement('dialog');d.id='nwDlg';d.style.cssText='width:min(96vw,480px);border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:16px';document.body.appendChild(d);
  d.innerHTML='<h3 style="margin:0 0 6px;color:#0a2a4e">📰 الشريط المتحرك</h3><p style="font-size:12.5px;color:#6a5a3a;margin:0 0 6px">اكتب العناوين والأخبار، كل سطر خبر مستقل يفصل بينها رمز ◆. يتحدّث الشريط فوراً على الشاشة والبث.</p><textarea id="nwT" rows="6" maxlength="4000" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1.5px solid #e8d9b0;font:inherit;background:#fff;color:#10294a"></textarea><label style="font-size:12.5px;font-weight:800;display:block;margin-top:8px">السرعة <select id="nwS" style="padding:6px;border-radius:8px;font:inherit"><option value="40">بطيء</option><option value="70">عادي</option><option value="110">سريع</option></select></label><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="nwOk" style="flex:2">✔ تطبيق</button><button class="btn alt" id="nwNo" style="flex:1;color:#10294a">إغلاق</button></div>';
  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nwNo')d.close();else if(b.id==='nwOk'){RC.news=$('nwT').value.trim();RC.sp=+$('nwS').value||70;lsSet('esmTrNews',RC.news);lsSet('esmTrSp',String(RC.sp));d.close();toast('✅ تم تحديث الشريط')}});return d}
