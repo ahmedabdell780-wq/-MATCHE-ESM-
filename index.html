@@ -12269,7 +12269,7 @@ function moAnn(c,I,f,page){
   [lx+34,lx+lw-34].forEach(dx=>{c.save();c.translate(dx,y+37);c.rotate(Math.PI/4);c.fillStyle='#2a1305';c.fillRect(-7,-7,14,14);c.restore()});
   y+=74+22;
   /* الجدول */
-  const botY0=page.all?1222:1176;let NC=2;if(page.all){for(NC=2;NC<3;NC++){if((botY0-y-36-46-10)/Math.ceil(n/NC)>=44)break}}const per0=Math.ceil(n/NC)||1,rh0=Math.min(58,(botY0-y-36-46-10)/per0),botY=Math.min(botY0,y+18+46+8+per0*rh0+18),cardH=botY-y;c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=30;c.shadowOffsetY=12;c.fillStyle='#fffdf7';_rcvRR(c,xl,y,W,cardH,26);c.fill();c.restore();c.strokeStyle='#e8b765';c.lineWidth=3.5;_rcvRR(c,xl,y,W,cardH,26);c.stroke();
+  const botY0=page.all?1222:1176;let NC=2;if(page.all){for(NC=2;NC<3;NC++){if((botY0-y-36-46-10)/Math.ceil(n/NC)>=34)break}}const per0=Math.ceil(n/NC)||1,rh0=Math.min(58,(botY0-y-36-46-10)/per0),botY=Math.min(botY0,y+18+46+8+per0*rh0+18),cardH=botY-y;c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=30;c.shadowOffsetY=12;c.fillStyle='#fffdf7';_rcvRR(c,xl,y,W,cardH,26);c.fill();c.restore();c.strokeStyle='#e8b765';c.lineWidth=3.5;_rcvRR(c,xl,y,W,cardH,26);c.stroke();
   const per=Math.ceil(n/NC)||1,pw=(W-24-24-18*(NC-1))/NC,hdrH=46,top=y+18,rh=Math.min(58,(cardH-36-hdrH-10)/Math.max(per,1));
   for(let col=0;col<NC;col++){
     const px=xr-12-pw-col*(pw+18),part=rows.slice(col*per,col*per+per);if(!part.length)continue;
@@ -12279,7 +12279,7 @@ function moAnn(c,I,f,page){
       c.fillStyle=i%2?'#f4ecd6':'#ffffff';_rcvRR(c,px,ry,pw,rh-5,12);c.fill();
       const bs=Math.min(42,rh-(page.all?8:12));c.fillStyle='#0a2a4e';_rcvRR(c,px+pw-12-bs,ry+(rh-5-bs)/2,bs,bs,11);c.fill();
       c.fillStyle='#e8b765';c.textAlign='center';c.direction='ltr';c.font=`900 ${Math.round(bs*(num>99?.42:.56))}px ${MO.FF}`;c.fillText(String(num).padStart(2,'0'),px+pw-12-bs/2,ry+(rh-5)/2+1);c.direction='rtl';
-      moTxt(c,nm,px+pw-12-bs-16,ry+(rh-5)/2+1,pw-bs-48,page.all?Math.min(30,Math.round(rh*.64)):Math.min(30,rh-18),'#0a2a4e','right',800)})}
+      if(page.all){let fs=Math.min(30,Math.round(rh*.64));const mw=pw-bs-40;c.fillStyle='#0a2a4e';c.textAlign='right';c.direction='rtl';c.font=`800 ${fs}px ${MO.FF}`;while(fs>10&&c.measureText(nm).width>mw){fs--;c.font=`800 ${fs}px ${MO.FF}`}c.fillText(nm,px+pw-12-bs-16,ry+(rh-5)/2+1)}else moTxt(c,nm,px+pw-12-bs-16,ry+(rh-5)/2+1,pw-bs-48,Math.min(30,rh-18),'#0a2a4e','right',800)})}
   /* شريط المعلومات */
   if(f.foot&&f.foot.trim()){const fy=botY+16;c.fillStyle='rgba(232,183,101,.14)';_rcvRR(c,xl,fy,W,40,20);c.fill();moTxt(c,f.foot,(xl+xr)/2,fy+21,W-40,22,'#f1c58f','center',700)}
 }
