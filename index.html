@@ -11236,11 +11236,12 @@ async function sfData(skipSc){
     if(!tot.win||Math.abs(x-y)>Math.abs(tot.win.x-tot.win.y)||(Math.abs(x-y)===Math.abs(tot.win.x-tot.win.y)&&x+y>tot.win.x+tot.win.y))tot.win={r,h,a,x,y};
     if(!tot.hi||x+y>tot.hi.x+tot.hi.y)tot.hi={r,h,a,x,y}});
   if(!R)return null;
-  const ser={};tm.forEach(id=>ser[id]=[0]);
-  for(let r=1;r<=R;r++){const tb=tbl(c,r);tb.forEach(x=>{ser[x.id].push(x.pts)})}
-  const rk=[];for(let r=0;r<=R;r++){const o=tm.slice().sort((a,b)=>ser[b][r]-ser[a][r]||a-b);const m={};o.forEach((id,i)=>m[id]=i);rk.push(m)}
+  const ser={},ord=[tm.slice().sort((a,b)=>a-b)];tm.forEach(id=>ser[id]=[0]);
+  /* الترتيب الرسمي لكل جولة (النقاط ثم فارق الأهداف ثم الأهداف المسجّلة) كما في الجدول */
+  for(let r=1;r<=R;r++){const tb=tbl(c,r);tb.forEach(x=>{ser[x.id].push(x.pts)});ord.push(tb.map(x=>x.id))}
+  const rk=[];for(let r=0;r<=R;r++){const m={};ord[r].forEach((id,i)=>m[id]=i);rk.push(m)}
   const st=tm.map(id=>getTeamSeasonStats(id,c)),played=st.filter(s=>s.p>0);
-  const fin=tm.slice().sort((a,b)=>ser[b][R]-ser[a][R]||a-b);
+  const fin=ord[R].slice();
   const ach=getAchievements(c),cd=computeCards(c);
   const imgs={};await Promise.all(tm.map(async id=>{try{imgs[id]=await imgOf((OLD.DEF&&OLD.DEF[id])||LG[id])}catch(e){imgs[id]=null}}));
   const lg=await imgOf(window.SENIOR_LOGO_M||window.SENIOR_LOGO);
