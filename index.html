@@ -12227,7 +12227,8 @@ function annPages(f){const per=26,L=[];let cur={title:(f.lt||'').trim()||'الق
   if(cur.rows.length||!L.length)L.push(cur);
   /* سعة الصفحة الأولى عند وجود مقدّمة: صفوف بحجم ثابت (54px) والباقي ينتقل للصفحة التالية */
   let cap1=per;if(f.intro&&f.intro.trim()){try{const cx=document.createElement('canvas').getContext('2d'),hh=annDrawIntro(cx,f.intro,0,0,952-96,306,0).hh,ytab=282+hh+26+96;cap1=2*Math.max(6,Math.floor((1176-ytab-36-46-10)/54))}catch(e){}}
-  const out=[];L.forEach(l=>{let i=0,k=0;do{const sz=(!out.length&&cap1!==per)?cap1:per;out.push({title:l.title+(k?' (تابع)':''),rows:l.rows.slice(i,i+sz),off:i});i+=sz;k++}while(i<l.rows.length)});
+  const out=[];if(f.one==='1'){L.forEach(l=>out.push({title:l.title,rows:l.rows,off:0,all:true}));out.forEach((p,i)=>p.first=i===0);return out}
+  L.forEach(l=>{let i=0,k=0;do{const sz=(!out.length&&cap1!==per)?cap1:per;out.push({title:l.title+(k?' (تابع)':''),rows:l.rows.slice(i,i+sz),off:i});i+=sz;k++}while(i<l.rows.length)});
   out.forEach((p,i)=>p.first=i===0);return out}
 /* ===== نص منسّق للمقدّمة: {b #c8102e ++|نص} ===== */
 function annProps(p){const o={b:0,col:null,n:0};String(p||'').split(/\s+/).filter(Boolean).forEach(t=>{if(t==='b')o.b=1;else if(/^#[0-9a-fA-F]{3,6}$/.test(t))o.col=t;else if(/^\++$/.test(t))o.n=Math.min(4,t.length);else if(/^-+$/.test(t))o.n=-Math.min(3,t.length)});return o}
@@ -12257,7 +12258,7 @@ function moAnn(c,I,f,page){
   const xr=1016,xl=64,W=952;let y=282;
   /* بطاقة المقدّمة */
   const intro=page.first&&f.intro&&f.intro.trim();
-  if(intro){const IR=annDrawIntro(c,f.intro,xr-52,y,W-96,306,xr),hh=IR.hh;
+  if(intro){const IR=annDrawIntro(c,f.intro,xr-52,y,W-96,page.all?150:306,xr),hh=IR.hh;
     c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=30;c.shadowOffsetY=12;c.fillStyle='#fffdf7';_rcvRR(c,xl,y,W,hh,26);c.fill();c.restore();c.strokeStyle='#e8b765';c.lineWidth=3.5;_rcvRR(c,xl,y,W,hh,26);c.stroke();
     c.fillStyle='#8a1c2f';_rcvRR(c,xr-30,y+Math.min(26,hh*.2),9,hh-2*Math.min(26,hh*.2),4.5);c.fill();
     IR.draw(y);y+=hh+26}
@@ -12268,17 +12269,17 @@ function moAnn(c,I,f,page){
   [lx+34,lx+lw-34].forEach(dx=>{c.save();c.translate(dx,y+37);c.rotate(Math.PI/4);c.fillStyle='#2a1305';c.fillRect(-7,-7,14,14);c.restore()});
   y+=74+22;
   /* الجدول */
-  const botY0=1176,per0=Math.ceil(n/2)||1,rh0=Math.min(58,(botY0-y-36-46-10)/per0),botY=Math.min(botY0,y+18+46+8+per0*rh0+18),cardH=botY-y;c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=30;c.shadowOffsetY=12;c.fillStyle='#fffdf7';_rcvRR(c,xl,y,W,cardH,26);c.fill();c.restore();c.strokeStyle='#e8b765';c.lineWidth=3.5;_rcvRR(c,xl,y,W,cardH,26);c.stroke();
-  const per=Math.ceil(n/2)||1,pw=(W-24-24-18)/2,hdrH=46,top=y+18,rh=Math.min(58,(cardH-36-hdrH-10)/Math.max(per,1));
-  for(let col=0;col<2;col++){
+  const botY0=page.all?1222:1176;let NC=2;if(page.all){for(NC=2;NC<3;NC++){if((botY0-y-36-46-10)/Math.ceil(n/NC)>=44)break}}const per0=Math.ceil(n/NC)||1,rh0=Math.min(58,(botY0-y-36-46-10)/per0),botY=Math.min(botY0,y+18+46+8+per0*rh0+18),cardH=botY-y;c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=30;c.shadowOffsetY=12;c.fillStyle='#fffdf7';_rcvRR(c,xl,y,W,cardH,26);c.fill();c.restore();c.strokeStyle='#e8b765';c.lineWidth=3.5;_rcvRR(c,xl,y,W,cardH,26);c.stroke();
+  const per=Math.ceil(n/NC)||1,pw=(W-24-24-18*(NC-1))/NC,hdrH=46,top=y+18,rh=Math.min(58,(cardH-36-hdrH-10)/Math.max(per,1));
+  for(let col=0;col<NC;col++){
     const px=xr-12-pw-col*(pw+18),part=rows.slice(col*per,col*per+per);if(!part.length)continue;
     const hg=c.createLinearGradient(px,top,px+pw,top);hg.addColorStop(0,'#0f4378');hg.addColorStop(1,'#0a2a4e');c.fillStyle=hg;_rcvRR(c,px,top,pw,hdrH,14);c.fill();
     moTxt(c,'الرقم',px+pw-16,top+hdrH/2+1,90,23,'#e8b765','right',900);moTxt(c,'الاسم واللقب',px+pw-112,top+hdrH/2+1,pw-140,23,'#fbf1d8','right',800);
     part.forEach((nm,i)=>{const ry=top+hdrH+8+i*rh,num=(page.off||0)+col*per+i+1;
       c.fillStyle=i%2?'#f4ecd6':'#ffffff';_rcvRR(c,px,ry,pw,rh-5,12);c.fill();
-      const bs=Math.min(42,rh-12);c.fillStyle='#0a2a4e';_rcvRR(c,px+pw-12-bs,ry+(rh-5-bs)/2,bs,bs,11);c.fill();
+      const bs=Math.min(42,rh-(page.all?8:12));c.fillStyle='#0a2a4e';_rcvRR(c,px+pw-12-bs,ry+(rh-5-bs)/2,bs,bs,11);c.fill();
       c.fillStyle='#e8b765';c.textAlign='center';c.direction='ltr';c.font=`900 ${Math.round(bs*(num>99?.42:.56))}px ${MO.FF}`;c.fillText(String(num).padStart(2,'0'),px+pw-12-bs/2,ry+(rh-5)/2+1);c.direction='rtl';
-      moTxt(c,nm,px+pw-12-bs-16,ry+(rh-5)/2+1,pw-bs-48,Math.min(30,rh-18),'#0a2a4e','right',800)})}
+      moTxt(c,nm,px+pw-12-bs-16,ry+(rh-5)/2+1,pw-bs-48,page.all?Math.min(30,Math.round(rh*.64)):Math.min(30,rh-18),'#0a2a4e','right',800)})}
   /* شريط المعلومات */
   if(f.foot&&f.foot.trim()){const fy=botY+16;c.fillStyle='rgba(232,183,101,.14)';_rcvRR(c,xl,fy,W,40,20);c.fill();moTxt(c,f.foot,(xl+xr)/2,fy+21,W-40,22,'#f1c58f','center',700)}
 }
@@ -12657,7 +12658,7 @@ function moKey(c,x0,x1,y,h,col,al){if(isSenior()){_rcvKey(c,x0,x1,y,h,col,al);re
 function moToday(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
 MOS.f={stm:{date:moToday(),intro:'تُعلم رابطة كرة القدم لولاية تيبازة جميع الأندية والمتابعين بما يلي:'},news:{date:moToday()}};MOS.photo=null;MOS.pz={z:1,x:0,y:0};
 MOF.cmp=[['a','الفريق الأول','team'],['b','الفريق الثاني','team']];MOF.ply=[['t','النادي','team'],['p','اللاعب','player']];
-function annSel(f){const P=annPages(f),v=Math.min(+f.pg||0,Math.max(0,P.length-1));return `<label style="font-size:12.5px;font-weight:800">📄 الصفحة المعروضة (احفظ كل صفحة على حدة)</label><select data-mf="pg" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1.5px solid #e8b765;font:inherit;margin:3px 0;background:#fff;color:#10294a">${P.map((p,i)=>`<option value="${i}" ${i===v?'selected':''}>صفحة ${i+1} — ${esc(p.title)} (${p.rows.length})</option>`).join('')}</select>`}
+function annSel(f){const P=annPages(f),v=Math.min(+f.pg||0,Math.max(0,P.length-1));return `<label style="font-size:12.5px;font-weight:800">🗂️ توزيع الأسماء</label><select data-mf="one" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1.5px solid #e8b765;font:inherit;margin:3px 0 8px;background:#fff;color:#10294a"><option value="0" ${f.one==='1'?'':'selected'}>صفحات متعددة (حجم ثابت للأسماء)</option><option value="1" ${f.one==='1'?'selected':''}>📄 كل قائمة في ورقة واحدة (فاف 1 ورقة · فاف 2 ورقة)</option></select><label style="font-size:12.5px;font-weight:800">📄 الصفحة المعروضة (احفظ كل صفحة على حدة)</label><select data-mf="pg" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1.5px solid #e8b765;font:inherit;margin:3px 0;background:#fff;color:#10294a">${P.map((p,i)=>`<option value="${i}" ${i===v?'selected':''}>صفحة ${i+1} — ${esc(p.title)} (${p.rows.length})</option>`).join('')}</select>`}
 function moForm(){
   const box=$('moForm'),def=MOF[MOS.t];if(!def){box.innerHTML='';box.style.display='none';return}
   const f=MOS.f[MOS.t]=MOS.f[MOS.t]||{};box.style.display='';const st='width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1.5px solid #e8b765;font:inherit;margin:3px 0;background:#fff;color:#10294a';
@@ -12731,7 +12732,7 @@ function moDlg(){
   <div style="display:flex;gap:8px"><button class="btn" id="moSave" style="flex:2">💾 حفظ / مشاركة الصورة</button><button class="btn alt" id="moX" style="flex:1">إغلاق</button></div>`;
   document.body.appendChild(d);MOS.cv=$('moCv');moPzGestures(MOS.cv);
   const sync=()=>{const ty=MO.T.find(x=>x[0]===$('moT').value);$('moR').style.display=ty[2]?'':'none';moForm()};
-  let tm=0;d.addEventListener('input',e=>{const el=e.target.closest('[data-mf]');if(!el)return;MOS.f[MOS.t][el.dataset.mf]=el.value;if(MOS.t==='ann'&&(el.dataset.mf==='names'||el.dataset.mf==='lt')){const sl=d.querySelector('select[data-mf="pg"]');if(sl){const P=annPages(MOS.f.ann),v=Math.min(+MOS.f.ann.pg||0,P.length-1);sl.innerHTML=P.map((p,i)=>`<option value="${i}" ${i===v?'selected':''}>صفحة ${i+1} — ${esc(p.title)} (${p.rows.length})</option>`).join('')}}if(MOS.t==='ply'&&el.dataset.mf==='t'){MOS.f.ply.p='';moForm()}clearTimeout(tm);tm=setTimeout(moDraw,350)});
+  let tm=0;d.addEventListener('input',e=>{const el=e.target.closest('[data-mf]');if(!el)return;MOS.f[MOS.t][el.dataset.mf]=el.value;if(MOS.t==='ann'&&(el.dataset.mf==='names'||el.dataset.mf==='lt'||el.dataset.mf==='intro'||el.dataset.mf==='one')){const sl=d.querySelector('select[data-mf="pg"]');if(sl){const P=annPages(MOS.f.ann),v=Math.min(+MOS.f.ann.pg||0,P.length-1);sl.innerHTML=P.map((p,i)=>`<option value="${i}" ${i===v?'selected':''}>صفحة ${i+1} — ${esc(p.title)} (${p.rows.length})</option>`).join('')}}if(MOS.t==='ply'&&el.dataset.mf==='t'){MOS.f.ply.p='';moForm()}clearTimeout(tm);tm=setTimeout(moDraw,350)});
   $('moT').onchange=()=>{MOS.t=$('moT').value;if(MOS.t==='rnd')MOS.r=Math.max(1,rndLast()||lastRound()||1);const nx=MOS.t==='fix'||MOS.t==='sus';if(nx&&MOS.r<=lastRound())MOS.r=Math.min(maxRounds(),lastRound()+1);if(!nx&&MOS.r>lastRound())MOS.r=Math.max(1,lastRound());$('moR').value=MOS.r;sync();moDraw()};
   $('moR').onchange=()=>{MOS.r=+$('moR').value;moDraw()};$('moQ').value=String(MOS.sc);$('moQ').onchange=()=>{MOS.sc=+$('moQ').value;try{localStorage.setItem('esm_mosc',MOS.sc)}catch(e){}moDraw()};
   $('moSave').onclick=async()=>{try{await OLD.saveImg(MOS.cv,'esm-'+MOS.t+(MO.T.find(x=>x[0]===MOS.t)[2]?'-r'+MOS.r:'')+'.png')}catch(e){toast('⚠️ تعذّر حفظ الصورة')}};
