@@ -726,6 +726,22 @@ header,header.menu-open{z-index:100}
 .ref-assign-table td{background:rgba(10,20,45,0.5);border:1px solid rgba(245,158,11,0.1);padding:6px 8px;font-size:12px;color:#cbd5e1}
 .ref-assign-table td:first-child{border-radius:8px 0 0 8px}
 .ref-assign-table td:last-child{border-radius:0 8px 8px 0}
+.ref-assign-table th{white-space:nowrap}
+@media(max-width:760px){
+ .ref-assign-table,.ref-assign-table tbody{display:block;width:100%}
+ .ref-assign-table thead{display:none}
+ .ref-assign-table tr{display:grid;grid-template-columns:34px 1fr;gap:6px 8px;align-items:center;margin:0 0 12px;padding:10px;border-radius:14px;background:rgba(10,20,45,.5);border:1.5px solid rgba(245,158,11,.3)}
+ .ref-assign-table td{display:block;border:0!important;background:transparent!important;padding:0!important;border-radius:0!important;min-width:0}
+ .ref-assign-table td.ra-n{grid-column:1;text-align:center;font-size:18px}
+ .ref-assign-table td.ra-m{grid-column:2;font-size:14.5px;line-height:1.5}
+ .ref-assign-table td[data-l]{grid-column:1/-1;display:grid!important;grid-template-columns:96px 1fr;align-items:center;gap:8px}
+ .ref-assign-table td[data-l]::before{content:attr(data-l);font-size:12px;font-weight:800;color:#f59e0b}
+ .ref-assign-table td.ra-sv{grid-column:1/-1}
+ .ref-assign-table td.ra-sv button{width:100%;padding:10px}
+ .ref-assign-table .ref-sel{min-width:0;font-size:13px;padding:8px 6px}
+ body.sr-mode .ref-assign-table tr{background:#fffdf7;border-color:#dccfae}
+ body.sr-mode .ref-assign-table td[data-l]::before{color:#8a5a2c}
+}
 .ref-sel{background:#0a1a33;color:#e2e8f0;border:1px solid rgba(245,158,11,0.2);border-radius:6px;padding:3px 6px;font-size:11px;font-family:inherit;width:100%;min-width:100px}
 /* ===== End Referee Tab CSS ===== */
 /* لجنة التحكيم داخل واجهة الأكابر الفاتحة: وضوح النص */
@@ -4876,7 +4892,7 @@ function referees(){
       </select>
     </div>
     ${isAd?`<div style="display:flex;gap:8px;margin:-6px 0 14px"><button class="btn sm" data-ref-rimg="1" style="flex:1">🖼️ قائمة الجولة كصورة</button><button class="btn sm alt" data-ref-rvid="1" style="flex:1">🎬 كفيديو</button></div>`:''}
-    <table class="ref-assign-table">
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="ref-assign-table">
       <thead><tr>
         <th>#</th><th>المباراة</th>
         <th>الحكم الرئيسي</th><th>المساعد الأول</th><th>المساعد الثاني</th><th>الحكم الرابع</th>
@@ -4896,13 +4912,13 @@ function referees(){
         return `<select class="ref-sel" id="rs_${kk}_${role}">${refOpts.replace(`value="${ra[role]||''}"`,`value="${ra[role]||''}" selected`)}</select>`;
       };
       h += `<tr>
-        <td style="color:#f59e0b;font-weight:700">${i+1}</td>
-        <td style="color:#e2e8f0;font-weight:600">${esc(T[hm]||hm)} <span style="color:#64748b">×</span> ${esc(T[aw]||aw)}</td>
-        <td>${mk('main')}</td><td>${mk('asst1')}</td><td>${mk('asst2')}</td><td>${mk('fourth')}</td>
-        ${isAd?`<td><button class="btn sm alt" data-ref-save="${kk}" style="white-space:nowrap">💾 حفظ</button></td>`:''}
+        <td class="ra-n" style="color:#f59e0b;font-weight:700">${i+1}</td>
+        <td class="ra-m" style="color:#e2e8f0;font-weight:600">${esc(T[hm]||hm)} <span style="color:#64748b">×</span> ${esc(T[aw]||aw)}</td>
+        <td data-l="الحكم الرئيسي">${mk('main')}</td><td data-l="المساعد الأول">${mk('asst1')}</td><td data-l="المساعد الثاني">${mk('asst2')}</td><td data-l="الحكم الرابع">${mk('fourth')}</td>
+        ${isAd?`<td class="ra-sv"><button class="btn sm alt" data-ref-save="${kk}" style="white-space:nowrap">💾 حفظ</button></td>`:''}
       </tr>`;
     });
-    h += `</tbody></table>`;
+    h += `</tbody></table></div>`;
   }
 
   h += `</div></div>`; /* close refView + outer */
