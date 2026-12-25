@@ -15639,5 +15639,59 @@ window.OUTRO=(function(){
   g.restore()}
  return{dur,draw,ready}})();
 </script>
+<script>
+/* لاعب الجولة — تصميم جديد: صورة اللاعب كاملة بنسبتها الأصلية بلا قصّ ولا تغطية */
+window.mkPotr=function(x,A,t){const{W,H,dy,p,col}=A,GOLD='#ffd54a',ut=vpr(t,.08,.5);
+ const sk=t>.1&&t<.6?Math.pow(1-(t-.1)/.5,2):0,zm=1+.03*vcl(t/A.D);x.save();x.translate(W/2+Math.sin(t*95)*14*sk,H/2+Math.cos(t*80)*10*sk);x.scale(zm,zm);x.translate(-W/2,-H/2);
+ x.drawImage(A.bg,0,0);const oy=dy*.5;
+ if(ut>0){x.save();x.globalAlpha=.08*ut;x.translate(W/2,600+oy);x.rotate(t*.18);x.fillStyle='#fff';for(let i=0;i<16;i++){x.rotate(Math.PI*2/16);x.beginPath();x.moveTo(0,0);x.lineTo(W*1.1,-60);x.lineTo(W*1.1,60);x.closePath();x.fill()}x.restore()}
+ if(ut>0){const e=gvBack(ut),sc=2.4-1.4*e;x.save();x.globalAlpha=vpr(t,.08,.2);x.translate(W/2,85+oy);x.scale(sc,sc);x.shadowColor=rgba(col,1);x.shadowBlur=50;tx(x,'لاعب الجولة',0,0,F(900,112),'#fff','center',W-120);x.restore()}
+ const us=rvEase(vpr(t,.75,1.2));if(us>0){x.save();x.globalAlpha=us;tx(x,`⭐ ${mkRL(MK.r)} · ${A.c}`,W/2,175+oy+(1-us)*30,F(700,36),GOLD,'center',W-160);x.restore()}
+ /* ——— بطاقة الصورة (4:5، الصورة كاملة) ——— */
+ const PX=250,PY=215+oy,PWc=580,PHc=725,uc=rvEase(vpr(t,.9,1.6));
+ if(uc>0){x.save();x.globalAlpha=uc;x.translate(0,(1-uc)*230);
+  x.save();x.shadowColor='rgba(255,213,74,.5)';x.shadowBlur=50;x.fillStyle='#fff';rr(x,PX,PY,PWc,PHc,30);x.fill();x.restore();
+  x.save();rr(x,PX,PY,PWc,PHc,30);x.clip();
+  const im=A.ph;
+  if(im&&im.width){const k=Math.min(PWc/im.width,PHc/im.height),dw=im.width*k,dh=im.height*k;x.drawImage(im,PX+(PWc-dw)/2,PY+PHc-dh,dw,dh)}
+  else{const gg=x.createLinearGradient(0,PY,0,PY+PHc);gg.addColorStop(0,'#eef2f8');gg.addColorStop(1,'#cfd8e6');x.fillStyle=gg;x.fillRect(PX,PY,PWc,PHc);const lt=A.ims[p.t];if(lt){x.globalAlpha=.5;x.drawImage(lt,PX+PWc/2-170,PY+PHc/2-170,340,340);x.globalAlpha=1}}
+  const sw=((t*.55)%1.6)-.3;x.translate(PX+PWc*sw*1.6-120,PY);x.rotate(.35);const sh=x.createLinearGradient(-60,0,60,0);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,255,255,.35)');sh.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=sh;x.fillRect(-60,-200,120,PHc+400);
+  x.restore();
+  x.save();x.lineWidth=7;const gg2=x.createLinearGradient(PX,PY,PX+PWc,PY+PHc);gg2.addColorStop(0,MK_GOLD2);gg2.addColorStop(.5,MK_GOLD);gg2.addColorStop(1,MK_GOLD3);x.strokeStyle=gg2;rr(x,PX,PY,PWc,PHc,30);x.stroke();x.restore();
+  x.restore()}
+ const usp=vpr(t,.5,1.4);if(usp>0){x.save();x.globalAlpha=usp;let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<26;i++){const px=40+rnd()*(W-80),py=200+rnd()*(H-520)+oy,r=9+rnd()*15,ph=rnd()*6.28,sp=1.6+rnd()*2.2,a=(.3+.7*Math.pow(Math.max(0,Math.sin(t*sp+ph)),3));if(py>PY-30&&py<1100+oy&&(px<250||px>PX-20&&px<PX+PWc+20||px>850))continue;mkStar4(x,px,py,r,i%3?MK_GOLD2:'#fff',a)}x.restore()}
+ /* ——— نجوم + اللوحة ——— */
+ const un=rvEase(vpr(t,1.45,2)),NY=1035+oy,ust=rvEase(vpr(t,1.6,2.1));
+ if(ust>0){x.save();x.globalAlpha=ust;for(let i=0;i<5;i++)mkStar5(x,127+(i-2)*42,PY+500,i===2?22:17,MK_GOLD);x.restore()}
+ if(un>0){const PWd=W-140,PHd=110;x.save();x.translate(0,(1-un)*50);mkNamePlate(x,W/2,NY,PWd,PHd,un);x.save();x.globalAlpha=un;mkTxO(x,p.n,W/2,NY+2,84,PWd-120,'#fff');x.restore();x.restore()}
+ /* ——— العمود الأيسر: إحصائيات الموسم ——— */
+ const mt=p.mt,mine=mt?mt.h==p.t:true,own2=mt?(mine?+mt.v.sh:+mt.v.sa):0,sh2=own2>0?Math.round(p.k/own2*100):0;
+ const uS=rvEase(vpr(t,1.6,2.4));if(uS>0){x.save();x.globalAlpha=uS;x.translate(-(1-uS)*160,0);
+  [[String(A.tot||p.k),'أهداف في الموسم'],[A.rank?A.rank+'°':'—','في ترتيب الهدّافين'],[sh2?Math.min(100,sh2)+'%':'—','من أهداف فريقه']].forEach(([v1,l1],i)=>{const y=PY+i*160;rr(x,20,y,215,140,24);x.fillStyle='rgba(255,255,255,.10)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.25)';x.stroke();tx(x,v1,127,y+55,F(900,60),GOLD);tx(x,l1,127,y+108,F(700,23),'#fff','center',200)});x.restore()}
+ /* ——— العمود الأيمن: النادي والأهداف ——— */
+ const uR=rvEase(vpr(t,1.5,2.2));if(uR>0){x.save();x.globalAlpha=uR;x.translate((1-uR)*160,0);
+  const cx=945,cy=PY+75;x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=22;x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,85,0,7);x.fill();x.restore();
+  const lt=A.ims[p.t];if(lt){x.save();x.beginPath();x.arc(cx,cy,77,0,7);x.clip();const k=Math.min(154/lt.width,154/lt.height);x.drawImage(lt,cx-lt.width*k/2,cy-lt.height*k/2,lt.width*k,lt.height*k);x.restore()}
+  x.lineWidth=5;x.strokeStyle=GOLD;x.beginPath();x.arc(cx,cy,90,0,7);x.stroke();
+  tx(x,T[p.t],cx,cy+112,F(800,25),'#fff','center',225);
+  tx(x,`⚽ ${p.k} ${p.k>1?'أهداف':'هدف'}`,cx,cy+180,F(900,36),'#fff','center',225);
+  if(p.k>=3)tx(x,'🎩 '+(p.k>=5?'خماسية':p.k===4?'بوكر':'هاتريك'),cx,cy+228,F(900,32),GOLD,'center',225);
+  x.restore()}
+ const ub=rvEase(vpr(t,2.2,2.8));if(ub>0){x.save();x.globalAlpha=ub;x.translate((1-ub)*120,0);
+  const gl=(p.g||[]).slice(0,6).map(g=>(g.m?'\u202A'+g.m+(g.x?'+'+g.x:'')+"'\u202C":'⚽')+(g.ty==='جزاء'?' 🎯':'')),n=gl.length,gy0=PY+PHc-(n*54);
+  gl.forEach((z,i)=>{const y=gy0+i*54;rr(x,865,y,160,46,23);x.fillStyle='rgba(255,213,74,.16)';x.fill();x.lineWidth=2.5;x.strokeStyle=GOLD;x.stroke();tx(x,z,945,y+24,F(900,28),GOLD,'center',140)});x.restore()}
+ /* ——— شريط المباراة تحت اللوحة ——— */
+ const um=rvEase(vpr(t,2.4,3));if(um>0&&mt){x.save();x.globalAlpha=um;x.translate(0,(1-um)*60);
+  const sh=+mt.v.sh,sa=+mt.v.sa,own=mine?sh:sa,opp=mine?sa:sh,res=own>opp?['فوز','#16a34a']:own<opp?['خسارة','#b91c1c']:['تعادل','#b45309'],MY=NY+75;
+  rr(x,70,MY,W-140,86,28);x.fillStyle='rgba(255,255,255,.09)';x.fill();x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.25)';x.stroke();
+  const ci=A.ims[mt.h],ca=A.ims[mt.a];if(ci)x.drawImage(ci,W/2+150,MY+11,64,64);if(ca)x.drawImage(ca,W/2-214,MY+11,64,64);
+  tx(x,String(mt.v.sa),W/2-52,MY+46,F(900,50),sa>sh?GOLD:'#fff');tx(x,'-',W/2,MY+42,F(900,40),'rgba(255,255,255,.7)');tx(x,String(mt.v.sh),W/2+52,MY+46,F(900,50),sh>sa?GOLD:'#fff');
+  rr(x,W-70-170,MY+23,150,40,20);x.fillStyle=res[1];x.fill();tx(x,res[0],W-70-95,MY+44,F(900,24),'#fff');
+  const dd=mt.v.date?(()=>{try{return new Date(mt.v.date+'T12:00').toLocaleDateString('ar-DZ-u-nu-latn',{day:'numeric',month:'long'})}catch(e){return''}})():'';if(dd)tx(x,'📅 '+dd,70+105,MY+44,F(800,22),'rgba(255,255,255,.8)','center',190);
+  x.restore()}
+ mkFoot(x,A,t,2.9);mkShine(x,A,t);
+ if(t>.12){const age=t-.12;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,cols=[GOLD,'#fff',rgba(col,1),'#ffe9a0'];for(let i=0;i<70;i++){const an=-Math.PI/2+(rnd()-.5)*2.5,sp=520+rnd()*1000,rot=rnd()*6.3,rs=(rnd()-.5)*14,sz=10+rnd()*16,fade=1-vcl((age-1.8)/1.4);if(fade<=0)continue;x.save();x.globalAlpha=fade;x.translate(W/2+Math.cos(an)*sp*age,330+dy+Math.sin(an)*sp*age+700*age*age);x.rotate(rot+rs*age);x.fillStyle=cols[i%4];x.fillRect(-sz/2,-sz/4,sz,sz/2);x.restore()}}
+ x.restore();const fl=t<.4?Math.pow(1-t/.4,2)*.8:0;if(fl>0){x.save();x.globalAlpha=fl;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.restore()}};
+</script>
 </body>
 </html>
