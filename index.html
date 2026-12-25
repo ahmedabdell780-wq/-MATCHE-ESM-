@@ -4892,7 +4892,7 @@ function referees(){
         ${Array.from({length:maxRounds()},(_,i)=>`<option value="${i+1}" ${i+1===rsel?'selected':''}>${i+1<=halfRounds()?'ذهاب':'إياب'} - الجولة ${i+1}</option>`).join('')}
       </select>
     </div>
-    ${isAd?`<div style="display:flex;gap:8px;margin:-6px 0 14px"><button class="btn sm" data-ref-rimg="1" style="flex:1">🖼️ قائمة الجولة كصورة</button><button class="btn sm alt" data-ref-rvid="1" style="flex:1">🎬 كفيديو</button></div>`:''}
+    ${isAd?`<div style="display:flex;gap:8px;margin:-6px 0 14px"><button class="btn sm" data-ref-rimg="1" style="flex:1">🖼️ قائمة الجولة كصورة</button><button class="btn sm alt" data-ref-rvid="1" style="flex:1">🎬 كفيديو</button></div><button class="btn sm alt" data-ref-imp="1" style="width:100%;margin:0 0 14px">⬇️ استيراد الحكام من المباريات</button>`:''}
     <div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="ref-assign-table">
       <thead><tr>
         <th>#</th><th>المباراة</th>
@@ -5307,6 +5307,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ───────────── قائمة حكام الجولة: صورة + فيديو للنشر ───────────── */
 const RFO_W=1080,RFO_H=1350;
 async function refRoundData(){
+  if(!isSenior()&&window.yrRoundData)return window.yrRoundData();
   const rsel=window._refRound||round,p=pairs(rsel),ms=[],ds=[];
   const ld=async s=>{try{return s?await loadImg(s):null}catch(e){return null}};
   for(const [hm,aw] of p.m){
@@ -5334,7 +5335,7 @@ function refTableImage(D,sc){sc=sc||2;
   const hg=c.createLinearGradient(0,0,W,TOP-30);hg.addColorStop(0,'#0a2a4e');hg.addColorStop(.6,'#0f4378');hg.addColorStop(1,'#0a2a4e');c.fillStyle=hg;c.fillRect(0,0,W,TOP-34);
   c.fillStyle='#b9773a';c.fillRect(0,TOP-34,W,8);_rfKey(c,0,W,TOP-52,12,'#e8b765',.75);
   if(D.lg){const cx=W-150,cy=118,R=84;c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=24;c.fillStyle='#fffdf7';c.beginPath();c.arc(cx,cy,R+8,0,7);c.fill();c.restore();c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();c.drawImage(D.lg,cx-R,cy-R,R*2,R*2);c.restore();c.strokeStyle='#e8b765';c.lineWidth=6;c.beginPath();c.arc(cx,cy,R+11,0,7);c.stroke()}
-  tx('لجنة التحكيم · بطولة الأكابر',W-270,78,32,700,'#e8b765','right');
+  tx(D.ttl||'لجنة التحكيم · بطولة الأكابر',W-270,78,32,700,'#e8b765','right');
   tx('تعيينات حكّام الجولة '+D.rsel,W-270,142,76,900,'#fbf1d8','right',1000);
   tx(D.half+(D.dates?' · '+D.dates:''),W-270,212,30,700,'#8fdcf5','right',900);
   /* شارة الجولة */
@@ -5382,7 +5383,7 @@ function refTableImage(D,sc){sc=sc||2;
   /* التذييل */
   const fy=H-FT+20;_rfKey(c,0,W,fy,12,'#b9773a',.85);
   c.save();c.translate(X1-8,fy+70);c.rotate(Math.PI/4);c.fillStyle='#b9773a';c.fillRect(-8,-8,16,16);c.restore();
-  tx('المكتب الإعلامي · بطولة الأكابر',X1-40,fy+60,34,900,'#0a2a4e','right');tx('رابطة كرة القدم لولاية تيبازة · لجنة التحكيم',X1-40,fy+100,24,700,'#8a5a2c','right');
+  tx('المكتب الإعلامي · '+(D.sub?D.sub.split(' · ')[0]:'بطولة الأكابر'),X1-40,fy+60,34,900,'#0a2a4e','right');tx('رابطة كرة القدم لولاية تيبازة · لجنة التحكيم',X1-40,fy+100,24,700,'#8a5a2c','right');
   tx('التعيينات قابلة للتعديل بقرار اللجنة',X0+10,fy+80,22,700,'#8a5a2c','left');
   return cv}
 
@@ -5414,7 +5415,7 @@ function drawRefRound(cv,D,t){
   if(D.lg){c.save();c.globalAlpha=.05;c.drawImage(D.lg,W/2-380,H/2-380,760,760);c.restore()}
   c.strokeStyle='rgba(232,183,101,.55)';c.lineWidth=3;RR(c,22,22,W-44,H-44,34);c.stroke();
   c.strokeStyle='rgba(232,183,101,.22)';c.lineWidth=1.5;RR(c,36,36,W-72,H-72,26);c.stroke();
-  const topBar=()=>{if(D.lg)logo(D.lg,W-110,92,40);tx('لجنة التحكيم · بطولة الأكابر',W-175,80,30,800,GOLD,'right',560);tx('تعيينات حكّام الجولة '+D.rsel+' · '+D.half,W-175,118,22,600,CY,'right',560);
+  const topBar=()=>{if(D.lg)logo(D.lg,W-110,92,40);tx(D.ttl||'لجنة التحكيم · بطولة الأكابر',W-175,80,30,800,GOLD,'right',560);tx('تعيينات حكّام الجولة '+D.rsel+' · '+D.half,W-175,118,22,600,CY,'right',560);
     const g=c.createLinearGradient(60,0,W-60,0);g.addColorStop(0,'rgba(232,183,101,0)');g.addColorStop(.5,'rgba(232,183,101,.85)');g.addColorStop(1,'rgba(232,183,101,0)');c.fillStyle=g;c.fillRect(60,150,W-120,2.5)};
   const foot=()=>tx('منصة مباريات رابطة كرة القدم لولاية تيبازة · الموسم 2026-2027',W/2,H-62,21,700,'rgba(251,241,216,.75)','center',W-140);
   /* —— المشهد الحالي —— */
@@ -5432,7 +5433,7 @@ function drawRefRound(cv,D,t){
     const gg=c.createLinearGradient(W/2-300,0,W/2+300,0);gg.addColorStop(0,'#b9773a');gg.addColorStop(.5,'#ffe3a3');gg.addColorStop(1,'#b9773a');
     c.fillStyle=gg;c.font=`900 170px ${FF}`;c.textAlign='center';c.fillText('الجولة '+D.rsel,W/2,890);c.restore();
     const lw=ez((u-.8)/.6)*520;c.fillStyle=GOLD;c.fillRect(W/2-lw/2,1000,lw,5);
-    c.save();c.globalAlpha=env*ez((u-1)/.5);tx('بطولة الأكابر · '+D.half+(D.dates?'  ·  '+D.dates:''),W/2,1070,32,700,CY,'center',W-140);tx('لجنة التحكيم · رابطة كرة القدم لولاية تيبازة',W/2,1140,26,600,'rgba(251,241,216,.8)','center',W-140);c.restore();
+    c.save();c.globalAlpha=env*ez((u-1)/.5);tx((D.sub||'بطولة الأكابر')+' · '+D.half+(D.dates?'  ·  '+D.dates:''),W/2,1070,32,700,CY,'center',W-140);tx('لجنة التحكيم · رابطة كرة القدم لولاية تيبازة',W/2,1140,26,600,'rgba(251,241,216,.8)','center',W-140);c.restore();
     foot();
   }else if(sc.k==='m'){
     const m=D.ms[sc.i],n=D.ms.length,nm0=m.refs[0],ex=[[1,'المساعد الأول'],[2,'المساعد الثاني']];if(D.fourth)ex.push([3,'الحكم الرابع']);
@@ -15497,6 +15498,7 @@ window.yrAssign=function(isAd){
   const r=window._refRound||round,prs=eg()?eastPairs(r):pairs(r).m;
   let h=`<div class="ref-section-hdr"><b style="color:#f59e0b">تعيينات الجولة ${r} · ${eg()?'وسط شرق':'وسط غرب'}</b>
    <select class="ref-round-sel" id="refRoundSel" onchange="window._refRound=+this.value;draw()">${Array.from({length:maxRounds()},(_,i)=>`<option value="${i+1}" ${i+1===r?'selected':''}>${i+1<=halfRounds()?'ذهاب':'إياب'} - الجولة ${i+1}</option>`).join('')}</select></div>
+   ${isAd?`<div style="display:flex;gap:8px;margin:-6px 0 8px"><button class="btn sm" data-ref-rimg="1" style="flex:1">🖼️ قائمة الجولة كصورة</button><button class="btn sm alt" data-ref-rvid="1" style="flex:1">🎬 كفيديو</button></div><button class="btn sm alt" data-ref-imp="1" style="width:100%;margin:0 0 14px">⬇️ استيراد الحكام من المباريات</button>`:''}
    <div class="yr-note">🟨 حكم واحد يدير مباريات الفئات الثلاث (U15 · U17 · U20) لنفس الفريقين. عيّنه مرة واحدة أدناه، أو خصّص حكماً مختلفاً لفئة معيّنة.</div>`;
   let n=0;
   prs.forEach(([hm,aw],i)=>{
@@ -15523,7 +15525,44 @@ async function save(hm,aw,w){
       await db.collection('refAssignments').doc(key).set(data);REFEREE_ASSIGN[key]=data;
       await syncText(c,r,hm,aw,v.main&&REFEREES_DB[v.main]?REFEREES_DB[v.main].name:'')}
     toast('✅ تم حفظ تعيين الحكام'+(w==='all'?' للفئات':' ('+w+')'));draw()}catch(e){toast('❌ خطأ: '+e.message)}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-yr-save]');if(!b)return;const[h,a,w]=b.dataset.yrSave.split('|');save(+h,+a,w)});
+document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-ref-imp]');if(q){window.refImportFromMatches(true);return}const b=e.target.closest&&e.target.closest('[data-yr-save]');if(!b)return;const[h,a,w]=b.dataset.yrSave.split('|');save(+h,+a,w)});
+window.__yr={keyOf,inCat,CATS,eg};
+window.yrRoundData=async function(){
+  const rsel=window._refRound||round,E=eg(),prs=E?eastPairs(rsel):pairs(rsel).m,ms=[],ds=[];
+  const ld=async u=>{try{return u?await loadImg(u):null}catch(e){return null}};
+  for(const [hm,aw] of prs){
+    const cs=CATS.filter(c=>!E||(inCat(c,hm)&&inCat(c,aw)));if(!cs.length)continue;
+    let ra={};for(const c of cs){const x=REFEREE_ASSIGN[keyOf(c,rsel,hm,aw)];if(x&&ROLES.some(q=>x[q])){ra=x;break}}
+    let v={};for(const c of cs){const y=E?(((PUB.eastFx||{})[c]||{})[eastFxKey(rsel,hm,aw)]):S[K(c,rsel,hm,aw)];if(y&&(y.date||y.time||y.stad)){v=y;break}}
+    if(v.date)ds.push(v.date);
+    const nm=q=>(ra[q]&&REFEREES_DB[ra[q]])?REFEREES_DB[ra[q]].name:'';
+    const hn=nmOf(hm)||hm,an=nmOf(aw)||aw;
+    ms.push({ph:await Promise.all(ROLES.map(q=>ld((ra[q]&&REFEREES_DB[ra[q]]&&REFEREES_DB[ra[q]].photo)||''))),date:v.date||'',time:v.time||(v.date&&typeof defTime==='function'?defTime(cs[0],v.date):''),stad:v.stad||'',hc:!!v.hc,hn,an,hl:await ld(E?eastLogo(hn):teamLogo(hm)),al:await ld(E?eastLogo(an):teamLogo(aw)),refs:ROLES.map(nm)})}
+  ds.sort();const u=[...new Set(ds)];
+  const fm=(d,y)=>{try{return new Date(d+'T12:00').toLocaleDateString('ar-DZ-u-nu-latn',{day:'2-digit',month:'long',year:y?'numeric':undefined})}catch(e){return d}};
+  const dates=u.length?(u.length>1&&u[0]!==u[u.length-1]?fm(u[0])+' / '+fm(u[u.length-1],1):fm(u[0],1)):'';
+  const lg=await ld(window.SENIOR_LOGO_M||window.SENIOR_LOGO),bye=!E&&pairs(rsel).bye;
+  return {rsel,ms,bye:bye?T[bye]:'',byeLg:bye?await ld(teamLogo(bye)):null,lg,half:rsel<=halfRounds()?'ذهاب':'إياب',dates,fourth:ms.some(m=>m.refs[3]),ttl:'لجنة التحكيم · الفئات الشبانية (U15 · U17 · U20)',sub:'الفئات الشبانية · '+(E?'وسط شرق':'وسط غرب')}};
+/* استيراد الحكام المكتوبين في المباريات إلى «تعيينات الجولة» (لا يستبدل تعييناً موجوداً) */
+window.refImportFromMatches=async function(manual){
+  if(!me||me.role!=='admin'||!db)return;if(!Object.keys(REFEREES_DB||{}).length)return;
+  const jobs=[],un={};let n=0;
+  const one=(key,raw)=>{raw=refClean(raw);if(!raw)return;const ex=REFEREE_ASSIGN[key];if(ex&&ex.main)return;
+    const m=refMatch(raw),b=m&&m.best;let rec=null;
+    if(b&&(b.level==='exact'||b.level==='close'))rec=b.rec;else if(b&&b.level==='partial'&&m.all.filter(x=>x.level==='partial').length===1)rec=b.rec;
+    if(!rec){un[raw]=(un[raw]||0)+1;return}
+    const data=Object.assign({matchKey:key,main:'',asst1:'',asst2:'',fourth:''},ex||{},{main:rec.id,updatedAt:Date.now(),by:me.uid});
+    REFEREE_ASSIGN[key]=data;n++;jobs.push(db.collection('refAssignments').doc(key).set(data).catch(e=>{console.warn('refImp',e);n--}))};
+  Object.keys(S).forEach(k=>{const v=S[k];if(!v||v.ex||!v.ref)return;if(!/^(?:[A-Z0-9]+\|)?\d+:\d+-\d+$/.test(k))return;one(k.replace('|','_'),v.ref)});
+  try{const F=PUB.eastFx||{};Object.keys(F).forEach(c=>Object.keys(F[c]||{}).forEach(k=>{const v=F[c][k];if(v&&!v.ex&&v.ref)one('E_'+c+'_'+k,v.ref)}))}catch(e){}
+  await Promise.all(jobs);
+  const U=Object.keys(un);
+  if(n){toast('✅ تم استيراد '+n+' تعيين حكم من المباريات'+(U.length?' · '+U.length+' اسماً غير مطابق':''));try{draw()}catch(e){}}
+  else if(manual)toast(U.length?'ℹ️ لا جديد — '+U.length+' اسم غير مطابق للقائمة الرسمية: '+U.slice(0,3).join('، ')+(U.length>3?'…':''):'ℹ️ كل الحكام المكتوبين في المباريات معيّنون مسبقاً');
+  window.__refImpUn=un;return n};
+/* تشغيل تلقائي مرة واحدة لكل جلسة عند فتح تبويب الحكام */
+const _rf0=window.referees;
+window.referees=function(){const h=_rf0.apply(this,arguments);if(!window.__refImpDone&&me&&me.role==='admin'&&Object.keys(REFEREES_DB||{}).length){window.__refImpDone=1;setTimeout(()=>{try{window.refImportFromMatches(false)}catch(e){console.warn(e)}},600)}return h};
 const st=document.createElement('style');st.textContent=`.yr-note{font-size:12.5px;line-height:1.7;color:#8a5a2c;background:#fff6e0;border:1px solid #e8b765;border-radius:12px;padding:9px 12px;margin:0 0 12px}
 .yr-card{background:#fffdf7;border:1.5px solid #dccfae;border-radius:18px;padding:12px;margin:0 0 14px;color:#10294a;box-shadow:0 3px 10px rgba(5,15,38,.08)}
 .yr-h{font-size:15.5px;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.yr-n{background:#0a2a4e;color:#f1c58f;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:13px}
@@ -15531,6 +15570,28 @@ const st=document.createElement('style');st.textContent=`.yr-note{font-size:12.5
 .yr-sec{background:#f6f0e0;border-radius:14px;padding:10px;margin-top:8px}.yr-sec>b{font-size:13px}.yr-sec.cU15{background:#eaf7ee}.yr-sec.cU17{background:#eaf1fc}.yr-sec.cU20{background:#f1ebfb}
 .yr-r{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:8px;margin-top:7px;font-size:12.5px;font-weight:800}.yr-r .ref-sel{min-width:0;width:100%;font-size:13px;padding:8px 6px;background:#0a1a33;color:#e2e8f0}
 .yr-more{margin-top:8px}.yr-more summary{font-weight:800;font-size:13px;cursor:pointer;padding:8px 2px;color:#8a5a2c}`;document.head.appendChild(st);
+})();
+</script>
+<script>
+/* تصميم أخضر لتعيينات حكام الفئات الشبانية (يخالف الأكابر) */
+(function(){
+const PILLS="[['U15','#1f9d55'],['U17','#2b6fd6'],['U20','#7b3fc4']]";
+const M1={'#0a2a4e':'#0b3d24','#0f4378':'#17703f','#e8b765':'#f2c14e','#b9773a':'#2e8b57','#8fdcf5':'#c9f0d6','#f8f2e4':'#f1f8ec','#efe3c8':'#d9ebcf','#fbf1d8':'#ffffff','#8a5a2c':'#2f6b45','#f1c58f':'#f7dd8a'};
+const M2={'#050f22':'#04180e','#0b2c55':'#10603a','#e8b765':'#f2c14e','#b9773a':'#2e8b57','#8fdcf5':'#c9f0d6','#1c5a99':'#1f7a4a','#0a2a4e':'#0b3d24','rgba(232,183,101':'rgba(242,193,78','rgba(143,220,245':'rgba(201,240,214','#f3d49a':'#bfe8a8','#ffe3a3':'#d6f5b8','#2a1305':'#0b2a18'};
+function remap(src,M){Object.keys(M).forEach(k=>{src=src.split(k).join(M[k])});return src}
+const oT=window.refTableImage,oV=window.drawRefRound;let gT=null,gV=null;
+if(typeof oT==='function')window.refTableImage=function(D,sc){
+  if(!D||!D.yth)return oT.apply(this,arguments);
+  try{if(!gT){let src=remap(oT.toString(),M1);
+    src=src.replace("tx(D.half+(D.dates","(()=>{const cs="+PILLS+";cs.forEach((q,i)=>{const w=150,h=50,x=1010-(w+14)*(i+1)+14,y=184;c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=10;c.fillStyle=q[1];RR(c,x,y,w,h,25);c.fill();c.restore();c.strokeStyle='#fff';c.lineWidth=3;RR(c,x,y,w,h,25);c.stroke();tx(q[0],x+w/2,y+h/2+2,32,900,'#fff')})})();\n  tx(D.half+(D.dates");
+    gT=(0,eval)('('+src+')')}return gT.call(this,D,sc)}catch(e){return oT.apply(this,arguments)}};
+if(typeof oV==='function')window.drawRefRound=function(cv,D,t){
+  if(!D||!D.yth)return oV.apply(this,arguments);
+  try{if(!gV){let src=remap(oV.toString(),M2);
+    src=src.replace("    foot();\n  }else if(sc.k==='m'){","    {const cs="+PILLS+";cs.forEach((q,i)=>{const w=190,h=64,x=W/2+(i-1)*(w+24)-w/2,y=1150;c.fillStyle=q[1];RR(c,x,y,w,h,32);c.fill();c.strokeStyle='#fff';c.lineWidth=3;RR(c,x,y,w,h,32);c.stroke();tx(q[0],x+w/2,y+h/2+2,40,900,'#fff')})}\n    foot();\n  }else if(sc.k==='m'){");
+    gV=(0,eval)('('+src+')')}return gV.call(this,cv,D,t)}catch(e){return oV.apply(this,arguments)}};
+const oY=window.yrRoundData;
+if(typeof oY==='function')window.yrRoundData=async function(){const D=await oY.apply(this,arguments);if(D)D.yth=1;return D};
 })();
 </script>
 </body>
