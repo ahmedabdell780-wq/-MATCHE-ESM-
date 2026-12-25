@@ -4883,6 +4883,7 @@ function referees(){
     }
   } else {
     /* ── Assignment Table per Round ── */
+    if(!isSenior()){h+=yrAssign(isAd)}else{
     const rsel = window._refRound || round;
     const p = pairs(rsel);
     h += `<div class="ref-section-hdr">
@@ -4919,6 +4920,7 @@ function referees(){
       </tr>`;
     });
     h += `</tbody></table></div>`;
+    }
   }
 
   h += `</div></div>`; /* close refView + outer */
@@ -15478,6 +15480,58 @@ window.refUnify=show;
 }catch(e){console.log('refx',e)}
 })();
 
+</script>
+
+<script>
+/* ===== 🧑‍⚖️ تعيينات حكام الفئات الشبانية: حكم واحد للفئات الثلاث (U15 · U17 · U20) مع إمكانية التخصيص لكل فئة ===== */
+(function(){
+const CATS=['U15','U17','U20'],ROLES=['main','asst1','asst2','fourth'];
+const eg=()=>GRP==='E';
+const inCat=(c,id)=>{try{const k=eastKey(EAST_TEAMS[id]);return(eastData(c).rows||[]).some(r=>eastKey(r.n)===k)}catch(e){return true}};
+const keyOf=(c,r,h,a)=>eg()?('E_'+c+'_'+eastFxKey(r,h,a)):K(c,r,h,a).replace('|','_');
+const nmOf=id=>eg()?EAST_TEAMS[id]:T[id];
+const same=(x,y)=>ROLES.every(q=>(x[q]||'')===(y[q]||''));
+function refOpts(sel){return '<option value="">— بدون —</option>'+Object.values(REFEREES_DB).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar')).map(r=>`<option value="${r.id}" ${r.id===sel?'selected':''}>${esc(r.name)}</option>`).join('')}
+const rowsHtml=(pre,ra,isAd)=>ROLES.map(q=>`<label class="yr-r"><span>${REFEREE_ROLES[q].ic} ${REFEREE_ROLES[q].ar}</span>${isAd?`<select class="ref-sel" id="${pre}_${q}">${refOpts(ra[q]||'')}</select>`:`<b>${ra[q]&&REFEREES_DB[ra[q]]?esc(REFEREES_DB[ra[q]].name):'—'}</b>`}</label>`).join('');
+window.yrAssign=function(isAd){
+  const r=window._refRound||round,prs=eg()?eastPairs(r):pairs(r).m;
+  let h=`<div class="ref-section-hdr"><b style="color:#f59e0b">تعيينات الجولة ${r} · ${eg()?'وسط شرق':'وسط غرب'}</b>
+   <select class="ref-round-sel" id="refRoundSel" onchange="window._refRound=+this.value;draw()">${Array.from({length:maxRounds()},(_,i)=>`<option value="${i+1}" ${i+1===r?'selected':''}>${i+1<=halfRounds()?'ذهاب':'إياب'} - الجولة ${i+1}</option>`).join('')}</select></div>
+   <div class="yr-note">🟨 حكم واحد يدير مباريات الفئات الثلاث (U15 · U17 · U20) لنفس الفريقين. عيّنه مرة واحدة أدناه، أو خصّص حكماً مختلفاً لفئة معيّنة.</div>`;
+  let n=0;
+  prs.forEach(([hm,aw],i)=>{
+    const cs=CATS.filter(c=>!eg()||(inCat(c,hm)&&inCat(c,aw)));if(!cs.length)return;n++;
+    const as=cs.map(c=>REFEREE_ASSIGN[keyOf(c,r,hm,aw)]||{}),eq=as.every(x=>same(x,as[0])),sh=eq?as[0]:{};
+    const pre=`yr_${hm}_${aw}`;
+    h+=`<div class="yr-card"><div class="yr-h"><span class="yr-n">${i+1}</span>${esc(nmOf(hm))} <span style="opacity:.6">×</span> ${esc(nmOf(aw))}</div>
+     <div class="yr-chips">${cs.map((c,j)=>{const m=as[j].main&&REFEREES_DB[as[j].main];return `<span class="yr-chip c${c}">${c}${m?' · '+esc(m.name):''}</span>`}).join('')}</div>
+     <div class="yr-sec"><b>👥 للفئات الثلاث${cs.length<3?' ('+cs.join(' · ')+')':''}</b>${eq?'':'<small style="color:#c2410c;margin-inline-start:6px">⚠️ الحكام مختلفون بين الفئات</small>'}${rowsHtml(pre+'_all',sh,isAd)}
+     ${isAd?`<button class="btn sm" data-yr-save="${hm}|${aw}|all" style="width:100%;margin-top:6px">💾 حفظ للفئات${cs.length===3?' الثلاث':''}</button>`:''}</div>
+     ${isAd?`<details class="yr-more"${eq?'':' open'}><summary>🔀 تخصيص حكم مختلف لفئة</summary>${cs.map((c,j)=>`<div class="yr-sec c${c}"><b>${c}</b>${rowsHtml(pre+'_'+c,as[j],isAd)}<button class="btn sm alt" data-yr-save="${hm}|${aw}|${c}" style="width:100%;margin-top:6px">💾 حفظ ${c} فقط</button></div>`).join('')}</details>`:''}</div>`});
+  if(!n)h+='<div class="yr-note">لا توجد مباريات في هذه الجولة.</div>';
+  return h};
+async function syncText(c,r,h,a,name){
+  /* يُبقي حقل «الحكم» النصي في بطاقة المباراة متطابقاً مع الحكم الرئيسي */
+  try{if(eg()){const k=eastFxKey(r,h,a);PUB.eastFx=PUB.eastFx||{};PUB.eastFx[c]=PUB.eastFx[c]||{};const old=PUB.eastFx[c][k]||{};if((old.ref||'')===name)return;PUB.eastFx[c][k]=Object.assign({},old,{ref:name});await db.collection('public').doc('eastFx').set({[c]:{[k]:{ref:name}}},{merge:true})}
+  else{const k=K(c,r,h,a),old=S[k]||{};if((old.ref||'')===name)return;const d=Object.assign({},old,{ref:name});delete d._hid;delete d.lineups;S[k]=Object.assign({},old,{ref:name});await db.collection('scores').doc(k.replace('|','_')).set({key:k,home:h,away:a,data:d,by:me.uid,updatedAt:Date.now()})}}catch(e){console.warn('yr sync',e)}}
+async function save(hm,aw,w){
+  if(!me||me.role!=='admin')return;const r=window._refRound||round,pre=`yr_${hm}_${aw}_${w}`,g=q=>{const el=document.getElementById(pre+'_'+q);return el?el.value:''};
+  const v={main:g('main'),asst1:g('asst1'),asst2:g('asst2'),fourth:g('fourth')};
+  const ids=ROLES.map(q=>v[q]).filter(Boolean);if(new Set(ids).size<ids.length)return toast('⚠️ لا يمكن تعيين الحكم نفسه في دورين');
+  const cs=(w==='all'?CATS:[w]).filter(c=>!eg()||(inCat(c,hm)&&inCat(c,aw)));
+  try{for(const c of cs){const key=keyOf(c,r,hm,aw),data=Object.assign({matchKey:key},v,{updatedAt:Date.now(),by:me.uid});
+      await db.collection('refAssignments').doc(key).set(data);REFEREE_ASSIGN[key]=data;
+      await syncText(c,r,hm,aw,v.main&&REFEREES_DB[v.main]?REFEREES_DB[v.main].name:'')}
+    toast('✅ تم حفظ تعيين الحكام'+(w==='all'?' للفئات':' ('+w+')'));draw()}catch(e){toast('❌ خطأ: '+e.message)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-yr-save]');if(!b)return;const[h,a,w]=b.dataset.yrSave.split('|');save(+h,+a,w)});
+const st=document.createElement('style');st.textContent=`.yr-note{font-size:12.5px;line-height:1.7;color:#8a5a2c;background:#fff6e0;border:1px solid #e8b765;border-radius:12px;padding:9px 12px;margin:0 0 12px}
+.yr-card{background:#fffdf7;border:1.5px solid #dccfae;border-radius:18px;padding:12px;margin:0 0 14px;color:#10294a;box-shadow:0 3px 10px rgba(5,15,38,.08)}
+.yr-h{font-size:15.5px;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.yr-n{background:#0a2a4e;color:#f1c58f;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:13px}
+.yr-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.yr-chip{font-size:11.5px;font-weight:800;border-radius:20px;padding:3px 10px;background:#eee;color:#10294a}.yr-chip.cU15{background:#d9f2e1;color:#14532d}.yr-chip.cU17{background:#d8e8fb;color:#123a73}.yr-chip.cU20{background:#e7dcfa;color:#4a2a8a}
+.yr-sec{background:#f6f0e0;border-radius:14px;padding:10px;margin-top:8px}.yr-sec>b{font-size:13px}.yr-sec.cU15{background:#eaf7ee}.yr-sec.cU17{background:#eaf1fc}.yr-sec.cU20{background:#f1ebfb}
+.yr-r{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:8px;margin-top:7px;font-size:12.5px;font-weight:800}.yr-r .ref-sel{min-width:0;width:100%;font-size:13px;padding:8px 6px;background:#0a1a33;color:#e2e8f0}
+.yr-more{margin-top:8px}.yr-more summary{font-weight:800;font-size:13px;cursor:pointer;padding:8px 2px;color:#8a5a2c}`;document.head.appendChild(st);
+})();
 </script>
 </body>
 </html>
