@@ -15583,7 +15583,7 @@ const oT=window.refTableImage,oV=window.drawRefRound;let gT=null,gV=null;
 if(typeof oT==='function')window.refTableImage=function(D,sc){
   if(!D||!D.yth)return oT.apply(this,arguments);
   try{if(!gT){let src=remap(oT.toString(),M1);
-    src=src.replace("tx(D.half+(D.dates","(()=>{const cs="+PILLS+";cs.forEach((q,i)=>{const w=150,h=50,x=1010-(w+14)*(i+1)+14,y=184;c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=10;c.fillStyle=q[1];RR(c,x,y,w,h,25);c.fill();c.restore();c.strokeStyle='#fff';c.lineWidth=3;RR(c,x,y,w,h,25);c.stroke();tx(q[0],x+w/2,y+h/2+2,32,900,'#fff')})})();\n  tx(D.half+(D.dates");
+    src=src.replace("tx(D.half+(D.dates","(()=>{const cs="+PILLS+";c.save();c.font='700 30px '+FF;const tw=Math.min(900,c.measureText(D.half+(D.dates?' · '+D.dates:'')).width);c.restore();const R0=W-270-tw-26,gap=12,w=Math.max(80,Math.min(150,(R0-330-2*gap)/3)),h=w<110?40:50,y=212-h/2;cs.forEach((q,i)=>{const x=R0-w*(i+1)-gap*i;c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=10;c.fillStyle=q[1];RR(c,x,y,w,h,h/2);c.fill();c.restore();c.strokeStyle='#fff';c.lineWidth=3;RR(c,x,y,w,h,h/2);c.stroke();tx(q[0],x+w/2,y+h/2+2,w<110?26:32,900,'#fff')})})();\n  tx(D.half+(D.dates");
     gT=(0,eval)('('+src+')')}return gT.call(this,D,sc)}catch(e){return oT.apply(this,arguments)}};
 if(typeof oV==='function')window.drawRefRound=function(cv,D,t){
   if(!D||!D.yth)return oV.apply(this,arguments);
