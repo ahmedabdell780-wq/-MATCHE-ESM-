@@ -1,4 +1,4 @@
-const CACHE_NAME = 'esm-messelmoun-v253';
+const CACHE_NAME = 'esm-messelmoun-v255';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,11 @@ const ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './favicon.png'
+  './favicon.png',
+  './dawri-192.png',
+  './dawri-512.png',
+  './dawri-favicon.png',
+  './dawri-apple-180.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -101,7 +105,7 @@ self.addEventListener('push', (event) => {
   }
   const options = {
     body: data.body,
-    icon: 'icon-192.png',
+    icon: 'dawri-192.png',
     badge: 'icon-192.png',
     vibrate: [200, 100, 200],
     tag: data.tag || (data.kind === 'message' ? ((data.url || '').includes('#edits') ? 'esm-edit' : (data.url || '').includes('#cc') ? 'esm-cc' : 'esm-msg') : undefined),

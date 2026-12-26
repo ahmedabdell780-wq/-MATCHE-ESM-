@@ -5,7 +5,7 @@ const messaging=firebase.messaging();
 messaging.onBackgroundMessage(p=>{
   if(p.notification)return;
   const d=p.data||{};
-  self.registration.showNotification(d.title||'منصة مباريات رابطة تيبازة',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png'});
+  self.registration.showNotification(d.title||'منصة مباريات رابطة تيبازة',{body:d.body||'',icon:'dawri-192.png',badge:'icon-192.png'});
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();

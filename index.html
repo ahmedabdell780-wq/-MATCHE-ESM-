@@ -6,8 +6,10 @@
 <title>منصة مباريات رابطة تيبازة</title>
 <meta name="theme-color" content="#1f5a34">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="dawri-favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="dawri-apple-180.png">
+<meta name="application-name" content="DAWRI-L.W.T">
+<meta name="apple-mobile-web-app-title" content="DAWRI-L.W.T">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&family=Cairo:wght@500;700;900&family=Almarai:wght@400;700;800&family=Noto+Kufi+Arabic:wght@500;700;900&family=Amiri:wght@400;700&family=Changa:wght@500;700;800&family=Lalezar&family=Aref+Ruqaa:wght@700&family=Reem+Kufi:wght@700&family=Rakkas&display=swap" rel="stylesheet">
 <style>
 :root{--panel:#fff;--ink:#0b1722;--muted:#5d6b7a;--line:#d5dce4;--navy:#0b1722;--red:#c8202f;--b1:#2aa0ee;--b2:#0b4fb3;--maroon:#7a1f33;--field:#f6f8fa;--bg:#0a1610;--card:#10241a;--tx:#eaf3ec;--mu:#9bb0a3;--ln:#23382b;--g:#1f5a34;--g2:#2d7a49;--gold:#f2b632;--er:#b3261e;--ok:#1d7a3e;--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -1946,7 +1948,7 @@ dialog#teamProfileModal::backdrop{background:rgba(3,8,5,0.78);backdrop-filter:bl
  <div class="mcomp" id="msgComp" hidden><button class="btn sm alt" id="msgAtt" type="button" aria-label="إرفاق صورة">📎</button><input type="file" id="msgFile" accept="image/*" hidden><textarea id="msgTxt" rows="1" maxlength="1000" dir="auto" placeholder="اكتب رسالتك…"></textarea><button class="btn" id="msgSend">إرسال ➤</button></div>
  <div class="err" id="msgErr" role="alert"></div>
 </dialog>
-<div id="ipBar" class="ipbar" hidden><img src="icon-192.png" alt=""><div class="ipt"><b>📲 ثبّت تطبيق الرابطة على هاتفك</b><small id="ipSm"></small></div><button class="btn sm" id="ipGo">تثبيت</button><button class="btn sm alt" id="ipX" aria-label="إغلاق">✕</button></div>
+<div id="ipBar" class="ipbar" hidden><img src="dawri-192.png" alt=""><div class="ipt"><b>📲 ثبّت تطبيق الرابطة على هاتفك</b><small id="ipSm"></small></div><button class="btn sm" id="ipGo">تثبيت</button><button class="btn sm alt" id="ipX" aria-label="إغلاق">✕</button></div>
 <dialog id="rpDlg" class="mdlg"><div class="mh"><div class="mt"><b>🎬 إعادات الأهداف</b><small>تُحذف من الخادم بعد ساعات، فاحفظها في هاتفك</small></div><button class="btn sm" id="rpClose" aria-label="إغلاق">✕</button></div><div class="mbody" id="rpBody"></div></dialog>
 <dialog id="ccDlg" class="mdlg">
  <div class="mh"><button class="btn sm" id="ccBack" aria-label="رجوع" hidden>→</button><div class="mt"><b id="ccTitle">🤝 مراسلة الأندية</b><small id="ccSub"></small></div><button class="btn sm" id="ccClose" aria-label="إغلاق">✕</button></div>
@@ -8426,7 +8428,20 @@ function rcOverlayTrain(x,cw,ch){
   ot(name,tx0,py+LS/2-(sub?11:0),F(900,land?26:20),'#fff',al,mw);
   if(sub)ot(sub,tx0,py+LS/2+15,F(800,land?16:13),GOLD,al,mw)};
  if(RC.h||RC.lg)top(cl,rcTn(),'',RC.imgs.h);
- top(!cl,'رابطة تيبازة لكرة القدم','',RC.lg?RC.imgs.app:RC.imgs.l);
+ {/* شعار الرابطة: اسم الرابطة على قوس علوي مقروء + شرارة تدور حول الشعار */
+  const im=RC.lg?RC.imgs.app:RC.imgs.l,r=land?44:36,arcR=r*1.66,sz=Math.round(r*.46),cx=cl?W-m-arcR-2:m+arcR+2,cy=m+arcR+sz*.55+4;
+  const words=['رابطة','تيبازة','لكرة','القدم'];
+  /* قوس خلفي داكن خفيف خلف الكلمات */
+  x.save();x.lineCap='round';x.lineWidth=sz+10;x.strokeStyle='rgba(8,12,24,.55)';x.beginPath();x.arc(cx,cy,arcR,Math.PI*1.10,Math.PI*1.90);x.stroke();x.restore();
+  x.save();x.font=F(900,sz);const ws=words.map(w=>x.measureText(w).width+sz*.65),tot=ws.reduce((a,c)=>a+c,0);x.restore();
+  let acc=0;words.forEach((w,i)=>{const mid=acc+ws[i]/2;acc+=ws[i];const a=(tot/2-mid)/arcR;x.save();x.translate(cx+Math.sin(a)*arcR,cy-Math.cos(a)*arcR);x.rotate(a);ot(w,0,0,F(900,sz),'#fff','center',0);x.restore()});
+  /* الشعار داخل إطار ذهبي */
+  x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=16;x.shadowOffsetY=3;x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#fff';x.fill();x.restore();
+  if(im){x.save();x.beginPath();x.arc(cx,cy,r-2,0,7);x.clip();const k=Math.min((2*r-4)/im.width,(2*r-4)/im.height);x.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k);x.restore()}
+  x.lineWidth=4;x.strokeStyle=GOLD;x.beginPath();x.arc(cx,cy,r+3,0,7);x.stroke();
+  /* شرارة بذيل تدور حول الشعار */
+  const sa=tt*2.4,sr=r+16;for(let k=9;k>=0;k--){const a=sa-k*.13,rad=(k===0?5.5:5-k*.42);if(rad<=0)continue;x.save();x.globalAlpha=k===0?1:.62-k*.055;x.shadowColor=k?GOLD:'#fff';x.shadowBlur=k?6:16;x.fillStyle=k?GOLD:'#fff';x.beginPath();x.arc(cx+Math.cos(a)*sr,cy+Math.sin(a)*sr,rad,0,7);x.fill();x.restore()}
+ }
  /* ===== الأسفل: شريط أخبار متحرك، والمؤقّت في جانب النادي ===== */
  const BH=land?54:48,by=H-BH-(land?m:m+10),TW=land?170:146,lv=RC.live&&RC.live.state==='live';
  /* منطقة الشريط المتحرك */
