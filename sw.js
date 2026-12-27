@@ -1,4 +1,4 @@
-const CACHE_NAME = 'esm-messelmoun-v258';
+const CACHE_NAME = 'esm-messelmoun-v260';
 const ASSETS = [
   './',
   './index.html',
@@ -15,64 +15,71 @@ const ASSETS = [
   './dawri-apple-180.png'
 ];
 
+const STATIC_CACHE = 'esm-static-v1'; // لا يُحذف عند كل إصدار: الشعارات وlogos.js تبقى محفوظة
+
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS).catch((err) => console.warn('Cache addAll:', err));
-    })
-  );
+  event.waitUntil(Promise.all([
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html', './manifest.json']).catch((err) => console.warn('Cache addAll:', err))),
+    caches.open(STATIC_CACHE).then((cache) => cache.addAll(ASSETS.filter((u) => !/(^\.\/$|index\.html|manifest\.json)/.test(u))).catch((err) => console.warn('Static addAll:', err)))
+  ]));
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      );
-    })
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const hadOld = keys.some((k) => k !== CACHE_NAME && k !== STATIC_CACHE && k.indexOf('esm-messelmoun-') === 0);
+    await Promise.all(keys.map((k) => (k !== CACHE_NAME && k !== STATIC_CACHE) ? caches.delete(k) : null));
+    await self.clients.claim();
+    if (hadOld) {
+      const cs = await self.clients.matchAll({ type: 'window' });
+      cs.forEach((c) => c.postMessage({ type: 'sw-updated' }));
+    }
+  })());
 });
 
-// Network-first for HTML, stale-while-revalidate for others
+// الصفحة: تُعرض فوراً من الذاكرة المحلية ثم تُحدَّث في الخلفية (تفتح بسرعة حتى مع إنترنت ضعيف)
+// الملفات الأخرى: من الذاكرة المحلية أولاً مع تحديث صامت
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
-  const isHtml = event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html') || event.request.url.includes('manifest.json');
+  const isHtml = event.request.mode === 'navigate' || (event.request.headers.get('accept') || '').includes('text/html');
 
   if (isHtml) {
-    // Network-First: Always try to get the newest index.html from server
-    event.respondWith(
-      fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = (await cache.match(event.request, { ignoreSearch: true })) || (await cache.match('./index.html'));
+      const refresh = fetch(event.request).then(async (res) => {
+        if (res && res.status === 200) {
+          const sig = (r) => (r && (r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length'))) || '';
+          const changed = !cached || sig(cached) !== sig(res);
+          await cache.put(event.request, res.clone());
+          if (cached && changed) {
+            const cs = await self.clients.matchAll({ type: 'window' });
+            cs.forEach((c) => c.postMessage({ type: 'sw-updated' }));
           }
-          return networkResponse;
-        })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
-    );
-  } else {
-    // Stale-while-revalidate for assets
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        const fetchPromise = fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return networkResponse;
-        }).catch(() => {});
-        return cached || fetchPromise;
-      })
-    );
+        }
+        return res;
+      }).catch(() => null);
+      if (cached) { event.waitUntil(refresh); return cached; }
+      const net = await refresh;
+      return net || (await caches.match('./index.html')) || Response.error();
+    })());
+    return;
   }
+
+  event.respondWith((async () => {
+    const cache = await caches.open(STATIC_CACHE);
+    const cached = await cache.match(event.request);
+    const fetchPromise = fetch(event.request).then((res) => {
+      if (res && res.status === 200) cache.put(event.request, res.clone());
+      return res;
+    }).catch(() => null);
+    if (cached) { event.waitUntil(fetchPromise); return cached; }
+    return (await fetchPromise) || Response.error();
+  })());
 });
 
 // Handling Notification Click (Focus window or open app)

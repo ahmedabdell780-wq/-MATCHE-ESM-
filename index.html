@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="dawri-apple-180.png">
 <meta name="application-name" content="DAWRI-L.W.T">
 <meta name="apple-mobile-web-app-title" content="DAWRI-L.W.T">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&family=Cairo:wght@500;700;900&family=Almarai:wght@400;700;800&family=Noto+Kufi+Arabic:wght@500;700;900&family=Amiri:wght@400;700&family=Changa:wght@500;700;800&family=Lalezar&family=Aref+Ruqaa:wght@700&family=Reem+Kufi:wght@700&family=Rakkas&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&family=Cairo:wght@500;700;900&family=Almarai:wght@400;700;800&family=Noto+Kufi+Arabic:wght@500;700;900&family=Amiri:wght@400;700&family=Changa:wght@500;700;800&family=Lalezar&family=Aref+Ruqaa:wght@700&family=Reem+Kufi:wght@700&family=Rakkas&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&family=Cairo:wght@500;700;900&family=Almarai:wght@400;700;800&family=Noto+Kufi+Arabic:wght@500;700;900&family=Amiri:wght@400;700&family=Changa:wght@500;700;800&family=Lalezar&family=Aref+Ruqaa:wght@700&family=Reem+Kufi:wght@700&family=Rakkas&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--panel:#fff;--ink:#0b1722;--muted:#5d6b7a;--line:#d5dce4;--navy:#0b1722;--red:#c8202f;--b1:#2aa0ee;--b2:#0b4fb3;--maroon:#7a1f33;--field:#f6f8fa;--bg:#0a1610;--card:#10241a;--tx:#eaf3ec;--mu:#9bb0a3;--ln:#23382b;--g:#1f5a34;--g2:#2d7a49;--gold:#f2b632;--er:#b3261e;--ok:#1d7a3e;--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -4143,10 +4143,12 @@ async function buildRecapCanvas(r,tid,bgImg){
   const logoOf=id=>imgOf(LG[id]||(OLD.DEF&&OLD.DEF[id]));
   const fmtD=d=>{if(!d)return'';const q=d.split('-');return q.length===3?q[2]+'/'+q[1]:d};
   const has=v=>!!v&&v.sh!==undefined&&v.sh!==''&&v.sh!=null&&!v.ex&&!v.pp;
+  /* مجموعة وسط شرق: نادٍ لا يملك فريقاً في الفئة (مثل شباب أمن تيبازة في U17/U20) = معفاة */
+  const noCat=(ct,h,a)=>{try{return !SEN&&GRP==='E'&&!!window.__yr&&!(window.__yr.inCat(ct,h>100?h-100:h)&&window.__yr.inCat(ct,a>100?a-100:a))}catch(e){return false}};
 
   let played=0,goals=0;
   p.m.forEach(([h,a])=>CT.forEach(ct=>{const v=S[K(ct,r,h,a)];if(has(v)){played++;goals+=(+v.sh||0)+(+v.sa||0)}}));
-  const total=n*CT.length;
+  let total=n*CT.length;p.m.forEach(([h,a])=>CT.forEach(ct=>{if(noCat(ct,h,a)&&!has(S[K(ct,r,h,a)]))total--}));
 
   // الخلفية
   if(tid==='custom'&&bgImg){
@@ -4209,15 +4211,15 @@ async function buildRecapCanvas(r,tid,bgImg){
     const TW=SEN?330:156,TG=14,sx=W/2-(CT.length*TW+(CT.length-1)*TG)/2;
     CT.forEach((ct,ci)=>{
       const bx=sx+ci*(TW+TG), by=y+26, bh=170, cx=bx+TW/2;
-      const v=S[K(ct,r,h,a)], ok=has(v);
+      const v=S[K(ct,r,h,a)], ok=has(v), nc=!ok&&!(v&&(v.ex||v.pp))&&noCat(ct,h,a);
       c.save();
       if(ok){c.fillStyle=P.tOkF;c.strokeStyle=P.tOkS;c.lineWidth=2}
-      else if(v&&(v.ex||v.pp)){c.fillStyle=P.tWarnF;c.strokeStyle=P.tWarnS;c.lineWidth=2}
+      else if(nc||(v&&(v.ex||v.pp))){c.fillStyle=P.tWarnF;c.strokeStyle=P.tWarnS;c.lineWidth=2}
       else{c.fillStyle=P.tPendF;c.strokeStyle=P.tPendS;c.lineWidth=2;c.setLineDash([8,7])}
       rr(c,bx,by,TW,bh,20);c.fill();c.stroke();c.restore();
       drawText(c,SEN?(ok?'النتيجة النهائية':'المباراة'):ct,cx,by+28,24,900,ok?P.okTxt:P.muted,'center');
       c.strokeStyle=P.divider;c.lineWidth=1;c.beginPath();c.moveTo(bx+22,by+50);c.lineTo(bx+TW-22,by+50);c.stroke();
-      if(v&&v.ex)drawText(c,'معفاة',cx,by+100,34,900,P.win,'center');
+      if(nc||(v&&v.ex))drawText(c,'معفاة',cx,by+100,34,900,P.win,'center');
       else if(v&&v.pp)drawText(c,v.sp?'موقوفة':'مؤجلة',cx,by+100,34,900,P.postp,'center');
       else if(ok){
         const hs=+v.sh||0, as=+v.sa||0;
@@ -4225,7 +4227,7 @@ async function buildRecapCanvas(r,tid,bgImg){
         drawText(c,'-',cx,by+100,34,700,P.dash,'center');
         drawText(c,String(as),cx-(SEN?72:40),by+102,SEN?76:60,900,as>hs?P.win:as<hs?P.lose:P.ink,'center');
       }else drawText(c,'—',cx,by+100,50,700,P.dim,'center');
-      const cap=ok?(v.date?fmtD(v.date):''):(v&&(v.ex||v.pp)?'':(v&&v.date?fmtD(v.date)+(v.time?' · '+v.time:''):'لم تُلعب بعد'));
+      const cap=ok?(v.date?fmtD(v.date):''):(nc||(v&&(v.ex||v.pp))?'':(v&&v.date?fmtD(v.date)+(v.time?' · '+v.time:''):'لم تُلعب بعد'));
       if(cap){const cp=SEN&&v&&v.stad&&(ok||!(v.ex||v.pp))?cap+' · '+v.stad:cap;drawText(c,cp,cx,by+146,fit(c,cp,TW-24,19,700),700,P.muted,'center')}
     });
   }
@@ -4426,7 +4428,7 @@ function init(){
  $('rt').innerHTML=Object.keys(T).map(i=>`<option value="${i}">${esc(T[i])}</option>`).join('');
  $('gate').hidden=false;try{if(!$('gateLogo').getAttribute('src'))$('gateLogo').src=LEAGUE}catch(e){}
  if(!cfg||/PUT_YOUR/.test(cfg.apiKey)){say('le','⚠️ إعداد Firebase غير مكتمل في index.html');return}
- firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();try{window.auditInit&&window.auditInit()}catch(_e){}
+ firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(_p){}try{window.auditInit&&window.auditInit()}catch(_e){}
  db.collection('scores').onSnapshot(s=>{
   s.docChanges().forEach(c=>{const d=c.doc.data();try{window.__SB=window.__SB||{};if(c.type==='removed')delete window.__SB[d.key];else window.__SB[d.key]=JSON.parse(JSON.stringify(d.data||null))}catch(_e){}if(c.type==='removed'){delete S[d.key];delete SU[d.key]}else{const x=Object.assign({},d.data);delete x.lineups;[['cyh','yh'],['crh','rh'],['cya','ya'],['cra','ra']].forEach(([o,n])=>{if(x[o]!==undefined){if(x[o]&&!x[n])x[n]=x[o];delete x[o]}});S[d.key]=x;SU[d.key]=+d.updatedAt||0}});
    if(roundAuto){const r=curRound();if(r!==round)round=r}
@@ -15707,6 +15709,14 @@ window.mkPotr=function(x,A,t){const{W,H,dy,p,col}=A,GOLD='#ffd54a',ut=vpr(t,.08,
  mkFoot(x,A,t,2.9);mkShine(x,A,t);
  if(t>.12){const age=t-.12;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,cols=[GOLD,'#fff',rgba(col,1),'#ffe9a0'];for(let i=0;i<70;i++){const an=-Math.PI/2+(rnd()-.5)*2.5,sp=520+rnd()*1000,rot=rnd()*6.3,rs=(rnd()-.5)*14,sz=10+rnd()*16,fade=1-vcl((age-1.8)/1.4);if(fade<=0)continue;x.save();x.globalAlpha=fade;x.translate(W/2+Math.cos(an)*sp*age,330+dy+Math.sin(an)*sp*age+700*age*age);x.rotate(rot+rs*age);x.fillStyle=cols[i%4];x.fillRect(-sz/2,-sz/4,sz,sz/2);x.restore()}}
  x.restore();const fl=t<.4?Math.pow(1-t/.4,2)*.8:0;if(fl>0){x.save();x.globalAlpha=fl;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.restore()}};
+</script>
+<script>
+/* إشعار التحديث: الصفحة تُفتح فوراً من الذاكرة المحلية، وإذا وُجدت نسخة أحدث يظهر زر التحديث */
+(function(){if(!('serviceWorker' in navigator))return;
+ navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||e.data.type!=='sw-updated'||document.getElementById('swUpd'))return;
+  var b=document.createElement('button');b.id='swUpd';b.textContent='🔄 يتوفر تحديث جديد — اضغط للتحديث';
+  b.style.cssText='position:fixed;z-index:99999;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:#0b3d24;color:#fff;border:2px solid #f2c14e;border-radius:26px;padding:10px 18px;font:800 14px inherit;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+  b.onclick=function(){location.reload()};document.body.appendChild(b)})})();
 </script>
 </body>
 </html>
