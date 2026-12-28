@@ -11175,7 +11175,7 @@ function drawRcv(cv,D,t){
   const hp=ez((t-.2)/.7);c.save();c.globalAlpha=hp;c.translate(0,-20*(1-hp));
   if(D.lg){const cx=W-118,cy=118,R=70;c.save();c.fillStyle='#fbf3e0';c.beginPath();c.arc(cx,cy,R+8,0,7);c.fill();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();c.drawImage(D.lg,cx-R,cy-R,R*2,R*2);c.restore();c.strokeStyle='#e8b765';c.lineWidth=4;c.beginPath();c.arc(cx,cy,R+12,0,7);c.stroke();c.save();c.translate(cx,cy);c.rotate(t*.9);c.fillStyle='#fff';c.shadowColor='#ffd9a6';c.shadowBlur=14;c.beginPath();c.arc(R+12,0,5,0,7);c.fill();c.restore()}
   c.textAlign='right';c.fillStyle='#fbf1d8';c.font=`900 68px ${FF}`;c.fillText('سباق الهدّافين',W-228,96);
-  c.fillStyle='#e8b765';c.font=`700 29px ${FF}`;c.fillText(D.cn+' · '+(D.ph||'الموسم 2026-2027'),W-228,152);
+  c.fillStyle='#e8b765';c.font=`700 29px ${FF}`;c.fillText(D.cn+' · '+(D.phl||'الموسم 2026-2027'),W-228,152);
   /* شارة الجولة */
   c.fillStyle='#8a1c2f';_rcvRR(c,60,84,260,62,16);c.fill();c.fillStyle='#fff';c.textAlign='center';c.font=`900 28px ${FF}`;c.fillText('بعد الجولة '+(roundShown+(D.off||0)),190,116);
   _rcvKey(c,40,W-40,196,13,'#e8b765',.8);c.restore();
@@ -15864,7 +15864,7 @@ async function sfData(skipSc){
   if(D){const off=ph.from-1;D.x=sfExtras(D,ph);D.ph=ph.label;D.phk=ph.k;D.off=off;D.RL=D.R;D.R=D.R-off;D.done=D.R>=ph.to-ph.from+1;
    if(D.R<=0)return null;
    D.tm.forEach(id=>{D.ser[id]=D.ser[id].slice(off)});D.rk=D.rk.slice(off);D.poss=Math.floor(D.tm.length/2)*(ph.to-ph.from+1);
-   if(D.sc){D.sc.ser=D.sc.ser.map(a=>a.slice(off));D.sc.rk=D.sc.rk.slice(off);D.sc.last-=off;D.sc.off=off;D.sc.ph=ph.label;if(D.sc.last<=0)D.sc=null}}
+   if(D.sc){D.sc.ser=D.sc.ser.map(a=>a.slice(off));D.sc.rk=D.sc.rk.slice(off);D.sc.last-=off;D.sc.off=off;D.sc.phl=ph.label;if(D.sc.last<=0)D.sc=null}}
   return D}
  finally{sv.forEach(([k,v])=>{if(!(k in S))S[k]=v});try{OLD.load(S);OLD.state({cat,team:me?(me.role==='admin'?5:me.teamId):5,rosters:RO||{}})}catch(e){}}}
 /* مشاهد إضافية: هجوم/أرض/سلاسل/انضباط/توزيع الأهداف… */
