@@ -7073,7 +7073,9 @@ const STAD_S={1:'حجوط',2:'حجوط',3:'حجوط',4:'سيدي عمر',5:'ال
 const STAD=new Proxy({},{get:(t,k)=>(isSenior()?STAD_S:STAD_Y)[k],has:(t,k)=>k in(isSenior()?STAD_S:STAD_Y),ownKeys:()=>Reflect.ownKeys(isSenior()?STAD_S:STAD_Y),getOwnPropertyDescriptor:(t,k)=>{const m=isSenior()?STAD_S:STAD_Y;return k in m?{value:m[k],enumerable:true,configurable:true,writable:true}:undefined}});
 const DEFT={5:{U20:['09:00','صباحاً'],U17:['10:30','صباحاً'],U15:['14:00','بعد الظهر']},6:{U20:['09:00','صباحاً'],U17:['10:30','صباحاً'],U15:['12:00','زوالاً']}};
 const DAYN={5:'الجمعة',6:'السبت'};
-const defTimeInfo=(c,d)=>{if(!d)return null;const w=new Date(d+'T12:00').getDay(),r=(DEFT[w]||{})[c];return r?{t:r[0],lb:r[1],day:DAYN[w]}:null};
+/* الأكابر: الجمعة 15:00، وباقي الأيام 14:30 (قابلة للتعديل) */
+const DEFT_S={5:['15:00','بعد الظهر']},DEFT_S_ELSE=['14:30','بعد الظهر'];
+const defTimeInfo=(c,d)=>{if(!d)return null;const w=new Date(d+'T12:00').getDay();if(isNaN(w))return null;if(c==='SENIOR'){const q=DEFT_S[w]||DEFT_S_ELSE;return{t:q[0],lb:q[1],day:DAYN[w]||['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][w]}}const r=(DEFT[w]||{})[c];return r?{t:r[0],lb:r[1],day:DAYN[w]}:null};
 const defTime=(c,d)=>{const i=defTimeInfo(c,d);return i?i.t:''};
 const dtm=(v,c)=>(v&&v.time)||defTime(c,v&&v.date)||'14:00';
 let tmAuto=true,edCat='U15';
@@ -7109,7 +7111,7 @@ function stadInit(h,a,val){
 }
 $('sstSel').onchange=()=>{const v=$('sstSel').value;if(v==='__o'){$('sst').hidden=false;$('sst').value='';$('sst').focus()}else{$('sst').hidden=true;$('sst').value=v}};
 function tmUi(){const i=defTimeInfo(edCat,$('sd').value);
- $('tmHint').textContent=i?`الافتراضي ${i.day} (${edCat}): ${i.t} ${i.lb} — يمكنك تعديله.`:'اختر يوم الجمعة أو السبت ليُملأ التوقيت تلقائياً حسب الفئة.';
+ $('tmHint').textContent=i?`الافتراضي ${i.day} (${edCat==='SENIOR'?'الأكابر':edCat}): ${i.t} ${i.lb} — يمكنك تعديله.`:'اختر يوم الجمعة أو السبت ليُملأ التوقيت تلقائياً حسب الفئة.';
  $('tmDef').hidden=!i}
 function tmFromDate(){const d=defTime(edCat,$('sd').value);if(d&&(tmAuto||!$('stm').value)){$('stm').value=d;tmAuto=true}tmUi()}
 $('sd').addEventListener('change',tmFromDate);
