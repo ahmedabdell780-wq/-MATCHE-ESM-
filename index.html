@@ -2127,6 +2127,7 @@ var maxRounds = window.maxRounds;
 var halfRounds = window.halfRounds;
 var T_YOUTH = window.T_YOUTH;
 var T_SENIOR = window.T_SENIOR;
+window.TN_W0=Object.assign({},window.T_YOUTH);window.TN_S0=Object.assign({},window.T_SENIOR);
 /* اختصارات فرق الأكابر: تبديل الاسم الكامل/الاختصار في كل التطبيق */
 window.T_ABBR={1:'JSMH',2:'WH',3:'EBH',4:'ESA',5:'USJK',6:'IRBN',7:'WBM',8:'WRBA',9:'CSMD',10:'GBSR',11:'MBSA',12:'RSK',13:'TD',14:'CRBC',15:'NEDJMA FC'};
 window.ESM_ABBR=false;try{window.ESM_ABBR=localStorage.getItem('esm-abbr')==='1'}catch(e){}
@@ -5621,7 +5622,7 @@ function chips(){
   if(isSenior()){
     return `<div class="sn-banner"><img src="${window.SENIOR_LOGO_M}" alt=""><div class="sn-t"><b>${window.SRT1}</b><span>${window.SRT2}</span><em>15 فريقاً · 30 جولة</em></div></div><div class="snbtn" style="display:flex;justify-content:center;margin:-2px 0 10px"><button class="btn alt sm" data-md="auto">🖼️ بطاقة بتصميم «ماتش داي» للتحميل</button> <button class="btn alt sm" data-bs="1" style="margin-inline-start:6px">📊 إحصائيات الجولة</button></div>`;
   }
-  return `<div class="chips">${CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}</div>`+grpChips()+'<div style="margin:-4px 0 10px;text-align:center;display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><button class="btn sm" data-po="1">🏆 Playoffs</button>'+(isSuper()?'<button class="btn sm alt" data-catcfg="1">⚙️ الفئات المشاركة لكل فريق</button>':'')+'</div>';
+  return `<div class="chips">${CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}</div>`+grpChips()+'<div style="margin:-4px 0 10px;text-align:center;display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><button class="btn sm" data-po="1">🏆 Playoffs</button>'+(isSuper()?'<button class="btn sm alt" data-catcfg="1">⚙️ الفئات المشاركة لكل فريق</button>':'')+((me&&me.role==='admin')?'<button class="btn sm alt" data-tnames="1">✏️ أسماء الفرق</button>':'')+'</div>';
 }
 function rnd(){
   const N = maxRounds(), H = halfRounds();
@@ -5730,16 +5731,18 @@ const EAST_DEF={
 EAST_DEF.U15.rows[10].n='نجمة حالولة الساحلية الحطاطبة';
 /* الجدول الرسمي (ج6) أُلغي نهائياً: الترتيب يُحسب من نتائج المباريات المسجّلة فقط، من الجولة 1 */
 const eastData=c=>Object.assign({rows:[]},EAST_DEF[c]||{},(PUB.east&&PUB.east[c])||{},{rnd:0,full:true,date:''});
-const eastKey=n=>nrm(String(n||''));
+window.__eoMap={};window.__eoDisp={};
+const eastKey=n=>{const k=nrm(String(n||''));return window.__eoMap[k]||k};
+const eastDisp=n=>{const k=nrm(String(n||''));const o=window.__eoMap[k]||k;return window.__eoDisp[o]||n};
 const eastNk=n=>nrm(String(n||'')).replace(/بلدي[هة]/g,'').replace(/(^|\s)ال/g,'$1').replace(/\s+/g,'');
 let _eastKn=null;const eastKnown=()=>{if(_eastKn)return _eastKn;_eastKn={};const Ts=window.T_SENIOR||{},L=window.LG_SENIOR||{};Object.keys(Ts).forEach(i=>{if(L[i])_eastKn[eastNk(Ts[i])]=L[i]});return _eastKn};
-const eastLogo=n=>((PUB.eastLogos||{})[eastKey(n)])||eastKnown()[eastNk(n)]||'';
+const eastLogo=n=>((PUB.eastLogos||{})[eastKey(n)])||eastKnown()[eastNk((()=>{try{const k=eastKey(n),i=Object.keys(EAST_ORIG).find(i=>eastKey(EAST_ORIG[i])===k);return i?EAST_ORIG[i]:n}catch(e){return n}})())]||'';
 function eastRows(c,upTo){const d=eastData(c),base=+d.rnd||0,F=(PUB.eastFx&&PUB.eastFx[c])||{},lim=upTo==null?22:upTo,useBase=!d.full&&(upTo==null||upTo>=base);
  const rows=(d.rows||[]).map((r,i)=>useBase?{...r,i,p:+r.p||0,w:+r.w||0,d:+r.d||0,l:+r.l||0,f:+r.f||0,a:+r.a||0,pts:+r.pts||0}:{n:r.n,i,p:0,w:0,d:0,l:0,f:0,a:0,pts:0}),idx={};rows.forEach(r=>idx[eastKey(r.n)]=r);
  try{for(let k=rows.length-1;k>=0;k--){const id=Object.keys(EAST_TEAMS).find(i=>eastKey(EAST_TEAMS[i])===eastKey(rows[k].n));if(id&&!catOn('E',c,+id)){delete idx[eastKey(rows[k].n)];rows.splice(k,1)}}Object.keys(EAST_TEAMS).forEach(i=>{if(catOn('E',c,+i)&&!idx[eastKey(EAST_TEAMS[i])]){const o={n:EAST_TEAMS[i],i:rows.length,p:0,w:0,d:0,l:0,f:0,a:0,pts:0};rows.push(o);idx[eastKey(o.n)]=o}})}catch(e){}
  for(let r=useBase?base+1:1;r<=lim;r++)eastPairs(r).forEach(([h,a])=>{const v=F[eastFxKey(r,h,a)];if(!eastHas(v))return;const H=idx[eastKey(EAST_TEAMS[h])],A=idx[eastKey(EAST_TEAMS[a])];if(!H||!A)return;const sh=+v.sh,sa=+v.sa;H.p++;A.p++;H.f+=sh;H.a+=sa;A.f+=sa;A.a+=sh;if(sh>sa){H.w++;H.pts+=3;A.l++}else if(sh<sa){A.w++;A.pts+=3;H.l++}else{H.d++;A.d++;H.pts++;A.pts++}});
  (d.pen||[]).forEach(p=>{if((+p.from||1)>lim)return;const R=idx[eastKey(p.n)];if(R){R.pts-=(+p.pts||0);R.pen=(R.pen||0)+(+p.pts||0)}});
- rows.forEach(r=>r.diff=r.f-r.a);return rows.sort((x,y)=>y.pts-x.pts||y.diff-x.diff||y.f-x.f||x.i-y.i)}
+ rows.forEach(r=>{r.diff=r.f-r.a;r.n=eastDisp(r.n)});return rows.sort((x,y)=>y.pts-x.pts||y.diff-x.diff||y.f-x.f||x.i-y.i)}
 function eastCur(c){const d=eastData(c),base=d.full?0:(+d.rnd||0),F=(PUB.eastFx&&PUB.eastFx[c])||{},has=k=>eastHas(F[k]),inC=id=>catOn('E',c,id);let last=base;for(let r=base+1;r<=22;r++){const ps=eastPairs(r).filter(([h,a])=>inC(h)&&inC(a));if(ps.length&&ps.some(([h,a])=>has(eastFxKey(r,h,a))))last=r;else break}return last}
 let EUP=null,EUPc='';
 const eastSgn=n=>'\u200E'+(n>0?'+'+n:String(n));
@@ -5874,6 +5877,7 @@ function eastPen(){let d=$('eastPenDlg');if(!d){d=document.createElement('dialog
 /* ===== 📅 رزنامة مجموعة وسط شرق (12 فريقاً · 22 جولة) ===== */
 let EV='t',EXR=0;
 const EAST_TEAMS={1:'شباب رياضي بوهارون',2:'نجمة حالولة الساحلية الحطاطبة',3:'شباب رياضي الشعيبة',4:'آفاق خميستي',5:'نجمة القليعة',6:'اتحاد الرياضي الناظور',7:'نادي الرياضي الدواودة',8:'وداد رائد الحطاطبة',9:'غالي سيدي راشد',10:'رائد القليعة',11:'مشعل سيدي أعمر',12:'شباب أمن تيبازة'};
+const EAST_ORIG=Object.assign({},EAST_TEAMS);window.EAST_ORIG=EAST_ORIG;
 const EAST_R=[[[12,1],[7,6],[5,8],[9,4],[3,10],[11,2]],[[1,11],[2,9],[8,3],[4,7],[6,5],[10,12]],[[1,10],[9,11],[7,2],[3,6],[5,4],[12,8]],[[9,1],[8,10],[11,7],[2,5],[4,3],[6,12]],[[1,8],[7,9],[10,6],[5,11],[3,2],[12,4]],[[7,1],[6,8],[9,5],[4,10],[11,3],[2,12]],[[1,6],[8,4],[5,7],[3,9],[10,2],[12,11]],[[5,1],[4,6],[7,3],[2,8],[11,10],[9,12]],[[1,4],[3,5],[6,2],[8,11],[10,9],[12,7]],[[3,1],[2,4],[11,6],[7,10],[9,8],[5,12]],[[1,2],[4,11],[10,5],[6,9],[8,7],[12,3]]];
 const eastPairs=r=>EAST_R[(r-1)%11].map(p=>r>11?[p[1],p[0]]:[p[0],p[1]]);
 const eastFxKey=(r,h,a)=>'r'+r+'_'+h+'_'+a;
@@ -15439,14 +15443,18 @@ function snap(){if(snap.d)return;snap.d=1;Object.assign(ORIG.S,window.T_SENIOR);
 function applyTI(ti){snap();ti=ti||{};
  const S_=window.T_SENIOR,Y_=window.T_YOUTH;
  for(const id in ORIG.S){S_[id]=(ti.S&&ti.S[id]&&ti.S[id].n)||ORIG.S[id];if(window.T_ABBR)window.T_ABBR[id]=(ti.S&&ti.S[id]&&ti.S[id].a)||ORIG.A[id];STAD_S[id]=(ti.S&&ti.S[id]&&ti.S[id].s!==undefined&&ti.S[id].s!=='')?ti.S[id].s:ORIG.SS[id]}
- for(const id in ORIG.Y){Y_[id]=(ti.Y&&ti.Y[id]&&ti.Y[id].n)||ORIG.Y[id];STAD_Y[id]=(ti.Y&&ti.Y[id]&&ti.Y[id].s!==undefined&&ti.Y[id].s!=='')?ti.Y[id].s:ORIG.SY[id]}
+ const W0=window.TN_W0||ORIG.Y;
+ for(const id in W0){const nm=(ti.Y&&ti.Y[id]&&ti.Y[id].n)||W0[id];if(id in Y_&&+id<100)Y_[id]=nm;try{if(YC&&YC.W&&YC.W.T)YC.W.T[id]=nm}catch(e){}STAD_Y[id]=(ti.Y&&ti.Y[id]&&ti.Y[id].s!==undefined&&ti.Y[id].s!=='')?ti.Y[id].s:ORIG.SY[id]}
+ try{const nrm2=x=>nrm(String(x||''));window.__eoMap={};window.__eoDisp={};for(const id in EAST_ORIG){const nm=(ti.E&&ti.E[id]&&ti.E[id].n)||EAST_ORIG[id];EAST_TEAMS[id]=nm;if(nrm2(nm)!==nrm2(EAST_ORIG[id]))window.__eoMap[nrm2(nm)]=nrm2(EAST_ORIG[id]);window.__eoDisp[nrm2(EAST_ORIG[id])]=nm}}catch(e){}
+ try{YC.key=''}catch(e){}
  try{for(const k in T)delete T[k];Object.assign(T,isSenior()?S_:Y_);window.abbrApply(T)}catch(e){}
+ try{ycSync()}catch(e){}
  try{if(typeof OLD!=='undefined'&&OLD.load)OLD.load(S)}catch(e){}}
 let last='';
 setInterval(()=>{try{if(typeof PUB==='undefined'||!PUB)return;const j=JSON.stringify(PUB.teamInfo||null);if(j===last)return;const first=last==='';last=j;if(first&&j==='null'){snap();return}applyTI(PUB.teamInfo);draw()}catch(e){}},1200);
 function dlg(){let d=document.getElementById('tiDlg');if(d)return d;d=document.createElement('dialog');d.id='tiDlg';d.style.cssText='width:min(94vw,420px);border-radius:18px;border:1.5px solid #e8b765;background:#fffdf7;color:#10294a;padding:16px';document.body.appendChild(d);return d}
 const inp='width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1.5px solid #e8b765;font:inherit;margin:3px 0 10px';
-function openTI(){if(!ADM())return;const id=+curTeamModalId;if(id>=100){toast('⚠️ فرق مجموعة الوسط شرق تُدار من بياناتها الخاصة');return}
+function openTI(){if(!ADM())return;const id=+curTeamModalId;if(id>=100){openNames();return}
  snap();const k=SK(),M=k==='S'?window.T_SENIOR:window.T_YOUTH,ST=k==='S'?STAD_S:STAD_Y,ab=k==='S'&&window.T_ABBR;
  const d=dlg();d.innerHTML=`<h3 style="margin:0 0 10px">✏️ بيانات الفريق <small style="color:#6a5a3a">(${k==='S'?'الأكابر':'الأشبال/الفئات'})</small></h3>
  <label>اسم الفريق</label><input id="tiN" style="${inp}" maxlength="50" value="${esc(M[id]||'')}">
@@ -15459,6 +15467,25 @@ function openTI(){if(!ADM())return;const id=+curTeamModalId;if(id>=100){toast('�
   if(reset)delete ti[k][id];else{const n=d.querySelector('#tiN').value.trim();if(n.length<2){toast('✍️ اكتب اسماً صحيحاً');return}ti[k][id]={n,a:(d.querySelector('#tiA')||{value:''}).value.trim(),s:d.querySelector('#tiS').value.trim()}}
   try{await db.collection('public').doc('teamInfo').set(ti);PUB.teamInfo=ti;applyTI(ti);draw();try{const h=document.querySelector('#tmHeader h2,#tmHeader .tm-title-box *');if(typeof openTeamModal==='function')openTeamModal(id)}catch(e){}d.close();toast('✅ حُفظت بيانات الفريق')}catch(e){toast('⛔ تعذّر الحفظ — تأكد من صلاحية المدير')}};
  d.querySelector('#tiOk').onclick=()=>save(false);d.querySelector('#tiRs').onclick=()=>{if(confirm('استرجاع الاسم والملعب الافتراضيين؟'))save(true)};d.querySelector('#tiX').onclick=()=>d.close()}
+function openNames(){if(!ADM())return;snap();
+ const ti=JSON.parse(JSON.stringify(PUB.teamInfo||{}));ti.S=ti.S||{};ti.Y=ti.Y||{};ti.E=ti.E||{};
+ const G=[['S','🏆 الأكابر',window.TN_S0||ORIG.S],['Y','🟢 الشبان · وسط غرب',window.TN_W0||ORIG.Y],['E','🔵 الشبان · وسط شرق',EAST_ORIG]];
+ const d=dlg();d.style.width='min(94vw,460px)';
+ d.innerHTML='<h3 style="margin:0 0 4px">✏️ أسماء الفرق</h3><p style="font-size:12px;color:#6a5a3a;margin:0 0 8px">غيّر أي اسم ثم احفظ: يتغيّر تلقائياً في الترتيب والمباريات والصور والفيديوهات وكل الأجهزة. اترك الحقل فارغاً للرجوع للاسم الأصلي.</p><div style="max-height:62vh;overflow:auto;padding:0 2px">'
+ +G.map(([k,t,O])=>'<div style="font-weight:900;margin:10px 0 4px;color:#0a2a4e">'+t+'</div>'+Object.keys(O).map(id=>{const cur=(ti[k][id]&&ti[k][id].n)||'';return '<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><span style="width:22px;text-align:center;font-weight:800;color:#6a5a3a">'+id+'</span><input data-tn="'+k+':'+id+'" maxlength="50" placeholder="'+esc(O[id])+'" value="'+esc(cur)+'" style="flex:1;padding:8px;border-radius:10px;border:1.5px solid #e8b765;font:inherit"></div>'}).join('')).join('')
+ +'</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="tnOk" style="flex:1">💾 حفظ</button><button class="btn alt" id="tnX">إغلاق</button></div>';
+ d.showModal();
+ d.querySelector('#tnX').onclick=()=>d.close();
+ d.querySelector('#tnOk').onclick=async()=>{
+  const out=JSON.parse(JSON.stringify(PUB.teamInfo||{}));out.S=out.S||{};out.Y=out.Y||{};out.E=out.E||{};
+  let bad=null;const seen={};
+  d.querySelectorAll('input[data-tn]').forEach(i=>{const[k,id]=i.dataset.tn.split(':');const v=i.value.trim();const O=G.find(g=>g[0]===k)[2];const nm=v||O[id];
+   if(v&&v.length<2)bad='الاسم قصير: '+v;const key=k+'|'+N(nm);if(seen[key])bad='اسم مكرّر داخل نفس المجموعة: '+nm;seen[key]=1;
+   const o=out[k][id]||{};if(v&&N(v)!==N(O[id]))o.n=v;else delete o.n;
+   if(Object.keys(o).length)out[k][id]=o;else delete out[k][id]});
+  if(bad){toast('✍️ '+bad);return}
+  try{await db.collection('public').doc('teamInfo').set(out);PUB.teamInfo=out;applyTI(out);draw();d.close();toast('✅ حُفظت أسماء الفرق وطُبّقت في كل التطبيق')}catch(e){toast('⛔ تعذّر الحفظ: '+(e&&e.code||''))}}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tnames]'))openNames()});
 function mount(){const h=document.getElementById('tmHeader');if(!h)return;let b=document.getElementById('tmEdit');
  if(!ADM()||+curTeamModalId>=100){if(b)b.remove();return}
  if(b)return;const box=h.querySelector('.tm-title-box')||h;b=document.createElement('button');b.type='button';b.id='tmEdit';b.textContent='✏️ تعديل الفريق';b.style.cssText='margin:6px 4px 0;padding:6px 10px;border-radius:10px;border:1.5px solid #e8b765;background:#fff7e0;color:#6b4300;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer';b.onclick=openTI;box.appendChild(b)}
