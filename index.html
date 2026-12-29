@@ -5621,7 +5621,7 @@ function chips(){
   if(isSenior()){
     return `<div class="sn-banner"><img src="${window.SENIOR_LOGO_M}" alt=""><div class="sn-t"><b>${window.SRT1}</b><span>${window.SRT2}</span><em>15 فريقاً · 30 جولة</em></div></div><div class="snbtn" style="display:flex;justify-content:center;margin:-2px 0 10px"><button class="btn alt sm" data-md="auto">🖼️ بطاقة بتصميم «ماتش داي» للتحميل</button> <button class="btn alt sm" data-bs="1" style="margin-inline-start:6px">📊 إحصائيات الجولة</button></div>`;
   }
-  return `<div class="chips">${CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}</div>`+grpChips()+(isSuper()?'<div style="margin:-4px 0 10px;text-align:center"><button class="btn sm alt" data-catcfg="1">⚙️ الفئات المشاركة لكل فريق</button></div>':'');
+  return `<div class="chips">${CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}</div>`+grpChips()+'<div style="margin:-4px 0 10px;text-align:center;display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><button class="btn sm" data-po="1">🏆 Playoffs</button>'+(isSuper()?'<button class="btn sm alt" data-catcfg="1">⚙️ الفئات المشاركة لكل فريق</button>':'')+'</div>';
 }
 function rnd(){
   const N = maxRounds(), H = halfRounds();
@@ -15933,6 +15933,94 @@ function sfTable(c,lt,g,D){
   c.fillStyle=lead?'#f1c58f':'#fbf1d8';c.font=`900 ${Math.round(rh*.5)}px ${FF}`;c.fillText(String(s.pts),88,cy+1);c.direction='rtl';c.restore()})
 }
 document.addEventListener('DOMContentLoaded',()=>{});
+</script>
+<script>
+/* ===== 🏆 Playoffs الفئات الشبانية: أول 2 من كل فوج · نصف نهائي متقاطع ثم نهائي · مباراة واحدة لكل دور ===== */
+const PO_STG=[['sf1','🔸 نصف النهائي 1'],['sf2','🔸 نصف النهائي 2'],['fin','🏆 النهائي']];
+function poTop2(g,c){
+ if(g==='E'){const rows=eastRows(c);return{rows:rows.slice(0,2).map(r=>({n:r.n,logo:eastLogo(r.n)})),prov:rows.some(r=>(+r.p||0)<2*(rows.length-1))||rows.length<2}}
+ const sv={g:GRP,c:cat,k:YC.key};let out=[],prov=true;
+ try{GRP='W';cat=c;YC.key='';ycSync();const rows=tbl(c,22);out=rows.slice(0,2).map(r=>({n:T[r.id]||'',logo:teamLogo(r.id)}));prov=rows.some(r=>r.p<2*(rows.length-1))||rows.length<2}
+ finally{GRP=sv.g;cat=sv.c;YC.key='';try{ycSync()}catch(e){}}
+ return{rows:out,prov}}
+function poWin(m){if(!m||m.sh===''||m.sh==null||m.sa===''||m.sa==null||m.pp)return 0;const x=+m.sh,y=+m.sa;if(x>y)return 1;if(y>x)return 2;if(m.ph===''||m.ph==null||m.pa===''||m.pa==null)return 0;return +m.ph>+m.pa?1:+m.pa>+m.ph?2:0}
+function poModel(c){
+ const W=poTop2('W',c),E=poTop2('E',c),P=(PUB.playoffs||{})[c]||{},ph=(r,t)=>r[t]?Object.assign({tag:''},r[t]):{n:'',logo:'',tag:''};
+ const tm=(r,i,tag)=>r&&r[i]?{n:r[i].n,logo:r[i].logo,tag}:{n:'',logo:'',tag};
+ const sf1={k:'sf1',h:tm(W.rows,0,'🥇 أول وسط غرب'),a:tm(E.rows,1,'🥈 ثاني وسط شرق'),m:P.sf1||{}},sf2={k:'sf2',h:tm(E.rows,0,'🥇 أول وسط شرق'),a:tm(W.rows,1,'🥈 ثاني وسط غرب'),m:P.sf2||{}};
+ const w1=poWin(sf1.m),w2=poWin(sf2.m),pick=(s,w)=>w===1?{n:s.h.n,logo:s.h.logo,tag:'الفائز من '+(s.k==='sf1'?'النصف 1':'النصف 2')}:w===2?{n:s.a.n,logo:s.a.logo,tag:'الفائز من '+(s.k==='sf1'?'النصف 1':'النصف 2')}:{n:'',logo:'',tag:'الفائز من '+(s.k==='sf1'?'النصف 1':'النصف 2')};
+ const fin={k:'fin',h:pick(sf1,w1),a:pick(sf2,w2),m:P.fin||{}},fw=poWin(fin.m);
+ return{c,list:[sf1,sf2,fin],prov:W.prov||E.prov,champ:fw===1?fin.h:fw===2?fin.a:null}}
+function poWhen(m,c){if(!m||m.pp)return m&&m.pp?'⏸️ مؤجلة':'';if(!m.date)return 'الموعد لاحقاً';let wd='';try{wd=new Date(m.date+'T12:00').toLocaleDateString('ar-DZ',{weekday:'long'})}catch(e){}const d=String(m.date).split('-'),tm=m.time||defTime(c,m.date)||'';return wd+' '+d[2]+'/'+d[1]+(tm?' · '+tm.replace(':','H'):'')}
+function poScore(m){if(!m||m.sh===''||m.sh==null||m.sa===''||m.sa==null)return '';return m.sh+' - '+m.sa}
+function poPen(m){return(m&&m.sh!==''&&m.sh!=null&&m.sh===m.sa&&m.ph!==''&&m.ph!=null)?'(ت.ج '+m.ph+' - '+m.pa+')':''}
+function poTeamHtml(t,col){const ini=String(t.n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('');return `<div style="flex:1;text-align:center;min-width:0"><div style="height:56px;width:56px;margin:0 auto;border-radius:50%;background:#fff;border:2px solid #e2e8f0;display:flex;align-items:center;justify-content:center;overflow:hidden">${t.logo?`<img src="${t.logo}" style="width:100%;height:100%;object-fit:contain">`:`<b style="color:#64748b">${t.n?esc(ini):'؟'}</b>`}</div><div style="font-weight:900;font-size:14px;line-height:1.3;margin-top:4px;color:#0f2744">${t.n?esc(t.n):'يُحدَّد'}</div><div style="font-size:11px;color:${col};font-weight:800">${esc(t.tag||'')}</div></div>`}
+function poOpen(c){
+ c=c||(CATS.includes(cat)?cat:'U15');
+ const d=document.createElement('dialog');d.style.cssText='text-align:right;direction:rtl;max-width:460px;width:96%;padding:12px;max-height:92vh;overflow:auto';
+ function paint(){
+  const M=poModel(c),adm=isSuper();
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;color:#0e4f2f">🏆 Playoffs · الفئات الشبانية</h3><button type="button" class="btn sm alt" data-poclose="1">✕</button></div>
+  <div style="display:flex;gap:6px;margin:10px 0">${['U15','U17','U20'].map(x=>`<button type="button" class="btn sm ${x===c?'':'alt'}" data-pocat="${x}" style="flex:1">${x}</button>`).join('')}</div>
+  <p style="margin:0 0 8px;font-size:12px;color:#64748b;line-height:1.6">أول اثنين من كل فوج · نصف نهائي متقاطع ثم نهائي · مباراة واحدة لكل دور، وركلات الترجيح عند التعادل.${M.prov?' <b style="color:#b45309">التأهل مؤقت حسب الترتيب الحالي.</b>':''}</p>
+  ${M.list.map(x=>{const fin=x.k==='fin',sc=poScore(x.m),pn=poPen(x.m),w=poWin(x.m);return `<div style="border-radius:16px;border:2px solid ${fin?'#e8b765':'#d7eadf'};background:${fin?'linear-gradient(135deg,#fffaf0,#fff)':'#f4faf6'};margin-bottom:10px;overflow:hidden"><div style="background:${fin?'#f7e3bd':'#eaf6ef'};padding:5px 12px;font-weight:900;color:#0e4f2f;display:flex;justify-content:space-between;align-items:center"><span>${PO_STG.find(s=>s[0]===x.k)[1]}</span>${adm?`<button type="button" class="btn sm alt" data-poed="${x.k}">✏️ تعديل</button>`:''}</div>
+   <div style="display:flex;align-items:center;gap:6px;padding:10px 8px">${poTeamHtml(x.h,w===1?'#16a34a':'#64748b')}<div style="width:112px;text-align:center"><div style="font-size:${sc?26:20}px;font-weight:900;color:#0e4f2f;direction:ltr">${sc||'VS'}</div>${pn?`<div style="font-size:12px;font-weight:800;color:#b45309">${pn}</div>`:''}</div>${poTeamHtml(x.a,w===2?'#16a34a':'#64748b')}</div>
+   <div style="padding:0 12px 9px;font-size:12.5px;color:#475569;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center"><span>📅 ${esc(poWhen(x.m,c))}</span>${x.m.stad?`<span>🏟️ ${esc(x.m.stad)}</span>`:''}${x.m.ref?`<span>⚖️ ${esc(x.m.ref)}</span>`:''}</div></div>`}).join('')}
+  ${M.champ?`<div style="text-align:center;background:linear-gradient(135deg,#0e4f2f,#17844d);color:#fff;border-radius:16px;padding:12px;font-weight:900;font-size:18px;margin-bottom:10px">🏆 بطل Playoffs ${c}: ${esc(M.champ.n)}</div>`:''}
+  <div style="display:flex;gap:8px"><button type="button" class="btn" data-poimg="1" style="flex:1">📤 مشاركة / حفظ الصورة</button></div>`}
+ paint();document.body.appendChild(d);
+ d.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.poclose){d.close();return}
+  if(t.dataset.pocat){c=t.dataset.pocat;paint();return}
+  if(t.dataset.poed){poEdit(c,t.dataset.poed,paint);return}
+  if(t.dataset.poimg){t.disabled=true;try{try{await preloadAppFont()}catch(er){}const o=await poCard(c);await shareCanvas(o.cv,o.name,o.text)}catch(er){console.log(er);toast('⚠️ تعذّر إنشاء الصورة')}t.disabled=false}});
+ d.addEventListener('close',()=>d.remove());d.showModal();d._paint=paint;window._poD=d}
+function poEdit(c,k,done){
+ if(!isSuper())return;const M=poModel(c),x=M.list.find(q=>q.k===k),m=x.m||{},d=document.createElement('dialog');
+ d.style.cssText='text-align:right;direction:rtl;max-width:400px;width:94%;padding:14px';const ip='width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;box-sizing:border-box',lb='display:block;font-weight:800;font-size:13px;margin-top:8px';
+ d.innerHTML=`<h3 style="margin:0 0 4px;color:#0e4f2f">✏️ ${PO_STG.find(s=>s[0]===k)[1]} · ${c}</h3><div style="font-size:13px;color:#475569;font-weight:700">${esc(x.h.n||'؟')} ضد ${esc(x.a.n||'؟')}</div>
+ <label style="${lb}">التاريخ<input id="poD" type="date" value="${esc(m.date||'')}" style="${ip}"></label><label style="${lb}">التوقيت<input id="poT" type="time" value="${esc(m.time||defTime(c,m.date)||'')}" style="${ip}"></label>
+ <label style="${lb}">الملعب<input id="poS" type="text" value="${esc(m.stad||'')}" style="${ip}"></label><label style="${lb}">⚖️ الحكم<input id="poR" type="text" value="${esc(m.ref||'')}" style="${ip}"></label>
+ <div style="display:flex;gap:8px"><label style="${lb};flex:1">أهداف ${esc(x.h.n||'الأول')}<input id="poH" type="number" min="0" value="${m.sh??''}" style="${ip}"></label><label style="${lb};flex:1">أهداف ${esc(x.a.n||'الثاني')}<input id="poA" type="number" min="0" value="${m.sa??''}" style="${ip}"></label></div>
+ <div id="poPW" style="display:flex;gap:8px"><label style="${lb};flex:1">ركلات الترجيح (الأول)<input id="poPH" type="number" min="0" value="${m.ph??''}" style="${ip}"></label><label style="${lb};flex:1">ركلات الترجيح (الثاني)<input id="poPA" type="number" min="0" value="${m.pa??''}" style="${ip}"></label></div>
+ <label style="${lb};display:flex;gap:8px;align-items:center"><input id="poPP" type="checkbox" ${m.pp?'checked':''} style="width:20px;height:20px"> مؤجلة</label>
+ <div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="btn" data-ps="1" style="flex:1">💾 حفظ</button><button type="button" class="btn alt" data-px="1" style="flex:1">إلغاء</button></div>`;
+ document.body.appendChild(d);const g=i=>d.querySelector('#'+i),pw=()=>{g('poPW').style.display=(g('poH').value!==''&&g('poH').value===g('poA').value)?'flex':'none'};pw();
+ d.addEventListener('input',pw);let au=!m.time;d.addEventListener('input',e=>{if(e.target.id==='poT')au=false});
+ d.addEventListener('change',e=>{if(e.target.id==='poD'&&(au||!g('poT').value)){const q=defTime(c,g('poD').value);if(q){g('poT').value=q;au=true}}});
+ d.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.px){d.close();return}
+  if(t.dataset.ps){const o={date:g('poD').value,time:g('poT').value,stad:g('poS').value.trim(),ref:g('poR').value.trim(),sh:g('poH').value,sa:g('poA').value,ph:g('poPH').value,pa:g('poPA').value,pp:g('poPP').checked};
+   if(o.sh===o.sa&&o.sh!==''){}else{o.ph='';o.pa=''}
+   if((o.sh==='')!==(o.sa===''))return toast('أدخل نتيجة الفريقين معاً');
+   t.disabled=true;try{await db.collection('public').doc('playoffs').set({[c]:{[k]:o}},{merge:true});const cur=JSON.parse(JSON.stringify(PUB.playoffs||{}));cur[c]=cur[c]||{};cur[c][k]=o;PUB.playoffs=cur;toast('✅ تم الحفظ');d.close();done&&done()}catch(er){toast('⛔ تعذّر الحفظ — تحقق من قواعد Firebase');t.disabled=false}}});
+ d.addEventListener('close',()=>d.remove());d.showModal()}
+async function poCard(c){
+ try{await document.fonts.load('700 48px "'+ppFont()+'"','رابطة المباريات')}catch(e){}
+ const M=poModel(c),W=1080,H=1590,GD='#0b3d2a',G='#0d5b3a',[cv,x]=canvas0(W,H);x.direction='rtl';
+ const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fbfbf9');bg.addColorStop(1,'#e9ece7');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const lg=(await scImg(lgFile()))||(await scImg(typeof LEAGUE!=='undefined'?LEAGUE:''));
+ if(lg){const q=820,k=Math.min(q/lg.width,q/lg.height);x.save();x.globalAlpha=.06;x.drawImage(lg,W/2-lg.width*k/2,H/2-lg.height*k/2,lg.width*k,lg.height*k);x.restore();const q2=150,k2=Math.min(q2/lg.width,q2/lg.height);x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=18;x.shadowOffsetY=5;x.drawImage(lg,W/2-lg.width*k2/2,34,lg.width*k2,lg.height*k2);x.restore()}
+ ppT(x,'Playoffs · الفئات الشبانية',W/2,226,54,GD,W-100);
+ const CC={U15:'#16a34a',U17:'#2563eb',U20:'#7c3aed'};scRR(x,W/2-90,262,180,64,32);x.fillStyle=CC[c];x.fill();drawText(x,c,W/2,296,40,900,'#fff','center');
+ const imgs={};for(const s of M.list)for(const t of [s.h,s.a])if(t.logo&&!imgs[t.n])imgs[t.n]=await imgOf(t.logo);
+ let y=350;
+ for(const s of M.list){const fin=s.k==='fin',h=fin?330:290,top=y,w=poWin(s.m),X0=30,X1=W-30;
+  x.save();x.shadowColor='rgba(0,0,0,.14)';x.shadowBlur=14;x.shadowOffsetY=3;scRR(x,X0,top,X1-X0,h,26);x.fillStyle='#fff';x.fill();x.restore();
+  x.save();scRR(x,X0,top,X1-X0,h,26);x.clip();x.fillStyle=fin?'#f7e3bd':'#eaf6ef';x.fillRect(X0,top,X1-X0,50);x.restore();scRR(x,X0,top,X1-X0,h,26);x.lineWidth=fin?3:2;x.strokeStyle=fin?'#e8b765':'#d7eadf';x.stroke();
+  drawText(x,PO_STG.find(q=>q[0]===s.k)[1],X1-24,top+26,28,900,G,'right');
+  const wh=poWhen(s.m,c),wt=(s.m.stad?'  ·  🏟️ '+s.m.stad:'');drawText(x,'📅 '+wh+wt,X0+24,top+26,fit(x,'📅 '+wh+wt,520,21,800),800,'#6b7a72','left');
+  const my=top+50+(h-50)/2-18,sc=poScore(s.m);
+  [[s.h,X1-170,w===1],[s.a,X0+170,w===2]].forEach(([t,lx,win])=>{x.save();x.beginPath();x.arc(lx,my-14,50,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=win?4:2;x.strokeStyle=win?'#16a34a':'#e2e8f0';x.stroke();const im=imgs[t.n];
+   if(im){x.beginPath();x.arc(lx,my-14,45,0,7);x.clip();const q=45*1.7,k=Math.min(q/im.width,q/im.height);x.drawImage(im,lx-im.width*k/2,my-14-im.height*k/2,im.width*k,im.height*k)}else{x.restore();x.save();drawText(x,t.n?String(t.n)[0]:'؟',lx,my-12,46,900,'#64748b','center')}x.restore();
+   const nm=t.n||'يُحدَّد لاحقاً';drawText(x,nm,lx,my+62,fit(x,nm,300,29,900),900,t.n?'#0f2744':'#94a3b8','center');drawText(x,t.tag||'',lx,my+96,fit(x,t.tag||'',300,20,800),800,'#6b7a72','center')});
+  drawText(x,sc||'VS',W/2,my-14,sc?64:44,900,sc?G:'#b98a3e','center');const pn=poPen(s.m);if(pn)drawText(x,pn,W/2,my+34,24,800,'#b45309','center');
+  if(s.m.ref)drawText(x,'⚖️ '+s.m.ref,W/2,top+h-26,fit(x,'⚖️ '+s.m.ref,420,22,800),800,'#0f5a3c','center');
+  y+=h+18}
+ if(M.champ){scRR(x,40,y,W-80,84,42);const g2=x.createLinearGradient(40,0,W-40,0);g2.addColorStop(0,'#0b4a2c');g2.addColorStop(1,'#17844d');x.fillStyle=g2;x.fill();const t='🏆 بطل Playoffs '+c+': '+M.champ.n;drawText(x,t,W/2,y+43,fit(x,t,W-140,38,900),900,'#fff','center')}
+ drawText(x,'مباراة واحدة لكل دور · ركلات الترجيح عند التعادل'+(M.prov?' · التأهل مؤقت':''),W/2,H-92,24,700,'#6b7a72');
+ drawText(x,location.host,W/2,H-52,26,800,'#14804f');x.fillStyle='#f2b632';x.fillRect(0,0,W,10);x.fillRect(0,H-10,W,10);
+ return{cv,name:'Playoffs-'+c+'.png',text:'🏆 Playoffs الفئات الشبانية '+c+'\n'+location.origin}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-po]')){try{poOpen()}catch(er){console.log(er);toast('⚠️ تعذّر فتح Playoffs')}}});
 </script>
 </body>
 </html>
