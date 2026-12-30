@@ -1221,6 +1221,7 @@ document.addEventListener('DOMContentLoaded',chips);chips();
 <div class="league-switcher" id="leagueSwitcher" style="display:none"><div class="lsw" role="tablist" aria-label="اختيار البطولة">
   <button class="ls-btn senior" id="btnSeniorMode" data-lmode="senior" role="tab"><span class="lsi">🏆</span><span class="lst"><b>بطولة الأكابر</b><small>القسم الشرفي · 15 فريقاً</small></span></button>
   <button class="ls-btn" id="btnYouthMode" data-lmode="youth" role="tab"><span class="lsi">⚽</span><span class="lst"><b>الفئات الشبانية</b><small>U15 · U17 · U20</small></span></button>
+  <button class="ls-btn" id="btnMiniMode" data-mini="1" role="tab"><span class="lsi">👶</span><span class="lst"><b>الأصاغر</b><small>U13 · U11</small></span></button>
 </div></div>
 
 <div id="gate" class="gate" hidden>
@@ -4353,7 +4354,8 @@ function updateSeniorVisibility(){
   const can = canViewSeniors();
   const sw = $('leagueSwitcher');
   if(sw){
-    sw.style.display = (can && !en) ? 'flex' : 'none';
+    sw.style.display = (me && !en) ? 'flex' : 'none';
+    const bs=$('btnSeniorMode'); if(bs) bs.style.display = can ? '' : 'none';
   }
   if($('nref')) $('nref').hidden = !(me && me.role==='admin');
   if($('nlg')) $('nlg').hidden = !(me && me.role==='admin');
@@ -16048,6 +16050,94 @@ async function poCard(c){
  drawText(x,location.host,W/2,H-52,26,800,'#14804f');x.fillStyle='#f2b632';x.fillRect(0,0,W,10);x.fillRect(0,H-10,W,10);
  return{cv,name:'Playoffs-'+c+'.png',text:'🏆 Playoffs الفئات الشبانية '+c+'\n'+location.origin}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-po]')){try{poOpen()}catch(er){console.log(er);toast('⚠️ تعذّر فتح Playoffs')}}});
+</script>
+<script>/* ===== 👶 الأصاغر U13 · U11: ترتيب ونتائج من موقع رابطة تيبازة (قراءة فقط عبر Worker) ===== */
+(function(){try{
+const $=id=>document.getElementById(id);
+const M={cat:'U13',g:'',tab:'t',round:0,data:{},err:''};
+const api=()=>{try{return String((typeof PUB!=='undefined'&&PUB&&PUB.lfwcfg&&PUB.lfwcfg.api)||localStorage.getItem('esm-lfw-api')||'').trim()}catch(e){return ''}};
+const E=s=>typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SRC='lfw.tipaza.net';
+async function load(cat,g,force){
+ const key=cat+'|'+(g||''),now=Date.now(),c=M.data[key];
+ if(!force&&c&&now-c.t<300000)return c;
+ const u=api();if(!u)throw new Error('noapi');
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
+ try{
+  const r=await fetch(u+(u.includes('?')?'&':'?')+'cat='+cat+(g?'&g='+encodeURIComponent(g):''),{signal:ctl.signal});
+  const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));
+  const o={t:now,d:j,stale:false};M.data[key]=o;try{localStorage.setItem('esm-lfw:'+key,JSON.stringify({t:now,d:j}))}catch(e){}return o}
+ catch(e){
+  try{const s=JSON.parse(localStorage.getItem('esm-lfw:'+key)||'null');if(s){const o={t:s.t,d:s.d,stale:true};M.data[key]=o;return o}}catch(_){}
+  throw e}
+ finally{clearTimeout(tm)}}
+function root(){let v=$('miniView');if(v)return v;v=document.createElement('div');v.id='miniView';
+ v.style.cssText='position:fixed;inset:0;z-index:9000;overflow:auto;background:var(--bodybg,var(--bg,#0b1f14));direction:rtl;display:none';
+ v.innerHTML='<div style="position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#1d6a3a,#0d381e);color:#fff"><button class="btn sm" data-mnx="1" aria-label="إغلاق">→</button><b style="flex:1;font-size:16px">👶 الأصاغر · U13 / U11</b><button class="btn sm alt" data-mnre="1" title="تحديث">🔄</button><button class="btn sm alt" data-mncfg="1" id="mnCfg" hidden>⚙️</button></div><div id="miniBody" style="max-width:640px;margin:0 auto;padding:12px"></div>';
+ document.body.appendChild(v);return v}
+const chips=(arr,attr,cur)=>`<div class="chips" style="margin:0 0 10px;flex-wrap:wrap">${arr.map(([k,l])=>`<button class="chip" ${attr}="${E(k)}" aria-pressed="${k===cur}">${E(l)}</button>`).join('')}</div>`;
+const lgi=(r)=>r&&r.logo?`<img class="lg" src="${E(r.logo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="lg" style="display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:var(--mu)">${E(((r&&r.n)||'?').trim()[0]||'?')}</span>`;
+function tableHtml(G){
+ const rows=G.rows||[],n=rows.length,rc=i=>i==0?'g1':i==1?'g2':i==2?'g3':i>=n-3&&n>6?'lo':'';
+ const up=rows.reduce((m,r)=>Math.max(m,r.p||0),0);
+ return `<div class="tophd"><div class="yr">2026<br>2027</div><div class="ttl"><b>الترتيب</b><span>${M.cat} · فوج ${E(M.g)}</span></div><img class="lgimg" src="${(typeof LEAGUE!=='undefined'&&LEAGUE)||'league-logo.png'}" alt=""></div>
+ <div class="subl">بعد نهاية الجولة ${String(up).padStart(2,'0')}</div>
+ <div class="thd"><span>#</span><span>الفريق</span><span>لعب</span><span>فاز</span><span>تعادل</span><span>خسر</span><span>نقاط</span></div>
+ ${rows.map((r,i)=>`<div class="tr"><span class="rk ${rc(i)}">${i+1}</span><span class="nm">${lgi(r)}<span>${E(r.n)}</span></span><b class="c">${r.p}</b><b class="c">${r.w}</b><b class="c">${r.d}</b><b class="c">${r.l}</b><b class="c p">${r.pts}</b></div>`).join('')}
+ <div class="lgd"><span style="background:#1a1f5e">المتصدر</span><span style="background:#22a84a">المركزان 2 و3</span><span style="background:#0f6b3a">المراكز الوسطى</span>${n>6?'<span style="background:#e31e24">المراكز الأخيرة</span>':''}</div>`}
+const crest=(r)=>`<div class="crest" style="--tc:31,90,52">${r&&r.logo?`<img src="${E(r.logo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span style="font-weight:900;font-size:22px;color:var(--mu)">${E(((r&&r.n)||'?').trim()[0]||'?')}</span>`}</div>`;
+function panel(m){let d1='',d2='';if(m.d){try{const D=new Date(m.d+'T12:00');d1=D.toLocaleDateString('ar-DZ',{weekday:'long'});d2=D.toLocaleDateString('ar-DZ-u-nu-latn',{day:'numeric',month:'long'})}catch(e){d2=m.d}}
+ return `<div class="mxr">${m.d?`<div class="d1">${E(d1)}</div><div class="d2">${E(d2)}</div>`:'<div class="d1">📅 الموعد</div>'}<div class="ln"></div>${m.t?`<div class="tm">${E(m.t)}</div>`:'<div class="tm na">غير محدد</div>'}</div>`}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const played=m=>m.sh!=null&&m.sa!=null&&(!m.d||m.d<=today());
+function matchesHtml(G){
+ const ms=G.matches||[],by={};(G.rows||[]).forEach(r=>by[r.n.toLowerCase().replace(/\s+/g,' ').trim()]=r);
+ const rd=[...new Set(ms.map(m=>m.r))].sort((a,b)=>a-b);
+ if(!rd.length)return '<div class="card" style="text-align:center;padding:18px">لا توجد مباريات منشورة بعد لهذا الفوج.</div>';
+ if(!M.round||!rd.includes(M.round)){const pl=ms.filter(played).map(m=>m.r);M.round=pl.length?Math.max(...pl):rd[0]}
+ const i=rd.indexOf(M.round);
+ let h=`<div class="rnd"><button class="btn sm" data-mnr="${rd[i+1]||''}" ${i>=rd.length-1?'disabled':''}>›</button><select id="mnrs">${rd.map(r=>`<option value="${r}" ${r===M.round?'selected':''}>الجولة ${r}</option>`).join('')}</select><button class="btn sm" data-mnr="${rd[i-1]||''}" ${i<=0?'disabled':''}>‹</button></div>`;
+ const K=s=>by[String(s).toLowerCase().replace(/\s+/g,' ').trim()]||{n:s};
+ ms.filter(m=>m.r===M.round).forEach(m=>{const H=K(m.h),A=K(m.a),has=played(m);
+  let mid='<div class="vsb">VS</div>';if(has)mid=`<div class="sbp" dir="ltr"><span class="gl${m.sa>m.sh?' w':''}">${m.sa}</span><i>-</i><span class="gl${m.sh>m.sa?' w':''}">${m.sh}</span></div>`;
+  h+=`<div class="card mc mx2" style="--c1:31,90,52;--c2:31,90,52"><div class="mx"><div class="mxl"><div class="mt"><div class="side">${crest(H)}<div class="tn">${E(m.h)}</div></div><div class="sb">${mid}</div><div class="side">${crest(A)}<div class="tn">${E(m.a)}</div></div></div></div>${panel(m)}</div>${has?'<div class="meta"><span class="b ok">✅ نتيجة</span></div>':''}</div>`});
+ return h}
+async function render(){
+ const v=root(),b=$('miniBody');v.style.display='block';document.body.style.overflow='hidden';
+ try{$('mnCfg').hidden=!(typeof isSuper==='function'&&isSuper())}catch(e){}
+ let h=chips([['U13','U13'],['U11','U11']],'data-mnc',M.cat);
+ if(!api()){b.innerHTML=h+`<div class="card" style="padding:16px;line-height:1.9">⚙️ لم يُربط الموقع بعد.<br><small>يحتاج المشرف العام إلى نشر ملف الوسيط (Worker) ثم إدخال رابطه من زر ⚙️ أعلاه.</small></div>`;return}
+ b.innerHTML=h+'<div class="card" style="text-align:center;padding:18px">⏳ جارٍ جلب البيانات من الموقع…</div>';
+ let o;try{o=await load(M.cat,M.tab==='m'&&M.g?M.g:'')}catch(e){
+  b.innerHTML=h+`<div class="card" style="padding:16px;line-height:1.9">⛔ تعذّر جلب البيانات (${E(e.message==='noapi'?'لا رابط':e.message)}).<br><small>تأكّد من الاتصال أو من رابط الوسيط، ثم اضغط 🔄.</small></div>`;return}
+ const d=o.d,names=Object.keys(d.groups||{});
+ if(!names.length){b.innerHTML=h+'<div class="card" style="padding:16px">لا توجد أفواج لهذه الفئة في الموقع.</div>';return}
+ if(!names.includes(M.g))M.g=names[0];
+ let G=d.groups[M.g];
+ if(M.tab==='m'&&!G.matches){try{const o2=await load(M.cat,M.g);G=o2.d.groups[M.g]||G}catch(e){b.innerHTML=h+chips(names.map(x=>[x,'فوج '+x]),'data-mng',M.g)+chips([['t','📊 الترتيب'],['m','📅 النتائج']],'data-mnt',M.tab)+`<div class="card" style="padding:16px">⛔ تعذّر جلب المباريات (${E(e.message)}).</div>`;return}}
+ const when=o.t?new Date(o.t).toLocaleString('ar-DZ-u-nu-latn',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'}):'';
+ b.innerHTML=h+chips(names.map(x=>[x,'فوج '+x]),'data-mng',M.g)+chips([['t','📊 الترتيب'],['m','📅 النتائج']],'data-mnt',M.tab)
+  +(o.stale?'<div class="bye" style="margin-bottom:8px">⚠️ تعذّر التحديث — يُعرض آخر نسخة محفوظة ('+E(when)+')</div>':'')
+  +(M.tab==='m'?matchesHtml(G):tableHtml(G))
+  +`<p style="font-size:11.5px;color:var(--mu);text-align:center;margin-top:12px">المصدر: موقع رابطة تيبازة ${SRC} · آخر تحديث ${E(when)}</p>`}
+function close(){const v=$('miniView');if(v)v.style.display='none';document.body.style.overflow=''}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-mini],[data-mnx],[data-mnc],[data-mng],[data-mnt],[data-mnr],[data-mnre],[data-mncfg]');if(!t)return;
+ const D=t.dataset;
+ if(D.mini!==undefined){M.tab='t';M.round=0;render();return}
+ if(D.mnx!==undefined){close();return}
+ if(D.mnc){M.cat=D.mnc;M.g='';M.round=0;render();return}
+ if(D.mng){M.g=D.mng;M.round=0;render();return}
+ if(D.mnt){M.tab=D.mnt;render();return}
+ if(D.mnr){M.round=+D.mnr;render();return}
+ if(D.mnre!==undefined){M.data={};render();return}
+ if(D.mncfg!==undefined){const cur=api();const v=prompt('رابط وسيط Cloudflare Worker (بدون ?cat):',cur);if(v==null)return;const u=v.trim();
+  try{localStorage.setItem('esm-lfw-api',u)}catch(_){}
+  try{await db.collection('public').doc('lfwcfg').set({api:u},{merge:true});PUB.lfwcfg=Object.assign({},PUB.lfwcfg,{api:u});toast('✅ حُفظ رابط الوسيط لكل الأجهزة')}catch(_){toast('⚠️ حُفظ على هذا الجهاز فقط')}
+  M.data={};render()}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='mnrs'){M.round=+e.target.value;render()}});
+window.__miniOpen=()=>{M.tab='t';render()};
+}catch(e){console.log('mini',e)}
+})();
 </script>
 </body>
 </html>
