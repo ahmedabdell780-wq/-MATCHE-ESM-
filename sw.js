@@ -1,4 +1,4 @@
-const CACHE_NAME = 'esm-messelmoun-v274';
+const CACHE_NAME = 'esm-messelmoun-v275';
 const ASSETS = [
   './',
   './index.html',
@@ -15,12 +15,20 @@ const ASSETS = [
   './dawri-apple-180.png'
 ];
 
+// المتصفح (سفاري) يرفض تسليم استجابة «معاد توجيهها» لطلب تنقّل من الـ Service Worker → «Response served by service worker has redirections».
+// نُعيد تغليفها كاستجابة عادية قبل التخزين وقبل التسليم.
+const clean = async (r) => {
+  try { if (r && (r.redirected || r.type === 'opaqueredirect')) { if (r.type === 'opaqueredirect') return r; const b = await r.clone().blob(); return new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers }); } } catch (e) {}
+  return r;
+};
+const putClean = async (cache, req, res) => { try { await cache.put(req, await clean(res.clone())); } catch (e) {} };
+
 const STATIC_CACHE = 'esm-static-v1'; // لا يُحذف عند كل إصدار: الشعارات وlogos.js تبقى محفوظة
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(Promise.all([
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['./', './index.html', './manifest.json']).catch((err) => console.warn('Cache addAll:', err))),
+    caches.open(CACHE_NAME).then((cache) => Promise.all(['./', './index.html', './manifest.json'].map((u) => fetch(u).then((res) => (res && res.status === 200) ? putClean(cache, u, res) : null).catch((err) => console.warn('Cache add:', err))))),
     caches.open(STATIC_CACHE).then((cache) => cache.addAll(ASSETS.filter((u) => !/(^\.\/$|index\.html|manifest\.json)/.test(u))).catch((err) => console.warn('Static addAll:', err)))
   ]));
 });
@@ -50,22 +58,22 @@ self.addEventListener('fetch', (event) => {
   if (isHtml) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = (await cache.match(event.request, { ignoreSearch: true })) || (await cache.match('./index.html'));
+      const cached = await clean((await cache.match(event.request, { ignoreSearch: true })) || (await cache.match('./index.html')));
       const refresh = fetch(event.request).then(async (res) => {
         if (res && res.status === 200) {
           const sig = (r) => (r && (r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length'))) || '';
           const changed = !cached || sig(cached) !== sig(res);
-          await cache.put(event.request, res.clone());
+          await putClean(cache, event.request, res);
           if (cached && changed) {
             const cs = await self.clients.matchAll({ type: 'window' });
             cs.forEach((c) => c.postMessage({ type: 'sw-updated' }));
           }
         }
-        return res;
+        return (res && res.redirected) ? await clean(res) : res;
       }).catch(() => null);
       if (cached) { event.waitUntil(refresh); return cached; }
       const net = await refresh;
-      return net || (await caches.match('./index.html')) || Response.error();
+      return net || (await clean(await caches.match('./index.html'))) || Response.error();
     })());
     return;
   }
